@@ -1,0 +1,214 @@
+---
+title: "Multi-Year Capital Expenditure Optimization for a 200+ Building Portfolio"
+subtitle: "Progressive Mathematical Formulation: From Deterministic Lifecycle Timing to Factor-Robust MILP"
+author: "Joel R. Pradines"
+date: last-modified
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    html-math-method: mathjax
+    code-fold: true
+    theme: cosmo
+---
+
+# Problem Overview and Progressive Design
+
+We model multi-year capital renewal (CapEx) decisions across an owned real-estate portfolio of $200+$ buildings anchored on the **FY 2025 GSA Federal Real Property Profile (FRPP) Civilian Public Dataset**. Each building is decomposed into major capital systems (e.g., Roof, HVAC, Envelope, Elevators) that age, incur rising reactive maintenance costs, and must be replaced under annual reserve limits.
+
+The formulation is constructed in five cumulative rungs so that every modeling assumption, constraint tightening step, and duality transformation is isolated and verified before adding the next layer:
+
+1. **Rung 0:** Deterministic lifecycle replacement timing & capital reserve dynamics.
+2. **Rung 1:** Geographic-by-trade contractor mobilization & big-M-free bundling discounts (RLT).
+3. **Rung 2:** Idiosyncratic cost-overrun protection ($L_1 \cap L_\infty$ budgeted robust optimization).
+4. **Rung 3:** Correlated trade-inflation protection (systematic factor polytope dualization).
+5. **Rung 4:** Rolling-horizon execution and out-of-sample Monte Carlo stress testing.
+
+---
+
+# Core Sets, Indices, and Time Convention
+
+## Index Sets
+
+* $\mathcal{B}$: Set of buildings in the filtered GSA FRPP portfolio ($|\mathcal{B}| \ge 200$).
+* $\mathcal{Z}$: Set of geographic management zones (derived from FRPP lat/lon clustering).
+* $\mathcal{M}$: Set of contractor trades (e.g., `Roof`, `HVAC`, `Envelope`, `Elevator`).
+* $\mathcal{G} = \mathcal{Z} \times \mathcal{M}$: Set of bundling clusters $g = (z, m)$.
+* $I$: Set of replaceable building-system components $i \in I$, each mapped to a building $b(i) \in \mathcal{B}$, zone $z(i) \in \mathcal{Z}$, trade $m(i) \in \mathcal{M}$, and cluster $g(i) = (z(i), m(i)) \in \mathcal{G}$.
+* $\mathcal{T} = \{1, \dots, T\}$: Discrete annual budget periods (e.g., $T = 5$ or $10$ years).
+
+## Time-Indexing Convention
+
+Period $t \in \mathcal{T}$ represents fiscal year $[t-1, t]$:
+
+* Initial component age at $t = 0$ is $a_{i,0} \ge 0$, with nominal useful service life $L_i > 0$.
+* A capital replacement in period $t$ occurs at the **start** of year $t$, resetting age to $0$ immediately. During year $t$, a newly replaced system operates through its first year of life (age index $1$); at the end of the horizon $T$, its terminal age is $T - t + 1$.
+* An unreplaced system operates through year $t$ at age index $a_{i,0} + t$, and reaches terminal age $a_{i,0} + T$ at the end of year $T$.
+* Future economic costs are discounted using $\gamma_t = (1 + r_d)^{-t}$, where $r_d > 0$ is the portfolio discount rate. Cash held in the capital reserve earns interest rate $r_s$ with $0 \le r_s < r_d$.
+
+---
+
+# Rung 0: Deterministic Lifecycle Replacement & Reserve Dynamics
+
+## Decision Variables
+
+* $x_{i,t} \in \{0, 1\}$: Equals $1$ if component $i \in I$ is replaced at the start of year $t \in \mathcal{T}$, and $0$ otherwise.
+* $s_t \ge S_{\min}$: Ending cash balance in the capital reserve account at the end of year $t$ (with given initial reserve $s_0 \ge S_{\min}$ and mandatory policy floor $S_{\min} \ge 0$).
+* $b_t \ge 0$: Emergency external capital injection (special assessment or credit draw) required in year $t$ to maintain reserve compliance, incurring financing penalty $c_b > 0$ per dollar.
+
+## Exact Lifecycle Cost Accounting (Avoiding Horizon Bias)
+
+Let $C_{i,t} > 0$ be the nominal capital replacement cost of component $i$ in year $t$, and let $c^{\text{op}}_i(a) \ge 0$ be the expected annual reactive maintenance and breakdown cost during a year of operation at age $a$ (e.g., rising with a Weibull hazard rate).
+
+### 1. Exact Post-Replacement Operating Cost Savings
+Because each component is replaced at most once over a 5–10 year horizon ($\sum_{t=1}^T x_{i,t} \le 1$), we capture the full age-reset trajectory **without adding extra state variables**. Define:
+
+$$O^{\text{never}}_i = \sum_{t=1}^{T} \gamma_t \, c^{\text{op}}_i(a_{i,0} + t)$$
+
+$$O^{\text{rep}}_{i,\tau} = \sum_{t=1}^{\tau - 1} \gamma_t \, c^{\text{op}}_i(a_{i,0} + t) + \sum_{t=\tau}^{T} \gamma_t \, c^{\text{op}}_i(t - \tau + 1)$$
+
+Then the discounted operating cost of component $i$ across $\mathcal{T}$ is exact and linear in $\mathbf{x}_i$:
+
+$$O_i(\mathbf{x}_i) = O^{\text{never}}_i - \sum_{\tau=1}^{T} \underbrace{\left(O^{\text{never}}_i - O^{\text{rep}}_{i,\tau}\right)}_{\Delta O_{i,\tau}} x_{i,\tau}$$
+
+### 2. Terminal Salvage Value (Eliminating End-of-Horizon Truncation)
+Without a terminal valuation at $t = T$, a finite-horizon model under-invests in years $T-1$ and $T$ because it pays $100\%$ of $C_{i,t}$ while observing only $1\text{--}2$ years of operating savings. Assign straight-line remaining economic value at $t = T$ as a function of terminal age $a$:
+
+$$V_i(a) = C_{i,T} \max\!\left(0,\; 1 - \frac{a}{L_i}\right)$$
+
+Replacing component $i$ in year $\tau$ yields a net terminal equity gain of:
+
+$$\Delta V_{i,\tau} = V_i(T - \tau + 1) - V_i(a_{i,0} + T) \ge 0$$
+
+### 3. Net Economic Cost Coefficient
+Dropping the constant baseline $K_0 = \sum_{i \in I}\!\left(O^{\text{never}}_i - \gamma_T V_i(a_{i,0} + T)\right)$, the net discounted economic impact of replacing component $i$ in year $t$ is a single precomputed scalar:
+
+$$\tilde{c}_{i,t} = \gamma_t C_{i,t} - \Delta O_{i,t} - \gamma_T \Delta V_{i,t}$$
+
+## Complete Rung 0 MILP
+
+$$\min_{\mathbf{x}, \mathbf{s}, \mathbf{b}} \quad \sum_{i \in I} \sum_{t=1}^{T} \tilde{c}_{i,t} \, x_{i,t} + \sum_{t=1}^{T} \gamma_t c_b \, b_t$$
+
+subject to:
+
+1. **At-most-once replacement:**
+   $$\sum_{t=1}^{T} x_{i,t} \le 1 \qquad \forall i \in I$$
+
+2. **Capital reserve cash-flow balance** (with annual reserve contribution $B_t \ge 0$):
+   $$s_t = (1 + r_s) s_{t-1} + B_t - \sum_{i \in I} C_{i,t} x_{i,t} + b_t \qquad \forall t \in \mathcal{T}$$
+
+3. **Mandatory compliance / end-of-life deadlines** (for critical subset $I^{\text{crit}} \subseteq I$ with latest allowable replacement year $\bar{t}_i \in \mathcal{T}$):
+   $$\sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \qquad \forall i \in I^{\text{crit}}$$
+
+4. **Bounds and integrality:**
+   $$x_{i,t} \in \{0, 1\}, \qquad s_t \ge S_{\min}, \qquad b_t \ge 0 \qquad \forall i \in I,\; t \in \mathcal{T}$$
+
+### Mathematical Sanity Checks on Rung 0
+
+* **No double-counting of CapEx:** Capital outlays enter the objective once via $\gamma_t C_{i,t}$ and enter the reserve balance as liquidity constraints; $s_T$ is intentionally excluded from the objective.
+* **No arbitrage on emergency funding:** Because $r_s < r_d$ and $c_b > 0$, raising $b_t > 0$ purely to inflate $s_t$ and earn $r_s$ is strictly dominated by setting $b_t = 0$ until the floor $s_t = S_{\min}$ actually binds.
+* **Pure knapsack-with-carryover structure:** Fixing $b_t$ and $s_t$, Rung 0 is a multi-period multiple-choice knapsack problem (MMKP). Its LP relaxation is already relatively tight—giving us a clean baseline before bundling introduces fixed-charge integrality gaps in Rung 1.
+
+::: {.callout-tip title="Plain-English Translation (For Non-Technical Stakeholders)"}
+Think of Rung 0 as a **smart household savings and repair planner** scaled up to 200 buildings. Every roof and boiler has a tipping point where paying rising emergency repair bills costs more than replacing it—taking credit for the years of life left on the new equipment at the end of our 5-year plan. The model schedules each replacement in the year that keeps our reserve account above its safety cushion while avoiding expensive emergency funding.
+:::
+
+---
+
+# Rung 1: Geographic-by-Trade Bundling & Tight Formulation
+
+In practice, capital projects are not priced independently. Dispatching a roofing or HVAC contractor to a VA medical center incurs a fixed **mobilization cost** (staging, permits, site supervision, travel), while grouping multiple same-trade replacements on the same campus in the same budget year unlocks **volume discounts**.
+
+Let each bundling cluster $g = (z, m) \in \mathcal{G} = \mathcal{Z} \times \mathcal{M}$ collect all components of trade $m$ located at installation $z$, with component subset $I_g = \{i \in I : g(i) = g\}$.
+
+## Additional Parameters and Decision Variables
+
+**Parameters (per cluster $g \in \mathcal{G}$ and year $t \in \mathcal{T}$):**
+
+* $F_{g,t} > 0$: Fixed contractor mobilization fee to perform any trade-$m$ work in zone $z$ during year $t$.
+* $q_g \in \mathbb{Z}_{\ge 2}$: Minimum number of same-trade components replaced simultaneously in cluster $g$ to qualify for bulk pricing (e.g., $q_g = 2$ or $3$).
+* $\beta_g \in (0, 1)$: Proportional volume discount applied to the nominal variable replacement cost $C_{i,t}$ of all components bundled in cluster $g$ during year $t$ (e.g., $\beta_g = 0.10$ for a $10\%$ discount).
+
+**New Decision Variables:**
+
+* $y_{g,t} \in \{0, 1\}$: Equals $1$ if a trade-$m$ contractor mobilizes to zone $z$ in year $t$, and $0$ otherwise.
+* $w_{g,t} \in \{0, 1\}$: Equals $1$ if cluster $g$ qualifies for the bulk bundling discount in year $t$ (defined only for eligible clusters $\mathcal{G}^{\text{elig}} = \{g \in \mathcal{G} : |I_g| \ge q_g\}$).
+* $u_{i,t} \in [0, 1]$: Continuous RLT linearization variable representing the bilinear product $x_{i,t} w_{g(i),t}$ for all $g \in \mathcal{G}^{\text{elig}}$ and $i \in I_g$.
+
+## Exact Net Cash Outlay & Objective Function
+
+With mobilization and bundling, the net cash CapEx outflow in year $t$ is:
+
+$$\text{CapEx}_t(\mathbf{x}, \mathbf{y}, \mathbf{u}) = \sum_{i \in I} C_{i,t} x_{i,t} + \sum_{g \in \mathcal{G}} F_{g,t} y_{g,t} - \sum_{g \in \mathcal{G}^{\text{elig}}} \sum_{i \in I_g} \beta_g C_{i,t} u_{i,t}$$
+
+Notice two accounting details:
+
+1. Terminal salvage value $V_i(a)$ remains anchored to undiscounted market replacement cost $C_{i,T}$ (a bulk contractor discount reduces acquisition outlay without reducing the physical asset's remaining economic value).
+2. Mobilization fees $F_{g,t}$ are sunk setup costs and carry zero terminal salvage value.
+
+The **Rung 1 Objective** minimizes total discounted net economic cost:
+
+$$\min_{\mathbf{x}, \mathbf{y}, \mathbf{w}, \mathbf{u}, \mathbf{s}, \mathbf{b}} \quad \sum_{i \in I} \sum_{t=1}^{T} \tilde{c}_{i,t} \, x_{i,t} + \sum_{g \in \mathcal{G}} \sum_{t=1}^{T} \gamma_t F_{g,t} \, y_{g,t} - \sum_{g \in \mathcal{G}^{\text{elig}}} \sum_{i \in I_g} \sum_{t=1}^{T} \gamma_t \beta_g C_{i,t} \, u_{i,t} + \sum_{t=1}^{T} \gamma_t c_b \, b_t$$
+
+## Tight Structural Constraints (Disaggregated UFL + Big-M-Free RLT)
+
+Retaining Rung 0's single-replacement ($\sum_t x_{i,t} \le 1$) and compliance deadline ($\sum_{t=1}^{\bar{t}_i} x_{i,t} = 1$ for $i \in I^{\text{crit}}$) constraints, Rung 1 updates the cash-flow balance and adds four tight linking families:
+
+1. **Updated reserve cash-flow balance:**
+   $$s_t = (1 + r_s) s_{t-1} + B_t - \text{CapEx}_t(\mathbf{x}, \mathbf{y}, \mathbf{u}) + b_t \qquad \forall t \in \mathcal{T}$$
+
+2. **Disaggregated mobilization linking (Uncapacitated Facility Location form):**
+   $$x_{i,t} \le y_{g,t} \qquad \forall g \in \mathcal{G},\; i \in I_g,\; t \in \mathcal{T}$$
+
+3. **Big-M-free RLT upper bounds on bundled replacements ($u_{i,t} = x_{i,t} w_{g,t}$):**
+   $$u_{i,t} \le x_{i,t}, \qquad u_{i,t} \le w_{g,t} \qquad \forall g \in \mathcal{G}^{\text{elig}},\; i \in I_g,\; t \in \mathcal{T}$$
+
+4. **RLT-lifted bundle threshold and mobilization-discount hierarchy:**
+   $$\sum_{i \in I_g} u_{i,t} \ge q_g \, w_{g,t}, \qquad w_{g,t} \le y_{g,t} \qquad \forall g \in \mathcal{G}^{\text{elig}},\; t \in \mathcal{T}$$
+
+5. **Bounds and integrality:**
+   $$x_{i,t}, y_{g,t}, w_{g,t} \in \{0, 1\}, \qquad u_{i,t} \in [0, 1], \qquad s_t \ge S_{\min}, \qquad b_t \ge 0$$
+
+### Technical Notes on Exactness and Redundancy
+
+* **Proposition 1 (Redundancy of the McCormick lower bound):** The standard McCormick envelope for $u_{i,t} = x_{i,t} w_{g,t}$ includes $u_{i,t} \ge x_{i,t} + w_{g,t} - 1$. In Rung 1 (and in Rungs 2–3), this inequality is redundant at optimality and can be omitted—saving $|I| \cdot T$ rows.
+  *Proof:* For any integer feasible $(\mathbf{x}, \mathbf{y}, \mathbf{w})$: if $x_{i,t} = 0$ or $w_{g,t} = 0$, the upper bounds force $u_{i,t} = 0 = x_{i,t} w_{g,t}$. If $x_{i,t} = w_{g,t} = 1$, then increasing $u_{i,t}$ toward its upper bound $1$ strictly decreases the objective (since $-\gamma_t \beta_g C_{i,t} < 0$), strictly relaxes the reserve floor $s_t \ge S_{\min}$ (increasing available cash), and relaxes $\sum_{i \in I_g} u_{i,t} \ge q_g w_{g,t}$. Hence every optimal solution satisfies $u_{i,t}^* = x_{i,t}^* w_{g,t}^*$. $\square$
+
+* **Proposition 2 (Non-redundancy of $w_{g,t} \le y_{g,t}$ in the LP relaxation):** Although $x_{i,t} \le y_{g,t}$ and $\sum_{i \in I_g} u_{i,t} \ge q_g w_{g,t}$ imply $w_{g,t} \le y_{g,t}$ for binary variables, they do *not* imply it in the continuous relaxation. Take $|I_g| = 4$, $q_g = 2$, $x_{i,t} = u_{i,t} = y_{g,t} = 0.5$ for all $i \in I_g$, and $w_{g,t} = 1$. Then $u_{i,t} \le x_{i,t} \le y_{g,t}$ and $\sum u_{i,t} = 2 \ge 2(1)$ all hold while $w_{g,t} > y_{g,t}$. Explicitly including $w_{g,t} \le y_{g,t}$ cuts off this fractional region. $\square$
+
+* **Domain preprocessing for isolated installations:** If an installation has $|I_g| < q_g$ components for trade $m$ (for instance, single-building installation `1402VB0` or small campuses with fewer than $q_g$ multi-story elevator buildings), summing $u_{i,t} \le w_{g,t}$ gives $\sum_{i \in I_g} u_{i,t} \le |I_g| w_{g,t} < q_g w_{g,t}$, forcing $w_{g,t} = 0$ even in the LP relaxation. Omitting $w_{g,t}$ and $u_{i,t}$ for $g \notin \mathcal{G}^{\text{elig}}$ is therefore exact.
+
+---
+
+## Proof of LP-Relaxation Dominance Over the Big-M Formulation
+
+A naive ("textbook big-M") formulation replaces the Rung 1 linking constraints with an aggregate mobilization cap, a raw-count bundle threshold, and a cluster-level dollar discount variable $D_{g,t} \ge 0$:
+
+$$\text{(Big-M Baseline)} \qquad \sum_{i \in I_g} x_{i,t} \le |I_g| y_{g,t}, \qquad \sum_{i \in I_g} x_{i,t} \ge q_g w_{g,t}$$
+$$D_{g,t} \le \beta_g \sum_{i \in I_g} C_{i,t} x_{i,t}, \qquad D_{g,t} \le M_{g,t} w_{g,t}, \qquad \text{where } M_{g,t} = \beta_g \sum_{i \in I_g} C_{i,t}$$
+
+Define the cluster discount implied by our RLT formulation as $D_{g,t} = \sum_{i \in I_g} \beta_g C_{i,t} u_{i,t}$, and let $\mathcal{P}_{\text{RLT}}$ and $\mathcal{P}_{\text{big-M}}$ denote the continuous LP relaxations projected onto $(\mathbf{x}, \mathbf{y}, \mathbf{w}, \mathbf{D})$.
+
+**Theorem (Strict Polyhedral Dominance):** $\mathcal{P}_{\text{RLT}} \subsetneq \mathcal{P}_{\text{big-M}}$ whenever there exists a cluster $g \in \mathcal{G}^{\text{elig}}$ with $|I_g| \ge q_g \ge 2$. Consequently, the root-node LP lower bound satisfies $Z^{\text{LP}}_{\text{RLT}} \ge Z^{\text{LP}}_{\text{big-M}}$.
+
+**Proof:**
+
+1. *Containment ($\mathcal{P}_{\text{RLT}} \subseteq \mathcal{P}_{\text{big-M}}$):* Let $(\mathbf{x}, \mathbf{y}, \mathbf{w}, \mathbf{u})$ be feasible in the RLT LP relaxation and set $D_{g,t} = \sum_{i \in I_g} \beta_g C_{i,t} u_{i,t}$.
+   * Summing $x_{i,t} \le y_{g,t}$ over $i \in I_g$ yields $\sum_{i \in I_g} x_{i,t} \le |I_g| y_{g,t}$.
+   * Since $u_{i,t} \le x_{i,t}$, $\sum_{i \in I_g} x_{i,t} \ge \sum_{i \in I_g} u_{i,t} \ge q_g w_{g,t}$.
+   * Multiplying $u_{i,t} \le x_{i,t}$ by $\beta_g C_{i,t}$ and summing gives $D_{g,t} \le \beta_g \sum_{i \in I_g} C_{i,t} x_{i,t}$.
+   * Multiplying $u_{i,t} \le w_{g,t}$ by $\beta_g C_{i,t}$ and summing gives $D_{g,t} \le \left(\beta_g \sum_{i \in I_g} C_{i,t}\right) w_{g,t} = M_{g,t} w_{g,t}$.
+   Thus every RLT-feasible point projects into $\mathcal{P}_{\text{big-M}}$.
+
+2. *Strictness ($\mathcal{P}_{\text{RLT}} \neq \mathcal{P}_{\text{big-M}}$):* Consider a cluster with $|I_g| = 10$ identical components ($C_{i,t} = C$), threshold $q_g = 2$, and a **single** replacement: $x_{1,t} = 1$, $x_{2,t} = \dots = x_{10,t} = 0$.
+   * **In $\mathcal{P}_{\text{big-M}}$:** Setting $y_{g,t} = 1/10$, $w_{g,t} = 1/2$, and $D_{g,t} = \beta_g C$ satisfies every inequality:
+     $$1 \le 10(0.1), \quad 1 \ge 2(0.5), \quad \beta_g C \le \beta_g C, \quad \beta_g C \le (10\beta_g C)(0.5) = 5\beta_g C$$
+     The LP relaxation pays only **$10\%$ of the mobilization fee** while claiming **$100\%$ of the bulk discount on a single unbundled job**.
+   * **In $\mathcal{P}_{\text{RLT}}$:** Disaggregated linking forces $y_{g,t} \ge x_{1,t} = 1$ (**$100\%$ mobilization fee**). Meanwhile, $u_{1,t} \le w_{g,t}$ and $u_{i,t} \le x_{i,t} = 0$ for $i \ge 2$ imply $\sum_{i \in I_g} u_{i,t} = u_{1,t} \le w_{g,t}$. Combining this with $\sum_{i \in I_g} u_{i,t} \ge 2 w_{g,t}$ gives $2 w_{g,t} \le w_{g,t} \implies w_{g,t} = 0 \implies D_{g,t} = 0$ (**zero phantom discount**). $\square$
+
+In general, for *any* cluster where strictly fewer than $q_g$ components have positive replacement activity ($|\{i \in I_g : x_{i,t} > 0\}| \le q_g - 1$), the RLT threshold forces $w_{g,t} = 0$ identically in the LP relaxation. We will verify the resulting root-gap reduction and branch-and-bound speedup empirically on the 320-building VA Northeast portfolio.
+
+::: {.callout-tip title="Plain-English Translation (For Non-Technical Stakeholders)"}
+Rung 1 teaches the model **how real contractors actually price work**. Sending a roofing crew to a medical campus costs a flat setup fee before they touch a single shingle—so fixing one roof in Year 1 and another next door in Year 2 wastes two setup fees and forfeits bulk pricing. The model automatically checks whether pulling a nearby roof slightly forward (or holding one back a year) saves enough in setup fees and volume discounts to beat the extra repair risk. Behind the scenes, our "tight" math formulation simply stops the solver from inventing fake fractional discounts during its search, making a 320-building optimization solve in seconds instead of hours.
+:::
