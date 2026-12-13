@@ -1,0 +1,36 @@
+/*-- scss:rules --*/
+.method-tip {
+  border-bottom: 1.5px dotted #2780e3;
+  cursor: help;
+  position: relative;
+}
+
+.method-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 125%;
+  left: 0;
+  width: max-content;
+  max-width: 260px;
+  white-space: normal;
+  background-color: #fff3bf;
+  color: #185aab;
+  border: 1px solid #e5c878;
+  font-size: 0.85em;
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 5px 10px;
+  border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(4, 30, 73, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 100;
+}
+
+.method-tip:hover::after,
+.method-tip:focus::after {
+  opacity: 1;
+  visibility: visible;
+}

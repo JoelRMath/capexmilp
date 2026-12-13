@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Joel R. Pradines">
-<meta name="dcterms.date" content="2026-12-12">
+<meta name="dcterms.date" content="2026-12-13">
 
-<title>Multi-Year Capital Expenditure Optimization for a 200+ Building Portfolio</title>
+<title>Multi-Year Capital Expenditure Optimization for a Managed Real-Estate Portfolio</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -41,7 +41,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="01_math_formulation_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="01_math_formulation_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="01_math_formulation_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="01_math_formulation_files/libs/bootstrap/bootstrap-c2e55264ed47ce3b2e0326a2269f9400.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="01_math_formulation_files/libs/bootstrap/bootstrap-bcd5f34a4764e8eea9bb338abe6eb04f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -83,35 +83,28 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#problem-overview-and-progressive-design" id="toc-problem-overview-and-progressive-design" class="nav-link active" data-scroll-target="#problem-overview-and-progressive-design"><span class="header-section-number">1</span> Problem Overview and Progressive Design</a></li>
-  <li><a href="#core-sets-indices-and-time-convention" id="toc-core-sets-indices-and-time-convention" class="nav-link" data-scroll-target="#core-sets-indices-and-time-convention"><span class="header-section-number">2</span> Core Sets, Indices, and Time Convention</a>
+  <li><a href="#problem-overview-and-modeling-assumptions" id="toc-problem-overview-and-modeling-assumptions" class="nav-link active" data-scroll-target="#problem-overview-and-modeling-assumptions"><span class="header-section-number">1</span> Problem Overview and Modeling Assumptions</a>
+  <ul class="collapse">
+  <li><a href="#business-context-and-modeling-assumptions" id="toc-business-context-and-modeling-assumptions" class="nav-link" data-scroll-target="#business-context-and-modeling-assumptions"><span class="header-section-number">1.1</span> Business Context and Modeling Assumptions</a></li>
+  <li><a href="#progressive-model-structure" id="toc-progressive-model-structure" class="nav-link" data-scroll-target="#progressive-model-structure"><span class="header-section-number">1.2</span> Progressive Model Structure</a></li>
+  </ul></li>
+  <li><a href="#sets-indices-and-time-accounting-conventions" id="toc-sets-indices-and-time-accounting-conventions" class="nav-link" data-scroll-target="#sets-indices-and-time-accounting-conventions"><span class="header-section-number">2</span> Sets, Indices, and Time-Accounting Conventions</a>
   <ul class="collapse">
   <li><a href="#index-sets" id="toc-index-sets" class="nav-link" data-scroll-target="#index-sets"><span class="header-section-number">2.1</span> Index Sets</a></li>
-  <li><a href="#time-indexing-convention" id="toc-time-indexing-convention" class="nav-link" data-scroll-target="#time-indexing-convention"><span class="header-section-number">2.2</span> Time-Indexing Convention</a></li>
+  <li><a href="#time-age-and-discounting-conventions" id="toc-time-age-and-discounting-conventions" class="nav-link" data-scroll-target="#time-age-and-discounting-conventions"><span class="header-section-number">2.2</span> Time, Age, and Discounting Conventions</a></li>
   </ul></li>
-  <li><a href="#rung-0-deterministic-lifecycle-replacement-reserve-dynamics" id="toc-rung-0-deterministic-lifecycle-replacement-reserve-dynamics" class="nav-link" data-scroll-target="#rung-0-deterministic-lifecycle-replacement-reserve-dynamics"><span class="header-section-number">3</span> Rung 0: Deterministic Lifecycle Replacement &amp; Reserve Dynamics</a>
+  <li><a href="#model-0-deterministic-lifecycle-baseline" id="toc-model-0-deterministic-lifecycle-baseline" class="nav-link" data-scroll-target="#model-0-deterministic-lifecycle-baseline"><span class="header-section-number">3</span> Model 0: Deterministic Lifecycle Baseline</a>
   <ul class="collapse">
-  <li><a href="#decision-variables" id="toc-decision-variables" class="nav-link" data-scroll-target="#decision-variables"><span class="header-section-number">3.1</span> Decision Variables</a></li>
-  <li><a href="#exact-lifecycle-cost-accounting-avoiding-horizon-bias" id="toc-exact-lifecycle-cost-accounting-avoiding-horizon-bias" class="nav-link" data-scroll-target="#exact-lifecycle-cost-accounting-avoiding-horizon-bias"><span class="header-section-number">3.2</span> Exact Lifecycle Cost Accounting (Avoiding Horizon Bias)</a>
+  <li><a href="#parameters-known-constants-in-model-0" id="toc-parameters-known-constants-in-model-0" class="nav-link" data-scroll-target="#parameters-known-constants-in-model-0"><span class="header-section-number">3.1</span> Parameters (Known Constants in Model 0)</a></li>
+  <li><a href="#decision-variables" id="toc-decision-variables" class="nav-link" data-scroll-target="#decision-variables"><span class="header-section-number">3.2</span> Decision Variables</a></li>
+  <li><a href="#lifecycle-cost-accounting" id="toc-lifecycle-cost-accounting" class="nav-link" data-scroll-target="#lifecycle-cost-accounting"><span class="header-section-number">3.3</span> Lifecycle Cost Accounting</a>
   <ul class="collapse">
-  <li><a href="#exact-post-replacement-operating-cost-savings" id="toc-exact-post-replacement-operating-cost-savings" class="nav-link" data-scroll-target="#exact-post-replacement-operating-cost-savings"><span class="header-section-number">3.2.1</span> 1. Exact Post-Replacement Operating Cost Savings</a></li>
-  <li><a href="#terminal-salvage-value-eliminating-end-of-horizon-truncation" id="toc-terminal-salvage-value-eliminating-end-of-horizon-truncation" class="nav-link" data-scroll-target="#terminal-salvage-value-eliminating-end-of-horizon-truncation"><span class="header-section-number">3.2.2</span> 2. Terminal Salvage Value (Eliminating End-of-Horizon Truncation)</a></li>
-  <li><a href="#net-economic-cost-coefficient" id="toc-net-economic-cost-coefficient" class="nav-link" data-scroll-target="#net-economic-cost-coefficient"><span class="header-section-number">3.2.3</span> 3. Net Economic Cost Coefficient</a></li>
+  <li><a href="#avoided-reactive-maintenance-delta-o_itau" id="toc-avoided-reactive-maintenance-delta-o_itau" class="nav-link" data-scroll-target="#avoided-reactive-maintenance-delta-o_itau"><span class="header-section-number">3.3.1</span> 1. Avoided Reactive Maintenance (<span class="math inline">\(\Delta O_{i,\tau}\)</span>)</a></li>
+  <li><a href="#terminal-salvage-value-credit-delta-v_itau" id="toc-terminal-salvage-value-credit-delta-v_itau" class="nav-link" data-scroll-target="#terminal-salvage-value-credit-delta-v_itau"><span class="header-section-number">3.3.2</span> 2. Terminal Salvage Value Credit (<span class="math inline">\(\Delta V_{i,\tau}\)</span>)</a></li>
+  <li><a href="#net-discounted-lifecycle-cost-tildec_it" id="toc-net-discounted-lifecycle-cost-tildec_it" class="nav-link" data-scroll-target="#net-discounted-lifecycle-cost-tildec_it"><span class="header-section-number">3.3.3</span> 3. Net Discounted Lifecycle Cost (<span class="math inline">\(\tilde{c}_{i,t}\)</span>)</a></li>
   </ul></li>
-  <li><a href="#complete-rung-0-milp" id="toc-complete-rung-0-milp" class="nav-link" data-scroll-target="#complete-rung-0-milp"><span class="header-section-number">3.3</span> Complete Rung 0 MILP</a>
-  <ul class="collapse">
-  <li><a href="#mathematical-sanity-checks-on-rung-0" id="toc-mathematical-sanity-checks-on-rung-0" class="nav-link" data-scroll-target="#mathematical-sanity-checks-on-rung-0"><span class="header-section-number">3.3.1</span> Mathematical Sanity Checks on Rung 0</a></li>
-  </ul></li>
-  </ul></li>
-  <li><a href="#rung-1-geographic-by-trade-bundling-tight-formulation" id="toc-rung-1-geographic-by-trade-bundling-tight-formulation" class="nav-link" data-scroll-target="#rung-1-geographic-by-trade-bundling-tight-formulation"><span class="header-section-number">4</span> Rung 1: Geographic-by-Trade Bundling &amp; Tight Formulation</a>
-  <ul class="collapse">
-  <li><a href="#additional-parameters-and-decision-variables" id="toc-additional-parameters-and-decision-variables" class="nav-link" data-scroll-target="#additional-parameters-and-decision-variables"><span class="header-section-number">4.1</span> Additional Parameters and Decision Variables</a></li>
-  <li><a href="#exact-net-cash-outlay-objective-function" id="toc-exact-net-cash-outlay-objective-function" class="nav-link" data-scroll-target="#exact-net-cash-outlay-objective-function"><span class="header-section-number">4.2</span> Exact Net Cash Outlay &amp; Objective Function</a></li>
-  <li><a href="#tight-structural-constraints-disaggregated-ufl-big-m-free-rlt" id="toc-tight-structural-constraints-disaggregated-ufl-big-m-free-rlt" class="nav-link" data-scroll-target="#tight-structural-constraints-disaggregated-ufl-big-m-free-rlt"><span class="header-section-number">4.3</span> Tight Structural Constraints (Disaggregated UFL + Big-M-Free RLT)</a>
-  <ul class="collapse">
-  <li><a href="#technical-notes-on-exactness-and-redundancy" id="toc-technical-notes-on-exactness-and-redundancy" class="nav-link" data-scroll-target="#technical-notes-on-exactness-and-redundancy"><span class="header-section-number">4.3.1</span> Technical Notes on Exactness and Redundancy</a></li>
-  </ul></li>
-  <li><a href="#proof-of-lp-relaxation-dominance-over-the-big-m-formulation" id="toc-proof-of-lp-relaxation-dominance-over-the-big-m-formulation" class="nav-link" data-scroll-target="#proof-of-lp-relaxation-dominance-over-the-big-m-formulation"><span class="header-section-number">4.4</span> Proof of LP-Relaxation Dominance Over the Big-M Formulation</a></li>
+  <li><a href="#complete-model-0-formulation" id="toc-complete-model-0-formulation" class="nav-link" data-scroll-target="#complete-model-0-formulation"><span class="header-section-number">3.4</span> Complete Model 0 Formulation</a></li>
+  <li><a href="#mathematical-sanity-checks-on-model-0" id="toc-mathematical-sanity-checks-on-model-0" class="nav-link" data-scroll-target="#mathematical-sanity-checks-on-model-0"><span class="header-section-number">3.5</span> Mathematical Sanity Checks on Model 0</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -120,7 +113,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Multi-Year Capital Expenditure Optimization for a 200+ Building Portfolio</h1>
+<h1 class="title">Multi-Year Capital Expenditure Optimization for a Managed Real-Estate Portfolio</h1>
 <p class="subtitle lead">Progressive Mathematical Formulation: From Deterministic Lifecycle Timing to Factor-Robust MILP</p>
 </div>
 
@@ -138,7 +131,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 12, 2026</p>
+      <p class="date">December 13, 2026</p>
     </div>
   </div>
   
@@ -150,196 +143,147 @@ window.Quarto = {
 </header>
 
 
-<section id="problem-overview-and-progressive-design" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> Problem Overview and Progressive Design</h1>
-<p>We model multi-year capital renewal (CapEx) decisions across an owned real-estate portfolio of <span class="math inline">\(200+\)</span> buildings anchored on the <strong>FY 2025 GSA Federal Real Property Profile (FRPP) Civilian Public Dataset</strong>. Each building is decomposed into major capital systems (e.g., Roof, HVAC, Envelope, Elevators) that age, incur rising reactive maintenance costs, and must be replaced under annual reserve limits.</p>
-<p>The formulation is constructed in five cumulative rungs so that every modeling assumption, constraint tightening step, and duality transformation is isolated and verified before adding the next layer:</p>
+<section id="problem-overview-and-modeling-assumptions" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Problem Overview and Modeling Assumptions</h1>
+<p>We formulate a multi-year capital expenditure (CapEx) planning model—a <span class="method-tip" data-tip="Constrained Optimization: selects the lowest-cost replacement schedule while obeying budget and operational rules." tabindex="0">mathematical model</span> that minimizes total lifecycle cost subject to capital and operational constraints—for a real-estate portfolio of several hundred buildings. We provide examples of application based on empirical building attributes from the <strong>FY 2025 GSA Federal Real Property Profile (FRPP) Civilian Public Dataset</strong> (specifically, the Veterans Affairs Northeast regional slice of 320 buildings across 24 campuses).</p>
+<section id="business-context-and-modeling-assumptions" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="business-context-and-modeling-assumptions"><span class="header-section-number">1.1</span> Business Context and Modeling Assumptions</h2>
+<p>The model rests on six operational and financial assumptions:</p>
 <ol type="1">
-<li><strong>Rung 0:</strong> Deterministic lifecycle replacement timing &amp; capital reserve dynamics.</li>
-<li><strong>Rung 1:</strong> Geographic-by-trade contractor mobilization &amp; big-M-free bundling discounts (RLT).</li>
-<li><strong>Rung 2:</strong> Idiosyncratic cost-overrun protection (<span class="math inline">\(L_1 \cap L_\infty\)</span> budgeted robust optimization).</li>
-<li><strong>Rung 3:</strong> Correlated trade-inflation protection (systematic factor polytope dualization).</li>
-<li><strong>Rung 4:</strong> Rolling-horizon execution and out-of-sample Monte Carlo stress testing.</li>
+<li><strong>Multi-Entity Ownership and <span class="method-tip" data-tip="Financially isolated by ownership entity: cash held in one owner's reserve account cannot be spent on another owner's buildings." tabindex="0">Ring-Fenced</span> Reserves:</strong> A property management company oversees buildings belonging to one or more distinct financial entities <span class="math inline">\(e \in \mathcal{E}\)</span> (e.g., separate property owners, LLCs, or self-funded campuses), where each entity is served by a dedicated property management (PM) team. Capital reserves are strictly ring-fenced by entity—funds cannot be transferred from one owner’s reserve account to another. A single-owner corporate or institutional portfolio is recovered as the special case <span class="math inline">\(|\mathcal{E}| = 1\)</span>.</li>
+<li><strong>Advisory Role:</strong> Because the management firm only advises owners, the model produces recommended capital schedules. Its core value is quantifying lifecycle cost savings, measuring the financial dividend of coordinating procurement across individual PM teams without asking any owner to subsidize another, and re-optimizing quickly if an owner defers a recommendation.</li>
+<li><strong>Major Building Systems:</strong> Each building is tracked as a set of discrete major capital systems (Roof, HVAC, Building Envelope, and—for multi-story buildings—Elevators). Systems age independently, incur rising annual reactive maintenance costs, and can be replaced at most once over the multi-year planning window.</li>
+<li><strong>Separation of Operating (OpEx) and Capital (CapEx) Budgets:</strong> Consistent with standard real-estate accounting, annual reactive maintenance and repair bills are paid out of routine property operating budgets (OpEx), whereas major system replacements are funded out of the entity’s ring-fenced capital reserve account (CapEx). Both enter total economic cost, while only capital replacement spending draws down the reserve balance.</li>
+<li><strong>Discrete Annual Budget Cycles:</strong> Capital replacement decisions occur at the start of discrete annual fiscal periods <span class="math inline">\(t \in \{1, \dots, T\}\)</span> (e.g., a 5-year planning window). Intra-year cash timing and construction durations shorter than one year are abstracted to the annual period.</li>
+<li><strong>Cost-Minimization Scope:</strong> The model minimizes total discounted lifecycle economic cost (replacement spending, reactive maintenance, and emergency capital-call penalties, net of remaining asset value at the end of the planning window). Revenue-side effects such as tenant rent growth or lease-up impacts from upgrades are excluded from the baseline scope.</li>
 </ol>
+</section>
+<section id="progressive-model-structure" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="progressive-model-structure"><span class="header-section-number">1.2</span> Progressive Model Structure</h2>
+<p>We build the optimization framework across four increasing and cumulative complexity levels, isolating one mechanism at a time:</p>
+<ul>
+<li><strong>Model 0 (Deterministic Lifecycle Baseline):</strong> Pure replacement timing and ring-fenced capital reserve dynamics, with no contractor mobilization fees or bulk discounts. Every entity <span class="math inline">\(e \in \mathcal{E}\)</span> solves independently.</li>
+<li><strong>Model 1 (Mobilization &amp; Regional Procurement Bundling):</strong>
+<ul>
+<li><em>Model 1a (Siloed Baseline):</em> Adds entity-level contractor mobilization fees while keeping each PM team independent, establishing every entity’s standalone benchmark cost <span class="math inline">\(J_e^{\text{solo}}\)</span>.</li>
+</ul></li>
+<li><em>Model 1b (Coordinated Regional Procurement):</em> Couples entities within shared geographic procurement zones via regional volume discounts and no-harm safeguards (<span class="math inline">\(J_e \le J_e^{\text{solo}}\)</span>), using a <span class="method-tip" data-tip="Encodes bulk-discount rules without loose artificial upper bounds (RLT), keeping the optimization fast and exact across hundreds of buildings." tabindex="0">tight linear formulation</span>.</li>
+<li><strong>Model 2 (Project-Specific Cost Robustness):</strong> Protects each entity’s ring-fenced reserve against unexpected project-specific cost overruns using a <span class="method-tip" data-tip="Budgeted Robust Optimization (Bertsimas-Sim)." tabindex="0">budgeted uncertainty set</span>.</li>
+<li><strong>Model 3 (Trade-Wide Inflation Robustness):</strong> Extends protection to correlated regional market shocks (trade-wide material and labor spikes hitting multiple buildings at once) via a polyhedral factor model while staying a pure <span class="method-tip" data-tip="Mixed-Integer Linear Program: an optimization model combining yes/no replacement choices with continuous cash balances." tabindex="0">MILP</span>.</li>
+</ul>
+<p>Finally, a <strong>Dynamic Execution &amp; Stress-Testing</strong> module evaluates Models 0–3 on a multi-year rolling window under simulated market shocks, stochastic breakdowns, and owner deferrals, benchmarking them against standard “worst-first” property management rules.</p>
 <hr>
 </section>
-<section id="core-sets-indices-and-time-convention" class="level1" data-number="2">
-<h1 data-number="2"><span class="header-section-number">2</span> Core Sets, Indices, and Time Convention</h1>
+</section>
+<section id="sets-indices-and-time-accounting-conventions" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Sets, Indices, and Time-Accounting Conventions</h1>
 <section id="index-sets" class="level2" data-number="2.1">
 <h2 data-number="2.1" class="anchored" data-anchor-id="index-sets"><span class="header-section-number">2.1</span> Index Sets</h2>
 <ul>
-<li><span class="math inline">\(\mathcal{B}\)</span>: Set of buildings in the filtered GSA FRPP portfolio (<span class="math inline">\(|\mathcal{B}| \ge 200\)</span>).</li>
-<li><span class="math inline">\(\mathcal{Z}\)</span>: Set of geographic management zones (derived from FRPP lat/lon clustering).</li>
-<li><span class="math inline">\(\mathcal{M}\)</span>: Set of contractor trades (e.g., <code>Roof</code>, <code>HVAC</code>, <code>Envelope</code>, <code>Elevator</code>).</li>
-<li><span class="math inline">\(\mathcal{G} = \mathcal{Z} \times \mathcal{M}\)</span>: Set of bundling clusters <span class="math inline">\(g = (z, m)\)</span>.</li>
-<li><span class="math inline">\(I\)</span>: Set of replaceable building-system components <span class="math inline">\(i \in I\)</span>, each mapped to a building <span class="math inline">\(b(i) \in \mathcal{B}\)</span>, zone <span class="math inline">\(z(i) \in \mathcal{Z}\)</span>, trade <span class="math inline">\(m(i) \in \mathcal{M}\)</span>, and cluster <span class="math inline">\(g(i) = (z(i), m(i)) \in \mathcal{G}\)</span>.</li>
-<li><span class="math inline">\(\mathcal{T} = \{1, \dots, T\}\)</span>: Discrete annual budget periods (e.g., <span class="math inline">\(T = 5\)</span> or <span class="math inline">\(10\)</span> years).</li>
+<li><span class="math inline">\(\mathcal{E}\)</span>: Set of financial entities (ring-fenced capital reserve accounts). In our VA Northeast example, <span class="math inline">\(|\mathcal{E}| = 24\)</span> campuses.</li>
+<li><span class="math inline">\(\mathcal{B}\)</span>: Set of buildings in the portfolio (<span class="math inline">\(|\mathcal{B}| = 320\)</span>), partitioned by ownership as <span class="math inline">\(\mathcal{B} = \bigsqcup_{e \in \mathcal{E}} \mathcal{B}_e\)</span>.</li>
+<li><span class="math inline">\(\mathcal{M} = \{\text{Roof}, \text{HVAC}, \text{Envelope}, \text{Elevator}\}\)</span>: Set of major building-system trades.</li>
+<li><span class="math inline">\(I\)</span>: Set of replaceable building systems <span class="math inline">\(i \in I\)</span>. Each system <span class="math inline">\(i\)</span> belongs to a unique building <span class="math inline">\(b(i) \in \mathcal{B}\)</span>, ownership entity <span class="math inline">\(e(i) \in \mathcal{E}\)</span>, and trade <span class="math inline">\(m(i) \in \mathcal{M}\)</span>. We denote the systems owned by entity <span class="math inline">\(e\)</span> as <span class="math inline">\(I_e = \{i \in I : e(i) = e\}\)</span>, so <span class="math inline">\(I = \bigsqcup_{e \in \mathcal{E}} I_e\)</span>.</li>
+<li><span class="math inline">\(I^{\text{crit}}_e \subseteq I_e\)</span>: Subset of critically deteriorated or life-safety systems within entity <span class="math inline">\(e\)</span> that must be replaced on or before a mandatory deadline <span class="math inline">\(\bar{t}_i \in \mathcal{T}\)</span>.</li>
+<li><span class="math inline">\(\mathcal{T} = \{1, \dots, T\}\)</span>: Discrete annual fiscal periods in the planning window.</li>
 </ul>
 </section>
-<section id="time-indexing-convention" class="level2" data-number="2.2">
-<h2 data-number="2.2" class="anchored" data-anchor-id="time-indexing-convention"><span class="header-section-number">2.2</span> Time-Indexing Convention</h2>
-<p>Period <span class="math inline">\(t \in \mathcal{T}\)</span> represents fiscal year <span class="math inline">\([t-1, t]\)</span>:</p>
+<section id="time-age-and-discounting-conventions" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="time-age-and-discounting-conventions"><span class="header-section-number">2.2</span> Time, Age, and Discounting Conventions</h2>
+<p>Each period <span class="math inline">\(t \in \mathcal{T}\)</span> represents fiscal year <span class="math inline">\([t-1, t]\)</span>:</p>
+<ol type="1">
+<li><strong>Start-of-Year Age Indexing:</strong> Let <span class="math inline">\(a_{i,0} \ge 0\)</span> be the <span class="method-tip" data-tip="Condition-adjusted age of a system at the start of Year 1, which can differ from the building's construction year if the system was replaced previously or experienced heavy wear." tabindex="0">effective age</span> of system <span class="math inline">\(i\)</span> at <span class="math inline">\(t = 0\)</span> (the start of Year 1), and let <span class="math inline">\(L_i &gt; 0\)</span> be its expected useful service life in years.
 <ul>
-<li>Initial component age at <span class="math inline">\(t = 0\)</span> is <span class="math inline">\(a_{i,0} \ge 0\)</span>, with nominal useful service life <span class="math inline">\(L_i &gt; 0\)</span>.</li>
-<li>A capital replacement in period <span class="math inline">\(t\)</span> occurs at the <strong>start</strong> of year <span class="math inline">\(t\)</span>, resetting age to <span class="math inline">\(0\)</span> immediately. During year <span class="math inline">\(t\)</span>, a newly replaced system operates through its first year of life (age index <span class="math inline">\(1\)</span>); at the end of the horizon <span class="math inline">\(T\)</span>, its terminal age is <span class="math inline">\(T - t + 1\)</span>.</li>
-<li>An unreplaced system operates through year <span class="math inline">\(t\)</span> at age index <span class="math inline">\(a_{i,0} + t\)</span>, and reaches terminal age <span class="math inline">\(a_{i,0} + T\)</span> at the end of year <span class="math inline">\(T\)</span>.</li>
-<li>Future economic costs are discounted using <span class="math inline">\(\gamma_t = (1 + r_d)^{-t}\)</span>, where <span class="math inline">\(r_d &gt; 0\)</span> is the portfolio discount rate. Cash held in the capital reserve earns interest rate <span class="math inline">\(r_s\)</span> with <span class="math inline">\(0 \le r_s &lt; r_d\)</span>.</li>
-</ul>
+<li><strong>If never replaced during the planning window:</strong> System <span class="math inline">\(i\)</span> enters year <span class="math inline">\(t\)</span> at age <span class="math inline">\(a_{i,0} + t - 1\)</span>, operates over age interval <span class="math inline">\([a_{i,0} + t - 1,\; a_{i,0} + t]\)</span>, and reaches terminal age <span class="math inline">\(a_{i,0} + T\)</span> at the end of Year <span class="math inline">\(T\)</span>.</li>
+<li><strong>If replaced in year <span class="math inline">\(\tau \in \mathcal{T}\)</span>:</strong> Replacement takes place at the <strong>start</strong> of year <span class="math inline">\(\tau\)</span>, immediately resetting age to <span class="math inline">\(0\)</span>. For years <span class="math inline">\(t &lt; \tau\)</span>, the existing system enters year <span class="math inline">\(t\)</span> at age <span class="math inline">\(a_{i,0} + t - 1\)</span>. For years <span class="math inline">\(t \ge \tau\)</span>, the new system enters year <span class="math inline">\(t\)</span> at age <span class="math inline">\(t - \tau\)</span>, operates over <span class="math inline">\([t - \tau,\; t - \tau + 1]\)</span>, and reaches terminal age <span class="math inline">\(T - \tau + 1\)</span> at the end of Year <span class="math inline">\(T\)</span>.</li>
+</ul></li>
+<li><strong>Annual Reactive Maintenance Cost:</strong> Let <span class="math inline">\(c^{\text{op}}_i(a) \ge 0\)</span> denote the expected reactive maintenance and breakdown repair bill incurred during one full operating year starting at age <span class="math inline">\(a\)</span> (over interval <span class="math inline">\([a, a + 1]\)</span>). Defining <span class="math inline">\(c^{\text{op}}_i(a)\)</span> over the full unit interval ensures well-defined, non-negative operating costs even for a brand-new system at <span class="math inline">\(a = 0\)</span>.</li>
+<li><strong>Discounting and Reserve Interest:</strong> For accounting consistency, all economic costs incurred during fiscal year <span class="math inline">\(t\)</span>—as well as remaining asset value evaluated at the end of Year <span class="math inline">\(T\)</span>—are discounted to <span class="math inline">\(t = 0\)</span> using <span class="math inline">\(\gamma_t = (1 + r_d)^{-t}\)</span>, where <span class="math inline">\(r_d &gt; 0\)</span> is the portfolio <span class="method-tip" data-tip="Annual rate reflecting the time value of money: a dollar spent several years from now carries less economic weight today than a dollar spent in Year 1." tabindex="0">discount rate</span>. Idle cash held in entity <span class="math inline">\(e\)</span>’s capital reserve earns annual interest rate <span class="math inline">\(r_s\)</span>, satisfying <span class="math inline">\(0 \le r_s &lt; r_d\)</span>.</li>
+</ol>
 <hr>
 </section>
 </section>
-<section id="rung-0-deterministic-lifecycle-replacement-reserve-dynamics" class="level1" data-number="3">
-<h1 data-number="3"><span class="header-section-number">3</span> Rung 0: Deterministic Lifecycle Replacement &amp; Reserve Dynamics</h1>
-<section id="decision-variables" class="level2" data-number="3.1">
-<h2 data-number="3.1" class="anchored" data-anchor-id="decision-variables"><span class="header-section-number">3.1</span> Decision Variables</h2>
+<section id="model-0-deterministic-lifecycle-baseline" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Model 0: Deterministic Lifecycle Baseline</h1>
+<p>Model 0 strips away contractor mobilization fees, bulk discounts, and cost uncertainty to isolate the core economic trade-off for a single owner: <strong>paying rising annual repair bills versus spending capital reserves to replace an aging system</strong>.</p>
+<section id="parameters-known-constants-in-model-0" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="parameters-known-constants-in-model-0"><span class="header-section-number">3.1</span> Parameters (Known Constants in Model 0)</h2>
 <ul>
-<li><span class="math inline">\(x_{i,t} \in \{0, 1\}\)</span>: Equals <span class="math inline">\(1\)</span> if component <span class="math inline">\(i \in I\)</span> is replaced at the start of year <span class="math inline">\(t \in \mathcal{T}\)</span>, and <span class="math inline">\(0\)</span> otherwise.</li>
-<li><span class="math inline">\(s_t \ge S_{\min}\)</span>: Ending cash balance in the capital reserve account at the end of year <span class="math inline">\(t\)</span> (with given initial reserve <span class="math inline">\(s_0 \ge S_{\min}\)</span> and mandatory policy floor <span class="math inline">\(S_{\min} \ge 0\)</span>).</li>
-<li><span class="math inline">\(b_t \ge 0\)</span>: Emergency external capital injection (special assessment or credit draw) required in year <span class="math inline">\(t\)</span> to maintain reserve compliance, incurring financing penalty <span class="math inline">\(c_b &gt; 0\)</span> per dollar.</li>
+<li><span class="math inline">\(C_{i,t} &gt; 0\)</span>: Expected capital replacement cost of building system <span class="math inline">\(i \in I\)</span> if replaced in year <span class="math inline">\(t \in \mathcal{T}\)</span>. <em>(Indexing by <span class="math inline">\(t\)</span> accommodates scheduled baseline cost escalation across years; reactive maintenance <span class="math inline">\(c^{\text{op}}_i(a)\)</span> can be escalated identically without changing the linear structure.)</em></li>
+<li><span class="math inline">\(s_{e,0} \ge S_{e,\min}\)</span>: Starting cash balance in entity <span class="math inline">\(e\)</span>’s capital reserve at <span class="math inline">\(t = 0\)</span>.</li>
+<li><span class="math inline">\(S_{e,\min} \ge 0\)</span>: Mandatory minimum reserve safety floor for entity <span class="math inline">\(e\)</span> at the end of every fiscal year.</li>
+<li><span class="math inline">\(B_{e,t} \ge 0\)</span>: Scheduled annual funding contribution into entity <span class="math inline">\(e\)</span>’s capital reserve in year <span class="math inline">\(t\)</span>.</li>
+<li><span class="math inline">\(c_b &gt; 0\)</span>: Financing or friction penalty per dollar of emergency external capital called in year <span class="math inline">\(t\)</span> (e.g., a special owner assessment or bridge funding).</li>
 </ul>
 </section>
-<section id="exact-lifecycle-cost-accounting-avoiding-horizon-bias" class="level2" data-number="3.2">
-<h2 data-number="3.2" class="anchored" data-anchor-id="exact-lifecycle-cost-accounting-avoiding-horizon-bias"><span class="header-section-number">3.2</span> Exact Lifecycle Cost Accounting (Avoiding Horizon Bias)</h2>
-<p>Let <span class="math inline">\(C_{i,t} &gt; 0\)</span> be the nominal capital replacement cost of component <span class="math inline">\(i\)</span> in year <span class="math inline">\(t\)</span>, and let <span class="math inline">\(c^{\text{op}}_i(a) \ge 0\)</span> be the expected annual reactive maintenance and breakdown cost during a year of operation at age <span class="math inline">\(a\)</span> (e.g., rising with a Weibull hazard rate).</p>
-<section id="exact-post-replacement-operating-cost-savings" class="level3" data-number="3.2.1">
-<h3 data-number="3.2.1" class="anchored" data-anchor-id="exact-post-replacement-operating-cost-savings"><span class="header-section-number">3.2.1</span> 1. Exact Post-Replacement Operating Cost Savings</h3>
-<p>Because each component is replaced at most once over a 5–10 year horizon (<span class="math inline">\(\sum_{t=1}^T x_{i,t} \le 1\)</span>), we capture the full age-reset trajectory <strong>without adding extra state variables</strong>. Define:</p>
-<p><span class="math display">\[O^{\text{never}}_i = \sum_{t=1}^{T} \gamma_t \, c^{\text{op}}_i(a_{i,0} + t)\]</span></p>
-<p><span class="math display">\[O^{\text{rep}}_{i,\tau} = \sum_{t=1}^{\tau - 1} \gamma_t \, c^{\text{op}}_i(a_{i,0} + t) + \sum_{t=\tau}^{T} \gamma_t \, c^{\text{op}}_i(t - \tau + 1)\]</span></p>
-<p>Then the discounted operating cost of component <span class="math inline">\(i\)</span> across <span class="math inline">\(\mathcal{T}\)</span> is exact and linear in <span class="math inline">\(\mathbf{x}_i\)</span>:</p>
+<section id="decision-variables" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="decision-variables"><span class="header-section-number">3.2</span> Decision Variables</h2>
+<ul>
+<li><span class="math inline">\(x_{i,t} \in \{0, 1\}\)</span>: Equals <span class="math inline">\(1\)</span> if building system <span class="math inline">\(i \in I\)</span> is replaced at the start of year <span class="math inline">\(t \in \mathcal{T}\)</span>, and <span class="math inline">\(0\)</span> otherwise.</li>
+<li><span class="math inline">\(s_{e,t} \ge S_{e,\min}\)</span>: Ending cash balance in entity <span class="math inline">\(e\)</span>’s capital reserve at the end of year <span class="math inline">\(t \in \mathcal{T}\)</span>.</li>
+<li><span class="math inline">\(b_{e,t} \ge 0\)</span>: Emergency external capital injection into entity <span class="math inline">\(e\)</span>’s reserve in year <span class="math inline">\(t \in \mathcal{T}\)</span> (modeled as a one-time capital call rather than a loan repaid from future reserves).</li>
+</ul>
+</section>
+<section id="lifecycle-cost-accounting" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="lifecycle-cost-accounting"><span class="header-section-number">3.3</span> Lifecycle Cost Accounting</h2>
+<p>Because each building system can be replaced at most once during the planning window (<span class="math inline">\(\sum_{t=1}^T x_{i,t} \le 1\)</span>), both the <strong>operating-cost savings from resetting system age</strong> and the <strong>remaining asset value at the end of Year <span class="math inline">\(T\)</span></strong> reduce to exact linear terms in <span class="math inline">\(x_{i,t}\)</span>—requiring no extra age-tracking variables.</p>
+<section id="avoided-reactive-maintenance-delta-o_itau" class="level3" data-number="3.3.1">
+<h3 data-number="3.3.1" class="anchored" data-anchor-id="avoided-reactive-maintenance-delta-o_itau"><span class="header-section-number">3.3.1</span> 1. Avoided Reactive Maintenance (<span class="math inline">\(\Delta O_{i,\tau}\)</span>)</h3>
+<p>Compare the total discounted repair cost of system <span class="math inline">\(i\)</span> if never replaced versus if replaced at the start of year <span class="math inline">\(\tau\)</span>:</p>
+<p><span class="math display">\[O^{\text{never}}_i = \sum_{t=1}^{T} \gamma_t \, c^{\text{op}}_i(a_{i,0} + t - 1)\]</span></p>
+<p><span class="math display">\[O^{\text{rep}}_{i,\tau} = \sum_{t=1}^{\tau - 1} \gamma_t \, c^{\text{op}}_i(a_{i,0} + t - 1) + \sum_{t=\tau}^{T} \gamma_t \, c^{\text{op}}_i(t - \tau)\]</span></p>
+<p>Because at most one <span class="math inline">\(x_{i,\tau}\)</span> can equal <span class="math inline">\(1\)</span>, system <span class="math inline">\(i\)</span>’s exact discounted reactive maintenance cost across the planning window is:</p>
 <p><span class="math display">\[O_i(\mathbf{x}_i) = O^{\text{never}}_i - \sum_{\tau=1}^{T} \underbrace{\left(O^{\text{never}}_i - O^{\text{rep}}_{i,\tau}\right)}_{\Delta O_{i,\tau}} x_{i,\tau}\]</span></p>
 </section>
-<section id="terminal-salvage-value-eliminating-end-of-horizon-truncation" class="level3" data-number="3.2.2">
-<h3 data-number="3.2.2" class="anchored" data-anchor-id="terminal-salvage-value-eliminating-end-of-horizon-truncation"><span class="header-section-number">3.2.2</span> 2. Terminal Salvage Value (Eliminating End-of-Horizon Truncation)</h3>
-<p>Without a terminal valuation at <span class="math inline">\(t = T\)</span>, a finite-horizon model under-invests in years <span class="math inline">\(T-1\)</span> and <span class="math inline">\(T\)</span> because it pays <span class="math inline">\(100\%\)</span> of <span class="math inline">\(C_{i,t}\)</span> while observing only <span class="math inline">\(1\text{--}2\)</span> years of operating savings. Assign straight-line remaining economic value at <span class="math inline">\(t = T\)</span> as a function of terminal age <span class="math inline">\(a\)</span>:</p>
+<section id="terminal-salvage-value-credit-delta-v_itau" class="level3" data-number="3.3.2">
+<h3 data-number="3.3.2" class="anchored" data-anchor-id="terminal-salvage-value-credit-delta-v_itau"><span class="header-section-number">3.3.2</span> 2. Terminal Salvage Value Credit (<span class="math inline">\(\Delta V_{i,\tau}\)</span>)</h3>
+<p>Any finite planning window introduces <span class="method-tip" data-tip="Without valuing remaining equipment life at Year T, a 5-year model sees 100% of a Year-5 replacement cost but only 1 year of repair savings—artificially discouraging late replacements." tabindex="0">end-of-window truncation bias</span> if remaining equipment life at <span class="math inline">\(t = T\)</span> is ignored. To remove this distortion, we credit each system with its straight-line <span class="method-tip" data-tip="The fraction of a system's Year-T replacement value still remaining based on its unused service life at the end of the planning window." tabindex="0">terminal salvage value</span> at the end of Year <span class="math inline">\(T\)</span> as a function of terminal age <span class="math inline">\(a\)</span>:</p>
 <p><span class="math display">\[V_i(a) = C_{i,T} \max\!\left(0,\; 1 - \frac{a}{L_i}\right)\]</span></p>
-<p>Replacing component <span class="math inline">\(i\)</span> in year <span class="math inline">\(\tau\)</span> yields a net terminal equity gain of:</p>
+<p>Replacing system <span class="math inline">\(i\)</span> at the start of year <span class="math inline">\(\tau\)</span> leaves it at terminal age <span class="math inline">\(T - \tau + 1 \le a_{i,0} + T\)</span>, producing a non-negative terminal value gain at <span class="math inline">\(t = T\)</span>:</p>
 <p><span class="math display">\[\Delta V_{i,\tau} = V_i(T - \tau + 1) - V_i(a_{i,0} + T) \ge 0\]</span></p>
 </section>
-<section id="net-economic-cost-coefficient" class="level3" data-number="3.2.3">
-<h3 data-number="3.2.3" class="anchored" data-anchor-id="net-economic-cost-coefficient"><span class="header-section-number">3.2.3</span> 3. Net Economic Cost Coefficient</h3>
-<p>Dropping the constant baseline <span class="math inline">\(K_0 = \sum_{i \in I}\!\left(O^{\text{never}}_i - \gamma_T V_i(a_{i,0} + T)\right)\)</span>, the net discounted economic impact of replacing component <span class="math inline">\(i\)</span> in year <span class="math inline">\(t\)</span> is a single precomputed scalar:</p>
+<section id="net-discounted-lifecycle-cost-tildec_it" class="level3" data-number="3.3.3">
+<h3 data-number="3.3.3" class="anchored" data-anchor-id="net-discounted-lifecycle-cost-tildec_it"><span class="header-section-number">3.3.3</span> 3. Net Discounted Lifecycle Cost (<span class="math inline">\(\tilde{c}_{i,t}\)</span>)</h3>
+<p>Collecting all decision-dependent terms and dropping the constant do-nothing baseline <span class="math inline">\(K_0 = \sum_{i \in I}\!\left(O^{\text{never}}_i - \gamma_T V_i(a_{i,0} + T)\right)\)</span>, the net economic impact of replacing system <span class="math inline">\(i\)</span> in year <span class="math inline">\(t\)</span> simplifies to a single precomputed number:</p>
 <p><span class="math display">\[\tilde{c}_{i,t} = \gamma_t C_{i,t} - \Delta O_{i,t} - \gamma_T \Delta V_{i,t}\]</span></p>
-</section>
-</section>
-<section id="complete-rung-0-milp" class="level2" data-number="3.3">
-<h2 data-number="3.3" class="anchored" data-anchor-id="complete-rung-0-milp"><span class="header-section-number">3.3</span> Complete Rung 0 MILP</h2>
-<p><span class="math display">\[\min_{\mathbf{x}, \mathbf{s}, \mathbf{b}} \quad \sum_{i \in I} \sum_{t=1}^{T} \tilde{c}_{i,t} \, x_{i,t} + \sum_{t=1}^{T} \gamma_t c_b \, b_t\]</span></p>
-<p>subject to:</p>
-<ol type="1">
-<li><p><strong>At-most-once replacement:</strong> <span class="math display">\[\sum_{t=1}^{T} x_{i,t} \le 1 \qquad \forall i \in I\]</span></p></li>
-<li><p><strong>Capital reserve cash-flow balance</strong> (with annual reserve contribution <span class="math inline">\(B_t \ge 0\)</span>): <span class="math display">\[s_t = (1 + r_s) s_{t-1} + B_t - \sum_{i \in I} C_{i,t} x_{i,t} + b_t \qquad \forall t \in \mathcal{T}\]</span></p></li>
-<li><p><strong>Mandatory compliance / end-of-life deadlines</strong> (for critical subset <span class="math inline">\(I^{\text{crit}} \subseteq I\)</span> with latest allowable replacement year <span class="math inline">\(\bar{t}_i \in \mathcal{T}\)</span>): <span class="math display">\[\sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \qquad \forall i \in I^{\text{crit}}\]</span></p></li>
-<li><p><strong>Bounds and integrality:</strong> <span class="math display">\[x_{i,t} \in \{0, 1\}, \qquad s_t \ge S_{\min}, \qquad b_t \ge 0 \qquad \forall i \in I,\; t \in \mathcal{T}\]</span></p></li>
-</ol>
-<section id="mathematical-sanity-checks-on-rung-0" class="level3" data-number="3.3.1">
-<h3 data-number="3.3.1" class="anchored" data-anchor-id="mathematical-sanity-checks-on-rung-0"><span class="header-section-number">3.3.1</span> Mathematical Sanity Checks on Rung 0</h3>
+<p>The sign of <span class="math inline">\(\tilde{c}_{i,t}\)</span> has a direct financial interpretation:</p>
 <ul>
-<li><strong>No double-counting of CapEx:</strong> Capital outlays enter the objective once via <span class="math inline">\(\gamma_t C_{i,t}\)</span> and enter the reserve balance as liquidity constraints; <span class="math inline">\(s_T\)</span> is intentionally excluded from the objective.</li>
-<li><strong>No arbitrage on emergency funding:</strong> Because <span class="math inline">\(r_s &lt; r_d\)</span> and <span class="math inline">\(c_b &gt; 0\)</span>, raising <span class="math inline">\(b_t &gt; 0\)</span> purely to inflate <span class="math inline">\(s_t\)</span> and earn <span class="math inline">\(r_s\)</span> is strictly dominated by setting <span class="math inline">\(b_t = 0\)</span> until the floor <span class="math inline">\(s_t = S_{\min}\)</span> actually binds.</li>
-<li><strong>Pure knapsack-with-carryover structure:</strong> Fixing <span class="math inline">\(b_t\)</span> and <span class="math inline">\(s_t\)</span>, Rung 0 is a multi-period multiple-choice knapsack problem (MMKP). Its LP relaxation is already relatively tight—giving us a clean baseline before bundling introduces fixed-charge integrality gaps in Rung 1.</li>
+<li><span class="math inline">\(\tilde{c}_{i,t} &lt; 0\)</span>: Replacing system <span class="math inline">\(i\)</span> in year <span class="math inline">\(t\)</span> is <span class="method-tip" data-tip="Avoided future repairs plus remaining equipment value at Year T exceed the discounted replacement cost—the project pays for itself over its lifecycle." tabindex="0">net NPV-positive</span> on a standalone basis.</li>
+<li><span class="math inline">\(\tilde{c}_{i,t} &gt; 0\)</span>: Deferring replacement past the planning window is economically cheaper unless a mandatory deadline (<span class="math inline">\(i \in I^{\text{crit}}_e\)</span>) forces action.</li>
 </ul>
-<div class="callout callout-style-default callout-tip callout-titled" title="Plain-English Translation (For Non-Technical Stakeholders)">
+</section>
+</section>
+<section id="complete-model-0-formulation" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="complete-model-0-formulation"><span class="header-section-number">3.4</span> Complete Model 0 Formulation</h2>
+<p>Because Model 0 contains no cross-entity procurement coupling, the portfolio objective is the direct sum of each entity’s standalone lifecycle cost <span class="math inline">\(J_e^{(0)}\)</span>:</p>
+<p><span class="math display">\[\min_{\mathbf{x}, \mathbf{s}, \mathbf{b}} \quad \sum_{e \in \mathcal{E}} J_e^{(0)}(\mathbf{x}_e, \mathbf{b}_e) \;=\; \sum_{e \in \mathcal{E}} \left( \sum_{i \in I_e} \sum_{t=1}^{T} \tilde{c}_{i,t} \, x_{i,t} + \sum_{t=1}^{T} \gamma_t c_b \, b_{e,t} \right)\]</span></p>
+<p>subject to, for every financial entity <span class="math inline">\(e \in \mathcal{E}\)</span>:</p>
+<ol type="1">
+<li><p><strong>At-most-once replacement:</strong> <span class="math display">\[\sum_{t=1}^{T} x_{i,t} \le 1 \qquad \forall i \in I_e\]</span></p></li>
+<li><p><strong>Ring-fenced capital reserve balance:</strong> <span class="math display">\[s_{e,t} = (1 + r_s) s_{e,t-1} + B_{e,t} - \sum_{i \in I_e} C_{i,t} \, x_{i,t} + b_{e,t} \qquad \forall t \in \mathcal{T}\]</span></p></li>
+<li><p><strong>Mandatory compliance or end-of-life deadlines:</strong> <span class="math display">\[\sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \qquad \forall i \in I^{\text{crit}}_e\]</span></p></li>
+<li><p><strong>Variable domains and reserve safety floor:</strong> <span class="math display">\[x_{i,t} \in \{0, 1\} \quad \forall i \in I_e, \; t \in \mathcal{T}; \qquad s_{e,t} \ge S_{e,\min}, \quad b_{e,t} \ge 0 \quad \forall t \in \mathcal{T}\]</span></p></li>
+</ol>
+</section>
+<section id="mathematical-sanity-checks-on-model-0" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="mathematical-sanity-checks-on-model-0"><span class="header-section-number">3.5</span> Mathematical Sanity Checks on Model 0</h2>
+<ol type="1">
+<li><strong>Exact Decoupling by Entity:</strong> Every variable and constraint in Model 0 stays strictly inside a single entity <span class="math inline">\(e \in \mathcal{E}\)</span>. Solving the portfolio model yields the exact same result as solving <span class="math inline">\(|\mathcal{E}|\)</span> separate single-owner models.</li>
+<li><strong>No Double-Counting of Replacement Spending:</strong> Replacement spending enters the economic objective once via <span class="math inline">\(\gamma_t C_{i,t} x_{i,t}\)</span> and enters the reserve equation strictly as a cash-flow limit. Ending reserve cash <span class="math inline">\(s_{e,T}\)</span> is intentionally left out of the objective.</li>
+<li><strong><span class="method-tip" data-tip="Verifies that the model cannot exploit interest-rate differences to game the objective by calling unnecessary emergency funds early." tabindex="0">No-Arbitrage</span> on Emergency Capital Calls (<span class="math inline">\(b_{e,t}\)</span>):</strong> Suppose a feasible plan raises an extra <span class="math inline">\(\Delta &gt; 0\)</span> of emergency capital in year <span class="math inline">\(t\)</span> (<span class="math inline">\(b_{e,t} \leftarrow b_{e,t} + \Delta\)</span>) so that reserve interest reduces a future capital call in year <span class="math inline">\(t+1\)</span> by <span class="math inline">\((1 + r_s)\Delta\)</span> (<span class="math inline">\(b_{e,t+1} \leftarrow b_{e,t+1} - (1 + r_s)\Delta\)</span>). The net change in the objective is: <span class="math display">\[\Delta J_e^{(0)} = \gamma_t c_b \Delta - \gamma_{t+1} c_b (1 + r_s)\Delta = \gamma_t c_b \Delta \left(1 - \frac{1 + r_s}{1 + r_d}\right) &gt; 0\]</span> because <span class="math inline">\(0 \le r_s &lt; r_d\)</span> and <span class="math inline">\(c_b &gt; 0\)</span>. Raising emergency funds early to earn reserve interest is strictly penalized; in every optimal plan, <span class="math inline">\(b_{e,t}^* &gt; 0\)</span> occurs <strong>only</strong> when entity <span class="math inline">\(e\)</span>’s reserve safety floor <span class="math inline">\(s_{e,t} = S_{e,\min}\)</span> actively binds in year <span class="math inline">\(t\)</span>.</li>
+<li><strong>Guaranteed Feasibility:</strong> Setting <span class="math inline">\(x_{i,\bar{t}_i} = 1\)</span> for mandatory systems <span class="math inline">\(i \in I^{\text{crit}}_e\)</span>, <span class="math inline">\(x_{i,t} = 0\)</span> otherwise, and sizing <span class="math inline">\(b_{e,t}\)</span> to cover any resulting reserve shortfall always yields a feasible plan—even under tight reserve limits.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Plain-English Summary of Model 0">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Plain-English Translation (For Non-Technical Stakeholders)
+<span class="screen-reader-only">Tip</span>Plain-English Summary of Model 0
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Think of Rung 0 as a <strong>smart household savings and repair planner</strong> scaled up to 200 buildings. Every roof and boiler has a tipping point where paying rising emergency repair bills costs more than replacing it—taking credit for the years of life left on the new equipment at the end of our 5-year plan. The model schedules each replacement in the year that keeps our reserve account above its safety cushion while avoiding expensive emergency funding.</p>
-</div>
-</div>
-<hr>
-</section>
-</section>
-</section>
-<section id="rung-1-geographic-by-trade-bundling-tight-formulation" class="level1" data-number="4">
-<h1 data-number="4"><span class="header-section-number">4</span> Rung 1: Geographic-by-Trade Bundling &amp; Tight Formulation</h1>
-<p>In practice, capital projects are not priced independently. Dispatching a roofing or HVAC contractor to a VA medical center incurs a fixed <strong>mobilization cost</strong> (staging, permits, site supervision, travel), while grouping multiple same-trade replacements on the same campus in the same budget year unlocks <strong>volume discounts</strong>.</p>
-<p>Let each bundling cluster <span class="math inline">\(g = (z, m) \in \mathcal{G} = \mathcal{Z} \times \mathcal{M}\)</span> collect all components of trade <span class="math inline">\(m\)</span> located at installation <span class="math inline">\(z\)</span>, with component subset <span class="math inline">\(I_g = \{i \in I : g(i) = g\}\)</span>.</p>
-<section id="additional-parameters-and-decision-variables" class="level2" data-number="4.1">
-<h2 data-number="4.1" class="anchored" data-anchor-id="additional-parameters-and-decision-variables"><span class="header-section-number">4.1</span> Additional Parameters and Decision Variables</h2>
-<p><strong>Parameters (per cluster <span class="math inline">\(g \in \mathcal{G}\)</span> and year <span class="math inline">\(t \in \mathcal{T}\)</span>):</strong></p>
-<ul>
-<li><span class="math inline">\(F_{g,t} &gt; 0\)</span>: Fixed contractor mobilization fee to perform any trade-<span class="math inline">\(m\)</span> work in zone <span class="math inline">\(z\)</span> during year <span class="math inline">\(t\)</span>.</li>
-<li><span class="math inline">\(q_g \in \mathbb{Z}_{\ge 2}\)</span>: Minimum number of same-trade components replaced simultaneously in cluster <span class="math inline">\(g\)</span> to qualify for bulk pricing (e.g., <span class="math inline">\(q_g = 2\)</span> or <span class="math inline">\(3\)</span>).</li>
-<li><span class="math inline">\(\beta_g \in (0, 1)\)</span>: Proportional volume discount applied to the nominal variable replacement cost <span class="math inline">\(C_{i,t}\)</span> of all components bundled in cluster <span class="math inline">\(g\)</span> during year <span class="math inline">\(t\)</span> (e.g., <span class="math inline">\(\beta_g = 0.10\)</span> for a <span class="math inline">\(10\%\)</span> discount).</li>
-</ul>
-<p><strong>New Decision Variables:</strong></p>
-<ul>
-<li><span class="math inline">\(y_{g,t} \in \{0, 1\}\)</span>: Equals <span class="math inline">\(1\)</span> if a trade-<span class="math inline">\(m\)</span> contractor mobilizes to zone <span class="math inline">\(z\)</span> in year <span class="math inline">\(t\)</span>, and <span class="math inline">\(0\)</span> otherwise.</li>
-<li><span class="math inline">\(w_{g,t} \in \{0, 1\}\)</span>: Equals <span class="math inline">\(1\)</span> if cluster <span class="math inline">\(g\)</span> qualifies for the bulk bundling discount in year <span class="math inline">\(t\)</span> (defined only for eligible clusters <span class="math inline">\(\mathcal{G}^{\text{elig}} = \{g \in \mathcal{G} : |I_g| \ge q_g\}\)</span>).</li>
-<li><span class="math inline">\(u_{i,t} \in [0, 1]\)</span>: Continuous RLT linearization variable representing the bilinear product <span class="math inline">\(x_{i,t} w_{g(i),t}\)</span> for all <span class="math inline">\(g \in \mathcal{G}^{\text{elig}}\)</span> and <span class="math inline">\(i \in I_g\)</span>.</li>
-</ul>
-</section>
-<section id="exact-net-cash-outlay-objective-function" class="level2" data-number="4.2">
-<h2 data-number="4.2" class="anchored" data-anchor-id="exact-net-cash-outlay-objective-function"><span class="header-section-number">4.2</span> Exact Net Cash Outlay &amp; Objective Function</h2>
-<p>With mobilization and bundling, the net cash CapEx outflow in year <span class="math inline">\(t\)</span> is:</p>
-<p><span class="math display">\[\text{CapEx}_t(\mathbf{x}, \mathbf{y}, \mathbf{u}) = \sum_{i \in I} C_{i,t} x_{i,t} + \sum_{g \in \mathcal{G}} F_{g,t} y_{g,t} - \sum_{g \in \mathcal{G}^{\text{elig}}} \sum_{i \in I_g} \beta_g C_{i,t} u_{i,t}\]</span></p>
-<p>Notice two accounting details:</p>
-<ol type="1">
-<li>Terminal salvage value <span class="math inline">\(V_i(a)\)</span> remains anchored to undiscounted market replacement cost <span class="math inline">\(C_{i,T}\)</span> (a bulk contractor discount reduces acquisition outlay without reducing the physical asset’s remaining economic value).</li>
-<li>Mobilization fees <span class="math inline">\(F_{g,t}\)</span> are sunk setup costs and carry zero terminal salvage value.</li>
-</ol>
-<p>The <strong>Rung 1 Objective</strong> minimizes total discounted net economic cost:</p>
-<p><span class="math display">\[\min_{\mathbf{x}, \mathbf{y}, \mathbf{w}, \mathbf{u}, \mathbf{s}, \mathbf{b}} \quad \sum_{i \in I} \sum_{t=1}^{T} \tilde{c}_{i,t} \, x_{i,t} + \sum_{g \in \mathcal{G}} \sum_{t=1}^{T} \gamma_t F_{g,t} \, y_{g,t} - \sum_{g \in \mathcal{G}^{\text{elig}}} \sum_{i \in I_g} \sum_{t=1}^{T} \gamma_t \beta_g C_{i,t} \, u_{i,t} + \sum_{t=1}^{T} \gamma_t c_b \, b_t\]</span></p>
-</section>
-<section id="tight-structural-constraints-disaggregated-ufl-big-m-free-rlt" class="level2" data-number="4.3">
-<h2 data-number="4.3" class="anchored" data-anchor-id="tight-structural-constraints-disaggregated-ufl-big-m-free-rlt"><span class="header-section-number">4.3</span> Tight Structural Constraints (Disaggregated UFL + Big-M-Free RLT)</h2>
-<p>Retaining Rung 0’s single-replacement (<span class="math inline">\(\sum_t x_{i,t} \le 1\)</span>) and compliance deadline (<span class="math inline">\(\sum_{t=1}^{\bar{t}_i} x_{i,t} = 1\)</span> for <span class="math inline">\(i \in I^{\text{crit}}\)</span>) constraints, Rung 1 updates the cash-flow balance and adds four tight linking families:</p>
-<ol type="1">
-<li><p><strong>Updated reserve cash-flow balance:</strong> <span class="math display">\[s_t = (1 + r_s) s_{t-1} + B_t - \text{CapEx}_t(\mathbf{x}, \mathbf{y}, \mathbf{u}) + b_t \qquad \forall t \in \mathcal{T}\]</span></p></li>
-<li><p><strong>Disaggregated mobilization linking (Uncapacitated Facility Location form):</strong> <span class="math display">\[x_{i,t} \le y_{g,t} \qquad \forall g \in \mathcal{G},\; i \in I_g,\; t \in \mathcal{T}\]</span></p></li>
-<li><p><strong>Big-M-free RLT upper bounds on bundled replacements (<span class="math inline">\(u_{i,t} = x_{i,t} w_{g,t}\)</span>):</strong> <span class="math display">\[u_{i,t} \le x_{i,t}, \qquad u_{i,t} \le w_{g,t} \qquad \forall g \in \mathcal{G}^{\text{elig}},\; i \in I_g,\; t \in \mathcal{T}\]</span></p></li>
-<li><p><strong>RLT-lifted bundle threshold and mobilization-discount hierarchy:</strong> <span class="math display">\[\sum_{i \in I_g} u_{i,t} \ge q_g \, w_{g,t}, \qquad w_{g,t} \le y_{g,t} \qquad \forall g \in \mathcal{G}^{\text{elig}},\; t \in \mathcal{T}\]</span></p></li>
-<li><p><strong>Bounds and integrality:</strong> <span class="math display">\[x_{i,t}, y_{g,t}, w_{g,t} \in \{0, 1\}, \qquad u_{i,t} \in [0, 1], \qquad s_t \ge S_{\min}, \qquad b_t \ge 0\]</span></p></li>
-</ol>
-<section id="technical-notes-on-exactness-and-redundancy" class="level3" data-number="4.3.1">
-<h3 data-number="4.3.1" class="anchored" data-anchor-id="technical-notes-on-exactness-and-redundancy"><span class="header-section-number">4.3.1</span> Technical Notes on Exactness and Redundancy</h3>
-<ul>
-<li><p><strong>Proposition 1 (Redundancy of the McCormick lower bound):</strong> The standard McCormick envelope for <span class="math inline">\(u_{i,t} = x_{i,t} w_{g,t}\)</span> includes <span class="math inline">\(u_{i,t} \ge x_{i,t} + w_{g,t} - 1\)</span>. In Rung 1 (and in Rungs 2–3), this inequality is redundant at optimality and can be omitted—saving <span class="math inline">\(|I| \cdot T\)</span> rows. <em>Proof:</em> For any integer feasible <span class="math inline">\((\mathbf{x}, \mathbf{y}, \mathbf{w})\)</span>: if <span class="math inline">\(x_{i,t} = 0\)</span> or <span class="math inline">\(w_{g,t} = 0\)</span>, the upper bounds force <span class="math inline">\(u_{i,t} = 0 = x_{i,t} w_{g,t}\)</span>. If <span class="math inline">\(x_{i,t} = w_{g,t} = 1\)</span>, then increasing <span class="math inline">\(u_{i,t}\)</span> toward its upper bound <span class="math inline">\(1\)</span> strictly decreases the objective (since <span class="math inline">\(-\gamma_t \beta_g C_{i,t} &lt; 0\)</span>), strictly relaxes the reserve floor <span class="math inline">\(s_t \ge S_{\min}\)</span> (increasing available cash), and relaxes <span class="math inline">\(\sum_{i \in I_g} u_{i,t} \ge q_g w_{g,t}\)</span>. Hence every optimal solution satisfies <span class="math inline">\(u_{i,t}^* = x_{i,t}^* w_{g,t}^*\)</span>. <span class="math inline">\(\square\)</span></p></li>
-<li><p><strong>Proposition 2 (Non-redundancy of <span class="math inline">\(w_{g,t} \le y_{g,t}\)</span> in the LP relaxation):</strong> Although <span class="math inline">\(x_{i,t} \le y_{g,t}\)</span> and <span class="math inline">\(\sum_{i \in I_g} u_{i,t} \ge q_g w_{g,t}\)</span> imply <span class="math inline">\(w_{g,t} \le y_{g,t}\)</span> for binary variables, they do <em>not</em> imply it in the continuous relaxation. Take <span class="math inline">\(|I_g| = 4\)</span>, <span class="math inline">\(q_g = 2\)</span>, <span class="math inline">\(x_{i,t} = u_{i,t} = y_{g,t} = 0.5\)</span> for all <span class="math inline">\(i \in I_g\)</span>, and <span class="math inline">\(w_{g,t} = 1\)</span>. Then <span class="math inline">\(u_{i,t} \le x_{i,t} \le y_{g,t}\)</span> and <span class="math inline">\(\sum u_{i,t} = 2 \ge 2(1)\)</span> all hold while <span class="math inline">\(w_{g,t} &gt; y_{g,t}\)</span>. Explicitly including <span class="math inline">\(w_{g,t} \le y_{g,t}\)</span> cuts off this fractional region. <span class="math inline">\(\square\)</span></p></li>
-<li><p><strong>Domain preprocessing for isolated installations:</strong> If an installation has <span class="math inline">\(|I_g| &lt; q_g\)</span> components for trade <span class="math inline">\(m\)</span> (for instance, single-building installation <code>1402VB0</code> or small campuses with fewer than <span class="math inline">\(q_g\)</span> multi-story elevator buildings), summing <span class="math inline">\(u_{i,t} \le w_{g,t}\)</span> gives <span class="math inline">\(\sum_{i \in I_g} u_{i,t} \le |I_g| w_{g,t} &lt; q_g w_{g,t}\)</span>, forcing <span class="math inline">\(w_{g,t} = 0\)</span> even in the LP relaxation. Omitting <span class="math inline">\(w_{g,t}\)</span> and <span class="math inline">\(u_{i,t}\)</span> for <span class="math inline">\(g \notin \mathcal{G}^{\text{elig}}\)</span> is therefore exact.</p></li>
-</ul>
-<hr>
-</section>
-</section>
-<section id="proof-of-lp-relaxation-dominance-over-the-big-m-formulation" class="level2" data-number="4.4">
-<h2 data-number="4.4" class="anchored" data-anchor-id="proof-of-lp-relaxation-dominance-over-the-big-m-formulation"><span class="header-section-number">4.4</span> Proof of LP-Relaxation Dominance Over the Big-M Formulation</h2>
-<p>A naive (“textbook big-M”) formulation replaces the Rung 1 linking constraints with an aggregate mobilization cap, a raw-count bundle threshold, and a cluster-level dollar discount variable <span class="math inline">\(D_{g,t} \ge 0\)</span>:</p>
-<p><span class="math display">\[\text{(Big-M Baseline)} \qquad \sum_{i \in I_g} x_{i,t} \le |I_g| y_{g,t}, \qquad \sum_{i \in I_g} x_{i,t} \ge q_g w_{g,t}\]</span> <span class="math display">\[D_{g,t} \le \beta_g \sum_{i \in I_g} C_{i,t} x_{i,t}, \qquad D_{g,t} \le M_{g,t} w_{g,t}, \qquad \text{where } M_{g,t} = \beta_g \sum_{i \in I_g} C_{i,t}\]</span></p>
-<p>Define the cluster discount implied by our RLT formulation as <span class="math inline">\(D_{g,t} = \sum_{i \in I_g} \beta_g C_{i,t} u_{i,t}\)</span>, and let <span class="math inline">\(\mathcal{P}_{\text{RLT}}\)</span> and <span class="math inline">\(\mathcal{P}_{\text{big-M}}\)</span> denote the continuous LP relaxations projected onto <span class="math inline">\((\mathbf{x}, \mathbf{y}, \mathbf{w}, \mathbf{D})\)</span>.</p>
-<p><strong>Theorem (Strict Polyhedral Dominance):</strong> <span class="math inline">\(\mathcal{P}_{\text{RLT}} \subsetneq \mathcal{P}_{\text{big-M}}\)</span> whenever there exists a cluster <span class="math inline">\(g \in \mathcal{G}^{\text{elig}}\)</span> with <span class="math inline">\(|I_g| \ge q_g \ge 2\)</span>. Consequently, the root-node LP lower bound satisfies <span class="math inline">\(Z^{\text{LP}}_{\text{RLT}} \ge Z^{\text{LP}}_{\text{big-M}}\)</span>.</p>
-<p><strong>Proof:</strong></p>
-<ol type="1">
-<li><em>Containment (<span class="math inline">\(\mathcal{P}_{\text{RLT}} \subseteq \mathcal{P}_{\text{big-M}}\)</span>):</em> Let <span class="math inline">\((\mathbf{x}, \mathbf{y}, \mathbf{w}, \mathbf{u})\)</span> be feasible in the RLT LP relaxation and set <span class="math inline">\(D_{g,t} = \sum_{i \in I_g} \beta_g C_{i,t} u_{i,t}\)</span>.
-<ul>
-<li>Summing <span class="math inline">\(x_{i,t} \le y_{g,t}\)</span> over <span class="math inline">\(i \in I_g\)</span> yields <span class="math inline">\(\sum_{i \in I_g} x_{i,t} \le |I_g| y_{g,t}\)</span>.</li>
-<li>Since <span class="math inline">\(u_{i,t} \le x_{i,t}\)</span>, <span class="math inline">\(\sum_{i \in I_g} x_{i,t} \ge \sum_{i \in I_g} u_{i,t} \ge q_g w_{g,t}\)</span>.</li>
-<li>Multiplying <span class="math inline">\(u_{i,t} \le x_{i,t}\)</span> by <span class="math inline">\(\beta_g C_{i,t}\)</span> and summing gives <span class="math inline">\(D_{g,t} \le \beta_g \sum_{i \in I_g} C_{i,t} x_{i,t}\)</span>.</li>
-<li>Multiplying <span class="math inline">\(u_{i,t} \le w_{g,t}\)</span> by <span class="math inline">\(\beta_g C_{i,t}\)</span> and summing gives <span class="math inline">\(D_{g,t} \le \left(\beta_g \sum_{i \in I_g} C_{i,t}\right) w_{g,t} = M_{g,t} w_{g,t}\)</span>. Thus every RLT-feasible point projects into <span class="math inline">\(\mathcal{P}_{\text{big-M}}\)</span>.</li>
-</ul></li>
-<li><em>Strictness (<span class="math inline">\(\mathcal{P}_{\text{RLT}} \neq \mathcal{P}_{\text{big-M}}\)</span>):</em> Consider a cluster with <span class="math inline">\(|I_g| = 10\)</span> identical components (<span class="math inline">\(C_{i,t} = C\)</span>), threshold <span class="math inline">\(q_g = 2\)</span>, and a <strong>single</strong> replacement: <span class="math inline">\(x_{1,t} = 1\)</span>, <span class="math inline">\(x_{2,t} = \dots = x_{10,t} = 0\)</span>.
-<ul>
-<li><strong>In <span class="math inline">\(\mathcal{P}_{\text{big-M}}\)</span>:</strong> Setting <span class="math inline">\(y_{g,t} = 1/10\)</span>, <span class="math inline">\(w_{g,t} = 1/2\)</span>, and <span class="math inline">\(D_{g,t} = \beta_g C\)</span> satisfies every inequality: <span class="math display">\[1 \le 10(0.1), \quad 1 \ge 2(0.5), \quad \beta_g C \le \beta_g C, \quad \beta_g C \le (10\beta_g C)(0.5) = 5\beta_g C\]</span> The LP relaxation pays only <strong><span class="math inline">\(10\%\)</span> of the mobilization fee</strong> while claiming <strong><span class="math inline">\(100\%\)</span> of the bulk discount on a single unbundled job</strong>.</li>
-<li><strong>In <span class="math inline">\(\mathcal{P}_{\text{RLT}}\)</span>:</strong> Disaggregated linking forces <span class="math inline">\(y_{g,t} \ge x_{1,t} = 1\)</span> (<strong><span class="math inline">\(100\%\)</span> mobilization fee</strong>). Meanwhile, <span class="math inline">\(u_{1,t} \le w_{g,t}\)</span> and <span class="math inline">\(u_{i,t} \le x_{i,t} = 0\)</span> for <span class="math inline">\(i \ge 2\)</span> imply <span class="math inline">\(\sum_{i \in I_g} u_{i,t} = u_{1,t} \le w_{g,t}\)</span>. Combining this with <span class="math inline">\(\sum_{i \in I_g} u_{i,t} \ge 2 w_{g,t}\)</span> gives <span class="math inline">\(2 w_{g,t} \le w_{g,t} \implies w_{g,t} = 0 \implies D_{g,t} = 0\)</span> (<strong>zero phantom discount</strong>). <span class="math inline">\(\square\)</span></li>
-</ul></li>
-</ol>
-<p>In general, for <em>any</em> cluster where strictly fewer than <span class="math inline">\(q_g\)</span> components have positive replacement activity (<span class="math inline">\(|\{i \in I_g : x_{i,t} &gt; 0\}| \le q_g - 1\)</span>), the RLT threshold forces <span class="math inline">\(w_{g,t} = 0\)</span> identically in the LP relaxation. We will verify the resulting root-gap reduction and branch-and-bound speedup empirically on the 320-building VA Northeast portfolio.</p>
-<div class="callout callout-style-default callout-tip callout-titled" title="Plain-English Translation (For Non-Technical Stakeholders)">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Plain-English Translation (For Non-Technical Stakeholders)
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Rung 1 teaches the model <strong>how real contractors actually price work</strong>. Sending a roofing crew to a medical campus costs a flat setup fee before they touch a single shingle—so fixing one roof in Year 1 and another next door in Year 2 wastes two setup fees and forfeits bulk pricing. The model automatically checks whether pulling a nearby roof slightly forward (or holding one back a year) saves enough in setup fees and volume discounts to beat the extra repair risk. Behind the scenes, our “tight” math formulation simply stops the solver from inventing fake fractional discounts during its search, making a 320-building optimization solve in seconds instead of hours.</p>
+<p>Model 0 acts as an independent capital advisor working for a single building owner. For every roof, HVAC unit, building facade, and elevator, it finds the tipping point where replacing the system—taking credit for the useful life left at the end of the planning window—costs less than paying rising annual repair bills. It schedules replacements across the planning window so the owner’s reserve account stays above its safety floor while avoiding costly emergency capital calls. At this baseline level, every owner is planned in isolation, without contractor setup fees or regional bulk discounts.</p>
 </div>
 </div>
 </section>
