@@ -10,6 +10,8 @@ format:
     number-sections: true
     html-math-method: mathjax
     code-fold: true
+    embed-resources: true
+    link-external-newwindow: true
     theme: [cosmo, styles.scss]
 ---
 
@@ -21,12 +23,12 @@ We formulate a multi-year capital expenditure (CapEx) planning model—a [mathem
 
 The model rests on six operational and financial assumptions:
 
-1. **Multi-Entity Ownership and [Ring-Fenced]{.method-tip data-tip="Financially isolated by ownership entity: cash held in one owner's reserve account cannot be spent on another owner's buildings." tabindex="0"} Reserves:** A property management company oversees buildings belonging to one or more distinct financial entities $e \in \mathcal{E}$ (e.g., separate property owners, LLCs, or self-funded campuses), where each entity is served by a dedicated property management (PM) team. Capital reserves are strictly ring-fenced by entity—funds cannot be transferred from one owner's reserve account to another. A single-owner corporate or institutional portfolio is recovered as the special case $|\mathcal{E}| = 1$.
-2. **Advisory Role:** Because the management firm only advises owners, the model produces recommended capital schedules. Its core value is quantifying lifecycle cost savings, measuring the financial dividend of coordinating procurement across individual PM teams without asking any owner to subsidize another, and re-optimizing quickly if an owner defers a recommendation.
-3. **Major Building Systems:** Each building is tracked as a set of discrete major capital systems (Roof, HVAC, Building Envelope, and—for multi-story buildings—Elevators). Systems age independently, incur rising annual reactive maintenance costs, and can be replaced at most once over the multi-year planning window.
-4. **Separation of Operating (OpEx) and Capital (CapEx) Budgets:** Consistent with standard real-estate accounting, annual reactive maintenance and repair bills are paid out of routine property operating budgets (OpEx), whereas major system replacements are funded out of the entity's ring-fenced capital reserve account (CapEx). Both enter total economic cost, while only capital replacement spending draws down the reserve balance.
-5. **Discrete Annual Budget Cycles:** Capital replacement decisions occur at the start of discrete annual fiscal periods $t \in \{1, \dots, T\}$ (e.g., a 5-year planning window). Intra-year cash timing and construction durations shorter than one year are abstracted to the annual period.
-6. **Cost-Minimization Scope:** The model minimizes total discounted lifecycle economic cost (replacement spending, reactive maintenance, and emergency capital-call penalties, net of remaining asset value at the end of the planning window). Revenue-side effects such as tenant rent growth or lease-up impacts from upgrades are excluded from the baseline scope.
+1. **Exclusive Entity Ownership and [Ring-Fenced]{.method-tip data-tip="Financially isolated by financial entity: cash held in one entity's reserve account cannot be spent on another entity's buildings." tabindex="0"} Reserves:** Every building—or group of buildings—is owned by **one and only one** financial entity $e \in \mathcal{E}$ (there is no shared or fractional ownership of a single building). Each entity is served by a dedicated property management (PM) team and funds its buildings from its own capital reserve account. Reserves are strictly ring-fenced across entities: cash cannot be transferred from one entity's account to another. A single-owner portfolio with one shared reserve is the special case $|\mathcal{E}| = 1$.
+2. **Advisory Role:** Because the management firm advises owners rather than unilaterally funding projects, the model produces recommended capital schedules. Its core value is quantifying lifecycle cost savings relative to status-quo ("worst-first" or reactive) practices, measuring the financial dividend of coordinating procurement across individual PM teams without asking any owner to subsidize another, and re-optimizing quickly if an owner defers a discretionary recommendation. *(Mandatory life-safety or regulatory deadlines are treated as non-negotiable.)*
+3. **Major Building Systems:** Each building is tracked as a set of discrete major capital systems (Roof, HVAC, Building Envelope, and—for multi-story buildings—Elevators). Systems age independently, incur rising reactive repair costs as they deteriorate, and can be replaced at most once over the multi-year planning window. *(For simplicity, physical cross-system dependencies—such as coordinating rooftop HVAC replacement with a roof tear-off—are excluded from this first prototype.)*
+4. **Separation of Operating (OpEx) and Capital (CapEx) Budgets:** Consistent with standard real-estate accounting, keeping an existing system running—both routine servicing and reactive repairs after a breakdown (e.g., patching a roof leak or replacing a failed boiler pump, including emergency call-out and disruption costs)—is an operating expense (**OpEx**) paid from the property's annual operating budget. Replacing an entire system—whether proactively or at a mandatory end-of-life deadline—is a capital expenditure (**CapEx**) paid from the entity's ring-fenced capital reserve account. Both OpEx and CapEx enter the total economic cost objective (so rising repair bills justify proactive replacement), while only CapEx draws down the capital reserve balance. *(Surprise "beyond-repair" failures that force rush CapEx replacements will be evaluated separately in a dynamic stress test.)*
+5. **Discrete Annual Budget Cycles and Timing:** Capital replacement decisions are funded and executed at the start of discrete annual fiscal periods $t \in \{1, \dots, T\}$ (e.g., a 5-year planning window), while reactive maintenance bills settle at year-end. Each replacement is assumed to complete within its assigned fiscal year; multi-year phased construction payouts spanning several fiscal years are excluded from this prototype.
+6. **Pre-Tax, Nominal Cost-Minimization Scope:** All costs, reserve contributions, and interest/discount rates are expressed in **nominal, pre-tax dollars**. The model minimizes total discounted lifecycle economic cost (replacement spending, reactive maintenance, and emergency capital-call penalties, net of remaining asset value at the end of the planning window). Revenue-side impacts (such as rent growth or vacancy changes) and income-tax effects (such as depreciation tax shields) are outside this model scope.
 
 ## Progressive Model Structure
 
@@ -48,105 +50,106 @@ Finally, a **Dynamic Execution & Stress-Testing** module evaluates Models 0–3 
 ## Index Sets
 
 * $\mathcal{E}$: Set of financial entities (ring-fenced capital reserve accounts). In our VA Northeast example, $|\mathcal{E}| = 24$ campuses.
-* $\mathcal{B}$: Set of buildings in the portfolio ($|\mathcal{B}| = 320$), partitioned by ownership as $\mathcal{B} = \bigsqcup_{e \in \mathcal{E}} \mathcal{B}_e$.
+* $\mathcal{B}$: Set of buildings in the portfolio ($|\mathcal{B}| = 320$), partitioned exclusively by ownership as $\mathcal{B} = \bigsqcup_{e \in \mathcal{E}} \mathcal{B}_e$.
 * $\mathcal{M} = \{\text{Roof}, \text{HVAC}, \text{Envelope}, \text{Elevator}\}$: Set of major building-system trades.
-* $I$: Set of replaceable building systems $i \in I$. Each system $i$ belongs to a unique building $b(i) \in \mathcal{B}$, ownership entity $e(i) \in \mathcal{E}$, and trade $m(i) \in \mathcal{M}$. We denote the systems owned by entity $e$ as $I_e = \{i \in I : e(i) = e\}$, so $I = \bigsqcup_{e \in \mathcal{E}} I_e$.
-* $I^{\text{crit}}_e \subseteq I_e$: Subset of critically deteriorated or life-safety systems within entity $e$ that must be replaced on or before a mandatory deadline $\bar{t}_i \in \mathcal{T}$.
-* $\mathcal{T} = \{1, \dots, T\}$: Discrete annual fiscal periods in the planning window.
+* $I$: Set of replaceable building systems $i \in I$. Each system $i$ belongs to a unique building $b(i) \in \mathcal{B}$, ownership entity $e(i) \in \mathcal{E}$, and trade $m(i) \in \mathcal{M}$. Not every building carries every trade (e.g., low-rise buildings have no Elevator); in our FRPP benchmark each building carries at most one aggregate system per trade, though $I$ accommodates multiple units of the same trade per building without altering any equation. We write $I_e = \{i \in I : e(i) = e\}$, so $I = \bigsqcup_{e \in \mathcal{E}} I_e$.
+* $I^{\text{crit}}_e \subseteq I_e$: Subset of critically deteriorated or life-safety systems within entity $e$ subject to a mandatory replacement deadline $\bar{t}_i \in \mathcal{T}$.
+* $\mathcal{T} = \{1, \dots, T\}$: Discrete annual fiscal periods in the planning window, with $T < \min_{i \in I} L_i$ so no system requires two full replacements within a single planning window.
 
 ## Time, Age, and Discounting Conventions
 
-Each period $t \in \mathcal{T}$ represents fiscal year $[t-1, t]$:
+Each period $t \in \mathcal{T}$ represents fiscal year $[t-1, t]$, where timestamp $t - 1$ is the **start** of year $t$ and timestamp $t$ is the **end** of year $t$:
 
-1. **Start-of-Year Age Indexing:** Let $a_{i,0} \ge 0$ be the [effective age]{.method-tip data-tip="Condition-adjusted age of a system at the start of Year 1, which can differ from the building's construction year if the system was replaced previously or experienced heavy wear." tabindex="0"} of system $i$ at $t = 0$ (the start of Year 1), and let $L_i > 0$ be its expected useful service life in years.
-   * **If never replaced during the planning window:** System $i$ enters year $t$ at age $a_{i,0} + t - 1$, operates over age interval $[a_{i,0} + t - 1,\; a_{i,0} + t]$, and reaches terminal age $a_{i,0} + T$ at the end of Year $T$.
-   * **If replaced in year $\tau \in \mathcal{T}$:** Replacement takes place at the **start** of year $\tau$, immediately resetting age to $0$. For years $t < \tau$, the existing system enters year $t$ at age $a_{i,0} + t - 1$. For years $t \ge \tau$, the new system enters year $t$ at age $t - \tau$, operates over $[t - \tau,\; t - \tau + 1]$, and reaches terminal age $T - \tau + 1$ at the end of Year $T$.
-2. **Annual Reactive Maintenance Cost:** Let $c^{\text{op}}_i(a) \ge 0$ denote the expected reactive maintenance and breakdown repair bill incurred during one full operating year starting at age $a$ (over interval $[a, a + 1]$). Defining $c^{\text{op}}_i(a)$ over the full unit interval ensures well-defined, non-negative operating costs even for a brand-new system at $a = 0$.
-3. **Discounting and Reserve Interest:** For accounting consistency, all economic costs incurred during fiscal year $t$—as well as remaining asset value evaluated at the end of Year $T$—are discounted to $t = 0$ using $\gamma_t = (1 + r_d)^{-t}$, where $r_d > 0$ is the portfolio [discount rate]{.method-tip data-tip="Annual rate reflecting the time value of money: a dollar spent several years from now carries less economic weight today than a dollar spent in Year 1." tabindex="0"}. Idle cash held in entity $e$'s capital reserve earns annual interest rate $r_s$, satisfying $0 \le r_s < r_d$.
+1. **Start-of-Year Age Indexing:** Let $a_{i,0} \ge 0$ be the [effective age]{.method-tip data-tip="Condition-adjusted age of a system at the start of Year 1, which can differ from the building's construction year if the system was replaced previously or experienced heavy wear." tabindex="0"} of system $i$ at $t = 0$, and let $L_i > T$ be its expected useful service life in years.
+   * **If never replaced during the planning window:** System $i$ enters year $t$ at age $a_{i,0} + t - 1$, operates over age interval $[a_{i,0} + t - 1,\; a_{i,0} + t]$, and reaches terminal age $a_{i,0} + T$ at timestamp $T$.
+   * **If replaced in year $\tau \in \mathcal{T}$:** Replacement occurs at timestamp $\tau - 1$ (start of year $\tau$), immediately resetting age to $0$. For years $t < \tau$, the existing system operates over $[a_{i,0} + t - 1,\; a_{i,0} + t]$. For years $t \ge \tau$, the new system operates over $[t - \tau,\; t - \tau + 1]$, reaching terminal age $T - \tau + 1$ at timestamp $T$.
+2. **Annual Reactive Maintenance Cost:** Let $c^{\text{op}}_{i,t}(a) \ge 0$ denote the expected nominal reactive maintenance and breakdown repair bill incurred during fiscal year $t$ by a system operating over age interval $[a, a + 1]$, settled at timestamp $t$.
+3. **Nominal Discounting and Reserve Interest:** Define $\gamma_k = (1 + r_d)^{-k}$ for any timestamp $k \in \{0, 1, \dots, T\}$, where $r_d > 0$ is the nominal portfolio [discount rate]{.method-tip data-tip="Annual rate reflecting the time value of money: a dollar spent several years from now carries less economic weight today than a dollar spent today." tabindex="0"}. Start-of-year capital spending $C_{i,t}$ and emergency calls $b_{e,t}$ (timestamp $t - 1$) are discounted by $\gamma_{t-1}$; end-of-year reactive maintenance $c^{\text{op}}_{i,t}(a)$ (timestamp $t$) is discounted by $\gamma_t$; and end-of-window salvage value (timestamp $T$) is discounted by $\gamma_T$. Cash remaining in entity $e$'s capital reserve after start-of-year spending earns nominal annual interest rate $r_s$, satisfying $0 \le r_s < r_d$.
 
 ---
 
 # Model 0: Deterministic Lifecycle Baseline
 
-Model 0 strips away contractor mobilization fees, bulk discounts, and cost uncertainty to isolate the core economic trade-off for a single owner: **paying rising annual repair bills versus spending capital reserves to replace an aging system**.
+Model 0 strips away contractor mobilization fees, bulk discounts, and cost uncertainty to isolate the core economic trade-off for a single owner: **paying rising annual repair bills versus spending capital reserves to replace an aging building system**.
 
 ## Parameters (Known Constants in Model 0)
 
-* $C_{i,t} > 0$: Expected capital replacement cost of building system $i \in I$ if replaced in year $t \in \mathcal{T}$. *(Indexing by $t$ accommodates scheduled baseline cost escalation across years; reactive maintenance $c^{\text{op}}_i(a)$ can be escalated identically without changing the linear structure.)*
-* $s_{e,0} \ge S_{e,\min}$: Starting cash balance in entity $e$'s capital reserve at $t = 0$.
-* $S_{e,\min} \ge 0$: Mandatory minimum reserve safety floor for entity $e$ at the end of every fiscal year.
-* $B_{e,t} \ge 0$: Scheduled annual funding contribution into entity $e$'s capital reserve in year $t$.
-* $c_b > 0$: Financing or friction penalty per dollar of emergency external capital called in year $t$ (e.g., a special owner assessment or bridge funding).
+* $C_{i,t} > 0$: Expected nominal capital replacement cost of building system $i \in I$ if replaced at the start of year $t \in \mathcal{T}$, plus $C_{i,T+1} > 0$ denoting the projected replacement cost at timestamp $T$ (used for end-of-window salvage valuation).
+* $c^{\text{op}}_{i,t}(a) \ge 0$: Expected nominal reactive maintenance and breakdown repair bill during fiscal year $t \in \mathcal{T}$ for system $i$ operating over age interval $[a, a + 1]$, settled at timestamp $t$.
+* $s_{e,0} \ge S_{e,\min}$: Starting cash balance in entity $e$'s capital reserve at timestamp $0$.
+* $S_{e,\min} \ge 0$: Mandatory minimum post-spending cash cushion for entity $e$ at the start of every fiscal year.
+* $B_{e,t} \ge 0$: Scheduled annual contribution deposited into entity $e$'s capital reserve at the start of year $t \in \mathcal{T}$.
+* $c_b > 0$: Financing or friction penalty per dollar of emergency external capital called at the start of year $t \in \mathcal{T}$ (e.g., a special owner assessment or emergency bridge funding).
 
 ## Decision Variables
 
-* $x_{i,t} \in \{0, 1\}$: Equals $1$ if building system $i \in I$ is replaced at the start of year $t \in \mathcal{T}$, and $0$ otherwise.
-* $s_{e,t} \ge S_{e,\min}$: Ending cash balance in entity $e$'s capital reserve at the end of year $t \in \mathcal{T}$.
-* $b_{e,t} \ge 0$: Emergency external capital injection into entity $e$'s reserve in year $t \in \mathcal{T}$ (modeled as a one-time capital call rather than a loan repaid from future reserves).
+* $x_{i,t} \in \{0, 1\}$: Equals $1$ if building system $i \in I$ is replaced at the start of year $t \in \mathcal{T}$ (timestamp $t - 1$), and $0$ otherwise.
+* $s_{e,t} \ge (1 + r_s) S_{e,\min}$: Ending cash balance in entity $e$'s capital reserve at timestamp $t$ (end of year $t \in \mathcal{T}$). Because unspent start-of-year cash compounds by $(1 + r_s)$ over year $t$, this lower bound is algebraically identical to keeping the post-spending cash balance at or above $S_{e,\min}$ on Day 1 of year $t$.
+* $b_{e,t} \ge 0$: Emergency external capital injection into entity $e$'s reserve at the start of year $t \in \mathcal{T}$ (modeled as a one-time capital call rather than a loan repaid from future reserves).
 
 ## Lifecycle Cost Accounting
 
 Because each building system can be replaced at most once during the planning window ($\sum_{t=1}^T x_{i,t} \le 1$), both the **operating-cost savings from resetting system age** and the **remaining asset value at the end of Year $T$** reduce to exact linear terms in $x_{i,t}$—requiring no extra age-tracking variables.
 
 ### 1. Avoided Reactive Maintenance ($\Delta O_{i,\tau}$)
-Compare the total discounted repair cost of system $i$ if never replaced versus if replaced at the start of year $\tau$:
+Compare the total discounted nominal repair cost of system $i$ if never replaced versus if replaced at the start of year $\tau \in \mathcal{T}$:
 
-$$O^{\text{never}}_i = \sum_{t=1}^{T} \gamma_t \, c^{\text{op}}_i(a_{i,0} + t - 1)$$
+$$O^{\text{never}}_i = \sum_{t=1}^{T} \gamma_t \, c^{\text{op}}_{i,t}(a_{i,0} + t - 1)$$
 
-$$O^{\text{rep}}_{i,\tau} = \sum_{t=1}^{\tau - 1} \gamma_t \, c^{\text{op}}_i(a_{i,0} + t - 1) + \sum_{t=\tau}^{T} \gamma_t \, c^{\text{op}}_i(t - \tau)$$
+$$O^{\text{rep}}_{i,\tau} = \sum_{t=1}^{\tau - 1} \gamma_t \, c^{\text{op}}_{i,t}(a_{i,0} + t - 1) + \sum_{t=\tau}^{T} \gamma_t \, c^{\text{op}}_{i,t}(t - \tau)$$
 
 Because at most one $x_{i,\tau}$ can equal $1$, system $i$'s exact discounted reactive maintenance cost across the planning window is:
 
 $$O_i(\mathbf{x}_i) = O^{\text{never}}_i - \sum_{\tau=1}^{T} \underbrace{\left(O^{\text{never}}_i - O^{\text{rep}}_{i,\tau}\right)}_{\Delta O_{i,\tau}} x_{i,\tau}$$
 
 ### 2. Terminal Salvage Value Credit ($\Delta V_{i,\tau}$)
-Any finite planning window introduces [end-of-window truncation bias]{.method-tip data-tip="Without valuing remaining equipment life at Year T, a 5-year model sees 100% of a Year-5 replacement cost but only 1 year of repair savings—artificially discouraging late replacements." tabindex="0"} if remaining equipment life at $t = T$ is ignored. To remove this distortion, we credit each system with its straight-line [terminal salvage value]{.method-tip data-tip="The fraction of a system's Year-T replacement value still remaining based on its unused service life at the end of the planning window." tabindex="0"} at the end of Year $T$ as a function of terminal age $a$:
+Any finite planning window introduces [end-of-window truncation bias]{.method-tip data-tip="Without valuing remaining equipment life at Year T, a 5-year model sees 100% of a Year-5 replacement cost but only 1 year of repair savings—artificially discouraging late replacements." tabindex="0"} if remaining equipment life at timestamp $T$ is ignored. To remove this distortion—and keep the annualized capital hurdle uniform across all years $1, \dots, T$—we credit each system with its straight-line [terminal salvage value]{.method-tip data-tip="The fraction of a system's end-of-window replacement value still remaining based on its unused service life at timestamp T." tabindex="0"} at timestamp $T$ as a function of terminal age $a$:
 
-$$V_i(a) = C_{i,T} \max\!\left(0,\; 1 - \frac{a}{L_i}\right)$$
+$$V_i(a) = C_{i,T+1} \max\!\left(0,\; 1 - \frac{a}{L_i}\right)$$
 
-Replacing system $i$ at the start of year $\tau$ leaves it at terminal age $T - \tau + 1 \le a_{i,0} + T$, producing a non-negative terminal value gain at $t = T$:
+Replacing system $i$ at the start of year $\tau$ leaves it at terminal age $T - \tau + 1 \le a_{i,0} + T$, producing a non-negative terminal value gain at timestamp $T$:
 
 $$\Delta V_{i,\tau} = V_i(T - \tau + 1) - V_i(a_{i,0} + T) \ge 0$$
 
 ### 3. Net Discounted Lifecycle Cost ($\tilde{c}_{i,t}$)
-Collecting all decision-dependent terms and dropping the constant do-nothing baseline $K_0 = \sum_{i \in I}\!\left(O^{\text{never}}_i - \gamma_T V_i(a_{i,0} + T)\right)$, the net economic impact of replacing system $i$ in year $t$ simplifies to a single precomputed number:
+Collecting all decision-dependent terms and dropping the constant do-nothing baseline $K_0 = \sum_{i \in I}\!\left(O^{\text{never}}_i - \gamma_T V_i(a_{i,0} + T)\right)$, the net economic impact of replacing system $i$ at the start of year $t$ simplifies to a single precomputed scalar:
 
-$$\tilde{c}_{i,t} = \gamma_t C_{i,t} - \Delta O_{i,t} - \gamma_T \Delta V_{i,t}$$
+$$\tilde{c}_{i,t} = \gamma_{t-1} C_{i,t} - \Delta O_{i,t} - \gamma_T \Delta V_{i,t}$$
 
 The sign of $\tilde{c}_{i,t}$ has a direct financial interpretation:
 
-* $\tilde{c}_{i,t} < 0$: Replacing system $i$ in year $t$ is [net NPV-positive]{.method-tip data-tip="Avoided future repairs plus remaining equipment value at Year T exceed the discounted replacement cost—the project pays for itself over its lifecycle." tabindex="0"} on a standalone basis.
+* $\tilde{c}_{i,t} < 0$: Replacing system $i$ in year $t$ is [net NPV-positive]{.method-tip data-tip="Avoided future repairs plus remaining equipment value at timestamp T exceed the discounted replacement cost—the project pays for itself over its lifecycle." tabindex="0"} on a standalone basis.
 * $\tilde{c}_{i,t} > 0$: Deferring replacement past the planning window is economically cheaper unless a mandatory deadline ($i \in I^{\text{crit}}_e$) forces action.
 
 ## Complete Model 0 Formulation
 
 Because Model 0 contains no cross-entity procurement coupling, the portfolio objective is the direct sum of each entity's standalone lifecycle cost $J_e^{(0)}$:
 
-$$\min_{\mathbf{x}, \mathbf{s}, \mathbf{b}} \quad \sum_{e \in \mathcal{E}} J_e^{(0)}(\mathbf{x}_e, \mathbf{b}_e) \;=\; \sum_{e \in \mathcal{E}} \left( \sum_{i \in I_e} \sum_{t=1}^{T} \tilde{c}_{i,t} \, x_{i,t} + \sum_{t=1}^{T} \gamma_t c_b \, b_{e,t} \right)$$
+$$\min_{\mathbf{x}, \mathbf{s}, \mathbf{b}} \quad \sum_{e \in \mathcal{E}} J_e^{(0)}(\mathbf{x}_e, \mathbf{b}_e) \;=\; \sum_{e \in \mathcal{E}} \left( \sum_{i \in I_e} \sum_{t=1}^{T} \tilde{c}_{i,t} \, x_{i,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b \, b_{e,t} \right)$$
 
 subject to, for every financial entity $e \in \mathcal{E}$:
 
 1. **At-most-once replacement:**
    $$\sum_{t=1}^{T} x_{i,t} \le 1 \qquad \forall i \in I_e$$
 
-2. **Ring-fenced capital reserve balance:**
-   $$s_{e,t} = (1 + r_s) s_{e,t-1} + B_{e,t} - \sum_{i \in I_e} C_{i,t} \, x_{i,t} + b_{e,t} \qquad \forall t \in \mathcal{T}$$
+2. **Ring-fenced capital reserve balance (post-spending interest):**
+   $$s_{e,t} = (1 + r_s)\!\left(s_{e,t-1} + B_{e,t} - \sum_{i \in I_e} C_{i,t} \, x_{i,t} + b_{e,t}\right) \qquad \forall t \in \mathcal{T}$$
 
 3. **Mandatory compliance or end-of-life deadlines:**
    $$\sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \qquad \forall i \in I^{\text{crit}}_e$$
 
 4. **Variable domains and reserve safety floor:**
-   $$x_{i,t} \in \{0, 1\} \quad \forall i \in I_e, \; t \in \mathcal{T}; \qquad s_{e,t} \ge S_{e,\min}, \quad b_{e,t} \ge 0 \quad \forall t \in \mathcal{T}$$
+   $$x_{i,t} \in \{0, 1\} \quad \forall i \in I_e, \; t \in \mathcal{T}; \qquad s_{e,t} \ge (1 + r_s) S_{e,\min}, \quad b_{e,t} \ge 0 \quad \forall t \in \mathcal{T}$$
 
 ## Mathematical Sanity Checks on Model 0
 
 1. **Exact Decoupling by Entity:** Every variable and constraint in Model 0 stays strictly inside a single entity $e \in \mathcal{E}$. Solving the portfolio model yields the exact same result as solving $|\mathcal{E}|$ separate single-owner models.
-2. **No Double-Counting of Replacement Spending:** Replacement spending enters the economic objective once via $\gamma_t C_{i,t} x_{i,t}$ and enters the reserve equation strictly as a cash-flow limit. Ending reserve cash $s_{e,T}$ is intentionally left out of the objective.
-3. **[No-Arbitrage]{.method-tip data-tip="Verifies that the model cannot exploit interest-rate differences to game the objective by calling unnecessary emergency funds early." tabindex="0"} on Emergency Capital Calls ($b_{e,t}$):** Suppose a feasible plan raises an extra $\Delta > 0$ of emergency capital in year $t$ ($b_{e,t} \leftarrow b_{e,t} + \Delta$) so that reserve interest reduces a future capital call in year $t+1$ by $(1 + r_s)\Delta$ ($b_{e,t+1} \leftarrow b_{e,t+1} - (1 + r_s)\Delta$). The net change in the objective is:
-   $$\Delta J_e^{(0)} = \gamma_t c_b \Delta - \gamma_{t+1} c_b (1 + r_s)\Delta = \gamma_t c_b \Delta \left(1 - \frac{1 + r_s}{1 + r_d}\right) > 0$$
-   because $0 \le r_s < r_d$ and $c_b > 0$. Raising emergency funds early to earn reserve interest is strictly penalized; in every optimal plan, $b_{e,t}^* > 0$ occurs **only** when entity $e$'s reserve safety floor $s_{e,t} = S_{e,\min}$ actively binds in year $t$.
+2. **No Double-Counting of Replacement Spending:** Replacement spending enters the economic objective once via $\gamma_{t-1} C_{i,t} x_{i,t}$ and enters the reserve equation strictly as a cash-flow limit. Ending reserve cash $s_{e,T}$ is intentionally left out of the objective.
+3. **[No-Arbitrage]{.method-tip data-tip="Verifies that the model cannot exploit interest-rate differences to game the objective by calling unnecessary emergency funds early." tabindex="0"} on Emergency Capital Calls ($b_{e,t}$):** Suppose a feasible plan raises an extra $\Delta > 0$ of emergency capital at the start of year $t$ (timestamp $t - 1$), carrying $(1 + r_s)\Delta$ into year $t + 1$ (timestamp $t$) to reduce $b_{e,t+1}$ by $(1 + r_s)\Delta$. The net change in the objective is:
+   $$\Delta J_e^{(0)} = \gamma_{t-1} c_b \Delta - \gamma_t c_b (1 + r_s)\Delta = \gamma_{t-1} c_b \Delta \left(1 - \frac{1 + r_s}{1 + r_d}\right) > 0$$
+   because $0 \le r_s < r_d$ and $c_b > 0$. Raising emergency funds early to earn reserve interest is strictly penalized; in every optimal plan, $b_{e,t}^* > 0$ occurs **only** when entity $e$'s post-spending reserve floor $s_{e,t} = (1 + r_s) S_{e,\min}$ actively binds in year $t$.
 4. **Guaranteed Feasibility:** Setting $x_{i,\bar{t}_i} = 1$ for mandatory systems $i \in I^{\text{crit}}_e$, $x_{i,t} = 0$ otherwise, and sizing $b_{e,t}$ to cover any resulting reserve shortfall always yields a feasible plan—even under tight reserve limits.
 
 ::: {.callout-tip title="Plain-English Summary of Model 0"}
-Model 0 acts as an independent capital advisor working for a single building owner. For every roof, HVAC unit, building facade, and elevator, it finds the tipping point where replacing the system—taking credit for the useful life left at the end of the planning window—costs less than paying rising annual repair bills. It schedules replacements across the planning window so the owner's reserve account stays above its safety floor while avoiding costly emergency capital calls. At this baseline level, every owner is planned in isolation, without contractor setup fees or regional bulk discounts.
+Model 0 acts as an independent capital advisor working for a single building owner. For every roof, HVAC unit, building facade, and elevator, it finds the tipping point where replacing the system—taking credit for the useful life left at the end of the planning window—costs less than paying rising annual repair bills. It schedules replacements across the planning window so the owner's ring-fenced reserve stays above its safety cushion while avoiding costly emergency capital calls. At this baseline level, every owner is planned in isolation, without contractor setup fees or regional bulk discounts.
 :::
