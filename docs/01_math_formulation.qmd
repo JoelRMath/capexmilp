@@ -23,10 +23,10 @@ We formulate a multi-year capital expenditure (CapEx) planning model—a [mathem
 
 The model rests on six operational and financial assumptions:
 
-1. **Exclusive Entity Ownership and [Ring-Fenced]{.method-tip data-tip="Financially isolated by financial entity: cash held in one entity's reserve account cannot be spent on another entity's buildings." tabindex="0"} Reserves:** Every building—or group of buildings—is owned by **one and only one** financial entity $e \in \mathcal{E}$ (there is no shared or fractional ownership of a single building). Each entity is served by a dedicated property management (PM) team and funds its buildings from its own capital reserve account. Reserves are strictly ring-fenced across entities: cash cannot be transferred from one entity's account to another. A single-owner portfolio with one shared reserve is the special case $|\mathcal{E}| = 1$.
-2. **Advisory Role:** Because the management firm advises owners rather than unilaterally funding projects, the model produces recommended capital schedules. Its core value is quantifying lifecycle cost savings relative to status-quo ("worst-first" or reactive) practices, measuring the financial dividend of coordinating procurement across individual PM teams without asking any owner to subsidize another, and re-optimizing quickly if an owner defers a discretionary recommendation. *(Mandatory life-safety or regulatory deadlines are treated as non-negotiable.)*
+1. **Exclusive Entity Ownership and [Ring-Fenced]{.method-tip data-tip="Financially isolated by financial entity: cash held in one entity's reserve account cannot be spent on another entity's buildings." tabindex="0"} Reserves:** Every building—or group of buildings—is owned by **one and only one** financial entity $e \in \mathcal{E}$ (there is no shared or fractional ownership of a single building). Each entity is served by a dedicated property management (PM) team and funds its buildings from its own capital reserve account. Reserves are strictly ring-fenced across entities: cash cannot be transferred from one entity's account to another. 
+2. **Advisory Role:** Because the management firm only advises owners, the model produces recommended capital schedules. Its core value is quantifying lifecycle cost savings relative to status-quo ("worst-first" or reactive) practices, measuring the financial dividend of coordinating procurement across individual PM teams without asking any owner to subsidize another, and re-optimizing quickly if an owner defers a discretionary recommendation. *(Mandatory life-safety or regulatory deadlines are treated as non-negotiable.)*
 3. **Major Building Systems:** Each building is tracked as a set of discrete major capital systems (Roof, HVAC, Building Envelope, and—for multi-story buildings—Elevators). Systems age independently, incur rising reactive repair costs as they deteriorate, and can be replaced at most once over the multi-year planning window. *(For simplicity, physical cross-system dependencies—such as coordinating rooftop HVAC replacement with a roof tear-off—are excluded from this first prototype.)*
-4. **Separation of Operating (OpEx) and Capital (CapEx) Budgets:** Consistent with standard real-estate accounting, keeping an existing system running—both routine servicing and reactive repairs after a breakdown (e.g., patching a roof leak or replacing a failed boiler pump, including emergency call-out and disruption costs)—is an operating expense (**OpEx**) paid from the property's annual operating budget. Replacing an entire system—whether proactively or at a mandatory end-of-life deadline—is a capital expenditure (**CapEx**) paid from the entity's ring-fenced capital reserve account. Both OpEx and CapEx enter the total economic cost objective (so rising repair bills justify proactive replacement), while only CapEx draws down the capital reserve balance. *(Surprise "beyond-repair" failures that force rush CapEx replacements will be evaluated separately in a dynamic stress test.)*
+4. **Separation of Operating (OpEx) and Capital (CapEx) Budgets:** Consistent with standard real-estate accounting, keeping an existing system running—both routine servicing and reactive repairs after a breakdown (e.g., patching a roof leak)—is an operating expense (**OpEx**) paid from the property's annual operating budget. Replacing an entire system—whether proactively or at a mandatory end-of-life deadline—is a capital expenditure (**CapEx**) paid from the entity's ring-fenced capital reserve account. Both OpEx and CapEx enter the total economic cost objective (so rising repair bills justify proactive replacement), while only CapEx draws down the capital reserve balance. *(Surprise "beyond-repair" failures that force rush CapEx replacements will be evaluated separately in a dynamic stress test.)*
 5. **Discrete Annual Budget Cycles and Timing:** Capital replacement decisions are funded and executed at the start of discrete annual fiscal periods $t \in \{1, \dots, T\}$ (e.g., a 5-year planning window), while reactive maintenance bills settle at year-end. Each replacement is assumed to complete within its assigned fiscal year; multi-year phased construction payouts spanning several fiscal years are excluded from this prototype.
 6. **Pre-Tax, Nominal Cost-Minimization Scope:** All costs, reserve contributions, and interest/discount rates are expressed in **nominal, pre-tax dollars**. The model minimizes total discounted lifecycle economic cost (replacement spending, reactive maintenance, and emergency capital-call penalties, net of remaining asset value at the end of the planning window). Revenue-side impacts (such as rent growth or vacancy changes) and income-tax effects (such as depreciation tax shields) are outside this model scope.
 
@@ -37,7 +37,7 @@ We build the optimization framework across four increasing and cumulative comple
 * **Model 0 (Deterministic Lifecycle Baseline):** Pure replacement timing and ring-fenced capital reserve dynamics, with no contractor mobilization fees or bulk discounts. Every entity $e \in \mathcal{E}$ solves independently.
 * **Model 1 (Mobilization & Regional Procurement Bundling):**
   * *Model 1a (Siloed Baseline):* Adds entity-level contractor mobilization fees while keeping each PM team independent, establishing every entity's standalone benchmark cost $J_e^{\text{solo}}$.
-* *Model 1b (Coordinated Regional Procurement):* Couples entities within shared geographic procurement zones via regional volume discounts and no-harm safeguards ($J_e \le J_e^{\text{solo}}$), using a [tight linear formulation]{.method-tip data-tip="Encodes bulk-discount rules without loose artificial upper bounds (RLT), keeping the optimization fast and exact across hundreds of buildings." tabindex="0"}.
+  * *Model 1b (Coordinated Regional Procurement):* Couples entities within shared geographic procurement zones via regional volume discounts and no-harm safeguards ($J_e \le J_e^{\text{solo}}$), using a [tight linear formulation]{.method-tip data-tip="Encodes bulk-discount rules without loose artificial upper bounds (RLT), keeping the optimization fast and exact across hundreds of buildings." tabindex="0"}.
 * **Model 2 (Project-Specific Cost Robustness):** Protects each entity's ring-fenced reserve against unexpected project-specific cost overruns using a [budgeted uncertainty set]{.method-tip data-tip="Budgeted Robust Optimization (Bertsimas-Sim)." tabindex="0"}.
 * **Model 3 (Trade-Wide Inflation Robustness):** Extends protection to correlated regional market shocks (trade-wide material and labor spikes hitting multiple buildings at once) via a polyhedral factor model while staying a pure [MILP]{.method-tip data-tip="Mixed-Integer Linear Program: an optimization model combining yes/no replacement choices with continuous cash balances." tabindex="0"}.
 
@@ -70,22 +70,24 @@ Each period $t \in \mathcal{T}$ represents fiscal year $[t-1, t]$, where timesta
 
 # Model 0: Deterministic Lifecycle Baseline
 
-Model 0 strips away contractor mobilization fees, bulk discounts, and cost uncertainty to isolate the core economic trade-off for a single owner: **paying rising annual repair bills versus spending capital reserves to replace an aging building system**.
+Model 0 strips away contractor mobilization fees, bulk discounts, and cost uncertainty to isolate the core economic trade-off for one building owner: **paying rising annual repair bills versus spending capital reserves to replace an aging building system**.
+
+*Notational convention:* Because Model 0 contains no cross-entity coupling, the portfolio problem decomposes into $|\mathcal{E}|$ completely independent problems. Throughout Model 0, we fix a single representative financial entity and drop the entity subscript $e$—writing $I$, $I^{\text{crit}}$, $s_t$, $b_t$, $B_t$, and $S_{\min}$ for that entity's systems and ring-fenced reserve account.
 
 ## Parameters (Known Constants in Model 0)
 
 * $C_{i,t} > 0$: Expected nominal capital replacement cost of building system $i \in I$ if replaced at the start of year $t \in \mathcal{T}$, plus $C_{i,T+1} > 0$ denoting the projected replacement cost at timestamp $T$ (used for end-of-window salvage valuation).
 * $c^{\text{op}}_{i,t}(a) \ge 0$: Expected nominal reactive maintenance and breakdown repair bill during fiscal year $t \in \mathcal{T}$ for system $i$ operating over age interval $[a, a + 1]$, settled at timestamp $t$.
-* $s_{e,0} \ge S_{e,\min}$: Starting cash balance in entity $e$'s capital reserve at timestamp $0$.
-* $S_{e,\min} \ge 0$: Mandatory minimum post-spending cash cushion for entity $e$ at the start of every fiscal year.
-* $B_{e,t} \ge 0$: Scheduled annual contribution deposited into entity $e$'s capital reserve at the start of year $t \in \mathcal{T}$.
+* $s_0 \ge S_{\min}$: Starting cash balance in the capital reserve at timestamp $0$.
+* $S_{\min} \ge 0$: Mandatory minimum post-spending cash cushion at the start of every fiscal year.
+* $B_t \ge 0$: Scheduled annual contribution deposited into the capital reserve at the start of year $t \in \mathcal{T}$.
 * $c_b > 0$: Financing or friction penalty per dollar of emergency external capital called at the start of year $t \in \mathcal{T}$ (e.g., a special owner assessment or emergency bridge funding).
 
 ## Decision Variables
 
 * $x_{i,t} \in \{0, 1\}$: Equals $1$ if building system $i \in I$ is replaced at the start of year $t \in \mathcal{T}$ (timestamp $t - 1$), and $0$ otherwise.
-* $s_{e,t} \ge (1 + r_s) S_{e,\min}$: Ending cash balance in entity $e$'s capital reserve at timestamp $t$ (end of year $t \in \mathcal{T}$). Because unspent start-of-year cash compounds by $(1 + r_s)$ over year $t$, this lower bound is algebraically identical to keeping the post-spending cash balance at or above $S_{e,\min}$ on Day 1 of year $t$.
-* $b_{e,t} \ge 0$: Emergency external capital injection into entity $e$'s reserve at the start of year $t \in \mathcal{T}$ (modeled as a one-time capital call rather than a loan repaid from future reserves).
+* $s_t \ge (1 + r_s) S_{\min}$: Ending cash balance in the capital reserve at timestamp $t$ (end of year $t \in \mathcal{T}$). Because unspent start-of-year cash compounds by $(1 + r_s)$ over year $t$, this lower bound is algebraically identical to keeping the post-spending cash balance at or above $S_{\min}$ on Day 1 of year $t$.
+* $b_t \ge 0$: Emergency external capital injection into the reserve at the start of year $t \in \mathcal{T}$ (modeled as a one-time capital call rather than a loan repaid from future reserves).
 
 ## Lifecycle Cost Accounting
 
@@ -119,37 +121,117 @@ $$\tilde{c}_{i,t} = \gamma_{t-1} C_{i,t} - \Delta O_{i,t} - \gamma_T \Delta V_{i
 The sign of $\tilde{c}_{i,t}$ has a direct financial interpretation:
 
 * $\tilde{c}_{i,t} < 0$: Replacing system $i$ in year $t$ is [net NPV-positive]{.method-tip data-tip="Avoided future repairs plus remaining equipment value at timestamp T exceed the discounted replacement cost—the project pays for itself over its lifecycle." tabindex="0"} on a standalone basis.
-* $\tilde{c}_{i,t} > 0$: Deferring replacement past the planning window is economically cheaper unless a mandatory deadline ($i \in I^{\text{crit}}_e$) forces action.
+* $\tilde{c}_{i,t} > 0$: Deferring replacement past the planning window is economically cheaper unless a mandatory deadline ($i \in I^{\text{crit}}$) forces action.
 
-## Complete Model 0 Formulation
+## Complete Model 0 Formulation (Single Financial Entity)
 
-Because Model 0 contains no cross-entity procurement coupling, the portfolio objective is the direct sum of each entity's standalone lifecycle cost $J_e^{(0)}$:
 
-$$\min_{\mathbf{x}, \mathbf{s}, \mathbf{b}} \quad \sum_{e \in \mathcal{E}} J_e^{(0)}(\mathbf{x}_e, \mathbf{b}_e) \;=\; \sum_{e \in \mathcal{E}} \left( \sum_{i \in I_e} \sum_{t=1}^{T} \tilde{c}_{i,t} \, x_{i,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b \, b_{e,t} \right)$$
+0. **Minimize total discounted lifecycle cost**—choose replacement years that deliver the lowest combined cost of replacement projects, ongoing repair bills, and emergency capital-call penalties (accounting for the time value of money and the remaining value of equipment at the end of the planning window):
+   $$\min_{\mathbf{x}, \mathbf{s}, \mathbf{b}} \quad J^{(0)}(\mathbf{x}, \mathbf{b}) \;=\; \sum_{i \in I} \sum_{t=1}^{T} \tilde{c}_{i,t} \, x_{i,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b \, b_t$$
 
-subject to, for every financial entity $e \in \mathcal{E}$:
+subject to:
 
-1. **At-most-once replacement:**
-   $$\sum_{t=1}^{T} x_{i,t} \le 1 \qquad \forall i \in I_e$$
+1. **At-most-once replacement**—each building system can be replaced at most once during the planning window:
+   $$\sum_{t=1}^{T} x_{i,t} \le 1 \qquad \forall i \in I$$
 
-2. **Ring-fenced capital reserve balance (post-spending interest):**
-   $$s_{e,t} = (1 + r_s)\!\left(s_{e,t-1} + B_{e,t} - \sum_{i \in I_e} C_{i,t} \, x_{i,t} + b_{e,t}\right) \qquad \forall t \in \mathcal{T}$$
+2. **Ring-fenced capital reserve balance**—ending cash equals prior cash plus scheduled deposits, minus replacement spending, plus any emergency capital call, compounded by reserve interest:
+   $$s_t = (1 + r_s)\!\left(s_{t-1} + B_t - \sum_{i \in I} C_{i,t} \, x_{i,t} + b_t\right) \qquad \forall t \in \mathcal{T}$$
 
-3. **Mandatory compliance or end-of-life deadlines:**
-   $$\sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \qquad \forall i \in I^{\text{crit}}_e$$
+3. **Mandatory compliance or end-of-life deadlines**—critical systems must be replaced on or before their required year $\bar{t}_i$:
+   $$\sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \qquad \forall i \in I^{\text{crit}}$$
 
-4. **Variable domains and reserve safety floor:**
-   $$x_{i,t} \in \{0, 1\} \quad \forall i \in I_e, \; t \in \mathcal{T}; \qquad s_{e,t} \ge (1 + r_s) S_{e,\min}, \quad b_{e,t} \ge 0 \quad \forall t \in \mathcal{T}$$
+4. **Variable domains and reserve safety floor**—replacements are yes/no decisions, post-spending cash never drops below $S_{\min}$, and emergency calls are non-negative:
+   $$x_{i,t} \in \{0, 1\} \quad \forall i \in I, \; t \in \mathcal{T}; \qquad s_t \ge (1 + r_s) S_{\min}, \quad b_t \ge 0 \quad \forall t \in \mathcal{T}$$
+
+::: {.callout-note appearance="minimal"}
+**Note on $\mathbf{s}$:** The reserve balance vector $\mathbf{s}$ carries zero weight in the objective function above; it acts purely as a bookkeeping state variable that carries cash across years and enforces the reserve safety floor.
+:::
 
 ## Mathematical Sanity Checks on Model 0
 
-1. **Exact Decoupling by Entity:** Every variable and constraint in Model 0 stays strictly inside a single entity $e \in \mathcal{E}$. Solving the portfolio model yields the exact same result as solving $|\mathcal{E}|$ separate single-owner models.
-2. **No Double-Counting of Replacement Spending:** Replacement spending enters the economic objective once via $\gamma_{t-1} C_{i,t} x_{i,t}$ and enters the reserve equation strictly as a cash-flow limit. Ending reserve cash $s_{e,T}$ is intentionally left out of the objective.
-3. **[No-Arbitrage]{.method-tip data-tip="Verifies that the model cannot exploit interest-rate differences to game the objective by calling unnecessary emergency funds early." tabindex="0"} on Emergency Capital Calls ($b_{e,t}$):** Suppose a feasible plan raises an extra $\Delta > 0$ of emergency capital at the start of year $t$ (timestamp $t - 1$), carrying $(1 + r_s)\Delta$ into year $t + 1$ (timestamp $t$) to reduce $b_{e,t+1}$ by $(1 + r_s)\Delta$. The net change in the objective is:
-   $$\Delta J_e^{(0)} = \gamma_{t-1} c_b \Delta - \gamma_t c_b (1 + r_s)\Delta = \gamma_{t-1} c_b \Delta \left(1 - \frac{1 + r_s}{1 + r_d}\right) > 0$$
-   because $0 \le r_s < r_d$ and $c_b > 0$. Raising emergency funds early to earn reserve interest is strictly penalized; in every optimal plan, $b_{e,t}^* > 0$ occurs **only** when entity $e$'s post-spending reserve floor $s_{e,t} = (1 + r_s) S_{e,\min}$ actively binds in year $t$.
-4. **Guaranteed Feasibility:** Setting $x_{i,\bar{t}_i} = 1$ for mandatory systems $i \in I^{\text{crit}}_e$, $x_{i,t} = 0$ otherwise, and sizing $b_{e,t}$ to cover any resulting reserve shortfall always yields a feasible plan—even under tight reserve limits.
+1. **Portfolio Decomposition:** Running Model 0 across the full managed portfolio simply means solving this single-entity formulation independently for each entity $e \in \mathcal{E}$. The entity subscript returns in Model 1b once regional procurement couples entities together.
+2. **No Double-Counting of Replacement Spending:** Replacement spending enters the economic objective once via $\gamma_{t-1} C_{i,t} x_{i,t}$ and enters the reserve equation strictly as a cash-flow limit. Ending reserve cash $s_T$ is intentionally left out of the objective.
+3. **[No-Arbitrage]{.method-tip data-tip="Verifies that the model cannot exploit interest-rate differences to game the objective by calling unnecessary emergency funds early." tabindex="0"} on Emergency Capital Calls ($b_t$):** Suppose a feasible plan raises an extra $\Delta > 0$ of emergency capital at the start of year $t$ (timestamp $t - 1$), carrying $(1 + r_s)\Delta$ into year $t + 1$ (timestamp $t$) to reduce $b_{t+1}$ by $(1 + r_s)\Delta$. The net change in the objective is:
+   $$\Delta J^{(0)} = \gamma_{t-1} c_b \Delta - \gamma_t c_b (1 + r_s)\Delta = \gamma_{t-1} c_b \Delta \left(1 - \frac{1 + r_s}{1 + r_d}\right) > 0$$
+   because $0 \le r_s < r_d$ and $c_b > 0$. Raising emergency funds early to earn reserve interest is strictly penalized; in every optimal plan, $b_t^* > 0$ occurs **only** when the post-spending reserve floor $s_t = (1 + r_s) S_{\min}$ actively binds in year $t$.
+4. **Guaranteed Feasibility:** Setting $x_{i,\bar{t}_i} = 1$ for mandatory systems $i \in I^{\text{crit}}$, $x_{i,t} = 0$ otherwise, and sizing $b_t$ to cover any resulting reserve shortfall always yields a feasible plan—even under tight reserve limits.
 
 ::: {.callout-tip title="Plain-English Summary of Model 0"}
 Model 0 acts as an independent capital advisor working for a single building owner. For every roof, HVAC unit, building facade, and elevator, it finds the tipping point where replacing the system—taking credit for the useful life left at the end of the planning window—costs less than paying rising annual repair bills. It schedules replacements across the planning window so the owner's ring-fenced reserve stays above its safety cushion while avoiding costly emergency capital calls. At this baseline level, every owner is planned in isolation, without contractor setup fees or regional bulk discounts.
+:::
+
+## Model 0 Applied to the VA Northeast Portfolio
+
+We test Model 0 across the **24 ring-fenced campuses** (320 buildings, 1,108 major systems) of the FY 2025 GSA FRPP VA Northeast slice over a 5-year planning window ($r_d = 5\%$, $r_s = 2\%$, $3\%$ annual escalation, $c_b = 15\%$ emergency call penalty, annual reserve deposits at $80\%$ of straight-line depreciation, and escalating minimal-repair breakdown costs anchored to empirical FRPP repair needs). Solving all 24 entities independently takes **0.66 seconds** in HiGHS with every accounting and no-arbitrage check satisfied.
+
+```{r}
+#| label: tbl-m0-kpi
+#| tbl-cap: "Model 0 portfolio-level summary across all 24 VA Northeast entities (5-year window)."
+#| echo: false
+
+res_m0 <- readRDS("../data/processed/model0_va_results.rds")
+kpi    <- res_m0$kpi_tbl
+
+knitr::kable(
+  tibble::tibble(
+    Metric = c(
+      "Portfolio Scope",
+      "Systems Replaced (Mandatory Fulfilled)",
+      "5-Year Capital Spending",
+      "Net Lifecycle Savings vs. Do-Nothing",
+      "Solver Performance (24 Solo MILPs)"
+    ),
+    Value = c(
+      sprintf("%d entities | %d buildings | %d systems", kpi$entities, kpi$buildings, kpi$systems),
+      sprintf("%d of %d (%.1f%%) — all %d mandatory deadlines met",
+              kpi$replaced, kpi$systems, kpi$pct_replaced, kpi$crit_fulfilled),
+      sprintf("\\$%.1fM (\\$%.1fM reserves + \\$%.1fM emergency calls)",
+              kpi$total_capex_M, kpi$reserve_funded_M, kpi$emerg_calls_M),
+      sprintf("+\\$%.1fM", kpi$net_savings_M),
+      sprintf("%.0f ms total (max LP gap %.3f%%)", kpi$total_solve_ms, kpi$max_lp_gap_pct)
+    )
+  ),
+  align = c("l", "l")
+)
+```
+
+![Five-year capital spending, funding mix, and net lifecycle savings across all 24 VA Northeast campuses.](figures/fig_m0_01_sites.png){#fig-m0-sites width="100%"}
+
+@fig-m0-sites highlights three distinct campus regimes: healthy sites spend zero (Syracuse, Togus Annex), most campuses generate positive net lifecycle savings funded primarily from reserves, and Manhattan's negative net value (`-$20.2M`) reflects mandatory compliance replacements on high-cost hospital systems that require emergency capital calls.
+
+![Annual portfolio replacement spending broken down by building system trade across the 5-year planning window.](figures/fig_m0_02_cadence.png){#fig-m0-cadence width="95%"}
+
+@fig-m0-cadence shows a front-loaded Year 1 clearing urgent backlog and mandatory deadlines (94 systems, heavily weighted toward HVAC), followed by steadier annual spending paced to incoming reserve deposits.
+
+![Comparison of Model 0 reserve-pacing behavior on two contrasting campuses: ENRM Bedford (28 buildings) and Boston Jamaica Plain (9 buildings).](figures/fig_m0_03_storyboard.png){#fig-m0-storyboard width="100%"}
+
+@fig-m0-storyboard illustrates how the same equations adapt to different capital profiles—smoothing 23 replacements along Bedford's reserve floor with zero emergency calls while pausing spending in Years 2–3 at Jamaica Plain to accumulate cash for a `$47.9M` Year-4 roof.
+
+::: {.callout-note collapse="true" title="Full 24-Campus Numerical Results"}
+```{r}
+#| label: tbl-m0-sites
+#| echo: false
+
+res_m0$campus_summary |>
+  dplyr::transmute(
+    campus     = label,
+    systems    = n_sys,
+    npv_pos    = n_npv_pos,
+    critical   = n_crit,
+    replaced   = n_replaced,
+    capex_M    = round(capex_M, 1),
+    emerg_M    = round(emerg_call_M, 1),
+    savings_M  = round(net_save_M, 2),
+    lp_gap_pct = round(lp_gap_pct, 3),
+    time_ms    = round(solve_ms, 1)
+  ) |>
+  knitr::kable(
+    col.names = c(
+      "Campus", "Systems", "NPV+", "Critical", "Replaced",
+      "CapEx (\\$M)", "Emerg (\\$M)", "Savings (\\$M)",
+      "LP Gap (%)", "Time (ms)"
+    ),
+    align = c("l", rep("r", 9))
+  )
+```
 :::
