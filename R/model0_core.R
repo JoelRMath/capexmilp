@@ -333,3 +333,58 @@ solve_model0 <- function(instance, entity_ids = NULL, solve_lp = TRUE) {
     meta        = m
   )
 }
+
+#' Evaluate the feasible Compliance-Only (Reactive) baseline for one entity
+#' Mandatory systems replaced at their deadline t_bar; zero discretionary CapEx.
+eval_compliance_baseline <- function(instance, entity_id) {
+  e_idx <- match(entity_id, instance$entities$entity_id)
+  stopifnot(!is.na(e_idx))
+  
+  ent   <- instance$entities[e_idx, , drop = FALSE]
+  B_vec <- as.numeric(instance$B_mat[e_idx, ])
+  
+  i_keep <- which(instance$systems$entity_id == entity_id)
+  sys_e  <- instance$systems[i_keep, , drop = FALSE]
+  C_e    <- instance$C_mat[i_keep, , drop = FALSE]
+  ct_e   <- instance$coeffs$c_tilde[i_keep, , drop = FALSE]
+  
+  N    <- nrow(sys_e)
+  T_yr <- as.integer(instance$params$T_years)
+  r_s  <- instance$params$r_s
+  c_b  <- instance$params$c_b
+  g_st <- instance$coeffs$gamma_start
+  
+  x_mat <- matrix(0, nrow = N, ncol = T_yr)
+  crit  <- which(!is.na(sys_e$t_bar))
+  if (length(crit) > 0L) {
+    x_mat[cbind(crit, as.integer(sys_e$t_bar[crit]))] <- 1
+  }
+  
+  s_vec    <- numeric(T_yr)
+  b_vec    <- numeric(T_yr)
+  capex_yr <- numeric(T_yr)
+  s_prev   <- ent$s0
+  
+  for (t in seq_len(T_yr)) {
+    spend_t     <- sum(C_e[, t] * x_mat[, t])
+    capex_yr[t] <- spend_t
+    post_raw    <- s_prev + B_vec[t] - spend_t
+    b_vec[t]    <- max(0, ent$S_min - post_raw)
+    s_vec[t]    <- (1 + r_s) * (post_raw + b_vec[t])
+    s_prev      <- s_vec[t]
+  }
+  
+  obj <- sum(ct_e * x_mat) + sum(g_st * c_b * b_vec)
+  
+  list(
+    entity_id = entity_id,
+    obj       = obj,
+    n_replaced = sum(x_mat),
+    capex_tot  = sum(capex_yr),
+    emerg_tot  = sum(b_vec),
+    x_mat      = x_mat,
+    s_vec      = s_vec,
+    b_vec      = b_vec,
+    capex_yr   = capex_yr
+  )
+}

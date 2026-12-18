@@ -44,6 +44,10 @@ milp_sols <- setNames(
   lapply(eids, \(id) solve_model0(inst, entity_ids = id)),
   eids
 )
+comp_sols <- setNames(
+  lapply(eids, \(id) eval_compliance_baseline(inst, entity_id = id)),
+  eids
+)
 
 # Master 24-site summary table
 campus_summary <- inst$entities |>
@@ -59,6 +63,9 @@ campus_summary <- inst$entities |>
     net_save_M   = sapply(entity_id, \(id) -milp_sols[[id]]$obj_milp) / 1e6,
     lp_gap_pct   = sapply(entity_id, \(id) milp_sols[[id]]$lp_gap_pct),
     solve_ms     = sapply(entity_id, \(id) milp_sols[[id]]$solve_ms),
+    comp_obj_M   = sapply(entity_id, \(id) comp_sols[[id]]$obj) / 1e6,
+    milp_obj_M   = sapply(entity_id, \(id) milp_sols[[id]]$obj_milp) / 1e6,
+    net_save_M   = comp_obj_M - milp_obj_M,
     no_arb_ok    = sapply(entity_id, \(id) milp_sols[[id]]$no_arb_ok)
   ) |>
   arrange(desc(net_save_M), desc(capex_M))
@@ -121,6 +128,7 @@ saveRDS(
   list(
     instance       = inst,
     milp_sols      = milp_sols,
+    comp_sols      = comp_sols,
     campus_summary = campus_summary,
     decisions_df   = decisions_df,
     kpi_tbl        = kpi_tbl
@@ -162,17 +170,12 @@ fig1_bars <- campus_summary |>
 fig1_annot <- campus_summary |>
   mutate(
     label    = reorder(label, capex_M),
-    tag_text = case_when(
-      n_replaced == 0    ~ "$0 (0 sys)",
-      net_save_M <= -0.05 ~ sprintf("-$%.1fM (%d sys)", abs(net_save_M), n_replaced),
-      net_save_M >=  0.05 ~ sprintf("+$%.1fM (%d sys)", net_save_M, n_replaced),
-      TRUE               ~ sprintf("$0.0M (%d sys)", n_replaced)
+    tag_text = ifelse(
+      n_replaced == 0,
+      "$0 (0 sys)",
+      sprintf("+$%.1fM (%d sys)", net_save_M, n_replaced)
     ),
-    tag_col = case_when(
-      n_replaced == 0    ~ "#627d98",
-      net_save_M <= -0.05 ~ "#c0392b",
-      TRUE               ~ "#185aab"
-    )
+    tag_col  = ifelse(n_replaced == 0, "#627d98", "#185aab")
   )
 
 p_fig1_sites <- ggplot(fig1_bars, aes(x = spend_M, y = label, fill = source)) +
@@ -195,7 +198,7 @@ p_fig1_sites <- ggplot(fig1_bars, aes(x = spend_M, y = label, fill = source)) +
   ) +
   labs(
     title    = "Model 0 Five-Year Capital Plan Across All 24 VA Northeast Campuses",
-    subtitle = "Stacked bars show funding source; right-hand labels show net lifecycle savings vs. do-nothing (red = mandatory compliance cost)",
+    subtitle = "Stacked bars show funding mix; labels show net lifecycle impact vs. compliance-only baseline",
     x        = "5-Year Capital Replacement Spending ($ Millions)",
     y        = NULL,
     caption  = sprintf(

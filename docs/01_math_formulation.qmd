@@ -162,7 +162,16 @@ Model 0 acts as an independent capital advisor working for a single building own
 
 ## Model 0 Applied to the VA Northeast Portfolio
 
-We test Model 0 across the **24 ring-fenced campuses** (320 buildings, 1,108 major systems) of the FY 2025 GSA FRPP VA Northeast slice over a 5-year planning window ($r_d = 5\%$, $r_s = 2\%$, $3\%$ annual escalation, $c_b = 15\%$ emergency call penalty, annual reserve deposits at $80\%$ of straight-line depreciation, and escalating minimal-repair breakdown costs anchored to empirical FRPP repair needs). Solving all 24 entities independently takes **0.66 seconds** in HiGHS with every accounting and no-arbitrage check satisfied.
+We test Model 0 across the **24 ring-fenced campuses** (320 buildings, 1,108 major systems) of the FY 2025 GSA FRPP VA Northeast slice over a 5-year planning window. Because Model 0's equations accept any repair-cost and reserve-funding schedule, empirical testing requires four baseline calibration assumptions:
+
+| Calibration Input | Baseline | Plain-English Meaning |
+|---|---|---|
+| **Discount / reserve / escalation rates** | $r_d = 5\%$, $r_s = 2\%$, $3\%/\text{yr}$ | Annual time value of money, interest earned on unspent reserves, and construction/repair cost inflation. |
+| **Emergency call penalty ($c_b$)** | $15\%$ | Financing surcharge per dollar of external capital called when spending exceeds reserve headroom. |
+| **Reserve funding ratio ($\rho$)** | $80\%$ | Annual reserve deposit $B_{e,t}$ set to $\rho$ times entity $e$'s annual straight-line depreciation ($\sum_{i \in I_e} C_{i,1} / L_i$). |
+| **Wear-out exponent ($\kappa$)** | $3.0$ | Controls how steeply expected annual repair bills $c^{\text{op}}_{i,t}(a)$ accelerate with system age under a [Weibull wear-out curve]{.method-tip data-tip="A standard reliability model where cumulative breakdown risk scales as (age / useful life)^kappa. Setting kappa = 1 implies flat random failures, kappa = 2 implies linearly rising repairs, and kappa = 3 implies sharply accelerating wear-out near end of life." tabindex="0"}, anchored to each building's empirical FY 2025 FRPP repair needs. | 
+
+Lifecycle savings are measured against a feasible **compliance-only baseline** that replaces mandatory systems ($i \in I^{\text{crit}}$) at their deadlines $\bar{t}_i$ with zero discretionary spending. Solving all 24 entities independently takes **0.66 seconds** in HiGHS with every accounting and no-arbitrage check satisfied.
 
 ```{r}
 #| label: tbl-m0-kpi
@@ -178,7 +187,7 @@ knitr::kable(
       "Portfolio Scope",
       "Systems Replaced (Mandatory Fulfilled)",
       "5-Year Capital Spending",
-      "Net Lifecycle Savings vs. Do-Nothing",
+      "Net Lifecycle Savings vs. Compliance-Only Baseline",
       "Solver Performance (24 Solo MILPs)"
     ),
     Value = c(
@@ -197,7 +206,7 @@ knitr::kable(
 
 ![Five-year capital spending, funding mix, and net lifecycle savings across all 24 VA Northeast campuses.](figures/fig_m0_01_sites.png){#fig-m0-sites width="100%"}
 
-@fig-m0-sites highlights three distinct campus regimes: healthy sites spend zero (Syracuse, Togus Annex), most campuses generate positive net lifecycle savings funded primarily from reserves, and Manhattan's negative net value (`-$20.2M`) reflects mandatory compliance replacements on high-cost hospital systems that require emergency capital calls.
+@fig-m0-sites highlights three distinct campus regimes: healthy sites spend nothing (Syracuse, Togus Annex), most campuses capture proactive lifecycle savings funded largely from reserves (led by James J. Peters, Bedford, and Northport), and compliance-strained sites like Manhattan rely heavily on emergency calls (`$254.1M`) to meet mandatory hospital deadlines while still capturing `+$2.3M` in proactive savings beyond bare-minimum compliance.
 
 ![Annual portfolio replacement spending broken down by building system trade across the 5-year planning window.](figures/fig_m0_02_cadence.png){#fig-m0-cadence width="95%"}
 
@@ -205,7 +214,7 @@ knitr::kable(
 
 ![Comparison of Model 0 reserve-pacing behavior on two contrasting campuses: ENRM Bedford (28 buildings) and Boston Jamaica Plain (9 buildings).](figures/fig_m0_03_storyboard.png){#fig-m0-storyboard width="100%"}
 
-@fig-m0-storyboard illustrates how the same equations adapt to different capital profiles—smoothing 23 replacements along Bedford's reserve floor with zero emergency calls while pausing spending in Years 2–3 at Jamaica Plain to accumulate cash for a `$47.9M` Year-4 roof.
+@fig-m0-storyboard illustrates how the same equations adapt to different capital profiles—smoothing 23 replacements along Bedford's reserve floor with zero emergency calls while pausing spending in Years 2–3 at Jamaica Plain to accumulate cash for a \$47.9M Year-4 roof.
 
 ::: {.callout-note collapse="true" title="Full 24-Campus Numerical Results"}
 ```{r}
@@ -235,3 +244,234 @@ res_m0$campus_summary |>
   )
 ```
 :::
+
+
+## Benchmarking Model 0 Against Practical Heuristics
+
+To quantify the value of multi-year optimization—and separate *better project ranking* from *multi-year cash planning*—we benchmark Model 0 against three progressively stronger **single-year rules**. Every strategy faces each campus's own ring-fenced reserves, mandatory deadlines, and accounting rules:
+
+1. **Worst-First (Age-Driven Status Quo):** Meets mandatory deadlines due in year $t$, then greedily replaces aging systems ($\ge 90\%$ of useful life) from oldest downward within available reserve cash (no voluntary emergency calls).
+2. **Smart Greedy (Year-by-Year ROI):** Meets mandatory deadlines, then ranks remaining NPV-positive systems ($\tilde{c}_{i,t} < 0$) by lifecycle savings per CapEx dollar ($-\tilde{c}_{i,t} / C_{i,t}$) and packs them greedily into Year-$t$ cash headroom without looking ahead to future years.
+3. **Smart Greedy + Bridge:** Applies the same year-by-year ROI ranking, then permits immediate emergency borrowing in year $t$ whenever a remaining project's standalone savings exceed its 15% borrowing penalty.
+
+All strategies are measured against the feasible **Compliance-Only** baseline (mandatory deadlines met on time, zero discretionary CapEx).
+
+```{r}
+#| label: tbl-m0-benchmark
+#| tbl-cap: "Portfolio-wide comparison across all 24 VA Northeast campuses (5-year window, economic costs and savings vs. Compliance-Only baseline)."
+#| echo: false
+
+if (!exists("res_m0")) res_m0 <- readRDS("../data/processed/model0_va_results.rds")
+bench_m0 <- readRDS("../data/processed/model0_heuristics_benchmark.rds")
+
+base_total_M <- (sum(res_m0$instance$coeffs$K0) +
+                   sum(sapply(res_m0$comp_sols, `[[`, "obj"))) / 1e6
+
+bench_m0$policy_scorecard |>
+  dplyr::mutate(
+    Policy = c(
+      "0. Compliance-Only (Baseline)",
+      "1. Worst-First (Age >= 90%)",
+      "2. Smart Greedy (Year-by-Year)",
+      "3. Smart Greedy + Bridge",
+      "4. Model 0 (Exact MILP)"
+    ),
+    CapEx_fmt   = scales::comma(round(CapEx_M, 0)),
+    Emerg_fmt   = scales::comma(round(Emerg_M, 0)),
+    Total_fmt   = scales::comma(round(base_total_M - Savings_M, 0)),
+    Savings_fmt = sprintf("%.1f", Savings_M),
+    Cost_Red    = ifelse(
+      Savings_M == 0,
+      "—",
+      sprintf("-%.2f%%", 100 * Savings_M / base_total_M)
+    ),
+    Pct_Opt_fmt = sprintf("%.1f%%", Pct_of_Opt)
+  ) |>
+  dplyr::select(
+    Policy, Replaced, CapEx_fmt, Emerg_fmt,
+    Total_fmt, Savings_fmt, Cost_Red, Pct_Opt_fmt
+  ) |>
+  knitr::kable(
+    col.names = c(
+      "Strategy", "Replaced", "CapEx (\\$M)", "Emerg. (\\$M)",
+      "Total Cost (\\$M)", "Savings (\\$M)", "Cost Red.", "% of Opt."
+    ),
+    align = c("l", rep("r", 7))
+  )
+```
+
+![Incremental value bridge decomposing Model 0's \$65.8M lifecycle savings from reactive compliance through progressively smarter scheduling rules.](figures/fig_m0_04_value_bridge.png){#fig-m0-bridge width="100%"}
+
+@fig-m0-bridge breaks the \$65.8M portfolio dividend into incremental steps: replacing aging equipment captures 45% while overspending CapEx, screening projects by ROI lifts savings to 82% while cutting CapEx by \$426M, and exact multi-year optimization captures the final \$11.5M over Smart Greedy (\$6.8M over Smart Greedy + Bridge).
+
+![Five-year discounted cost trade-off relative to the Compliance-Only baseline (\$3,130M total economic cost).](figures/fig_m0_05_cost_tradeoff.png){#fig-m0-tradeoff width="100%"}
+
+@fig-m0-tradeoff shows *how* each strategy earns its savings. Smart Greedy + Bridge chases the largest repair reduction (-\$235M) at the cost of \$19.6M in extra borrowing penalties, whereas Model 0 balances avoided repairs (-\$217M) against controlled capital and penalty costs (+\$8.0M) to achieve the lowest total economic cost. Importantly, Model 0's +\$143M in *net capital cost* reflects **+\$679M in additional nominal upfront CapEx** (\$1,132M vs. \$453M under Compliance-Only) offset by discounting and Year-5 terminal salvage credits—the \$65.8M advantage is a full-lifecycle economic gain rather than 5-year cash-on-cash payback.
+
+![Campus-level forfeited savings relative to Model 0 across the eight VA Northeast sites where single-year rules leave at least \$0.1M on the table.](figures/fig_m0_06_regret_plot.png){#fig-m0-regret width="100%"}
+
+@fig-m0-regret shows that multi-year look-ahead is concentrated rather than universal: on 16 of 24 campuses, single-year Smart Greedy is already within \$0.1M of exact optimality. The MILP edge materializes where reserves bind hard, assets are lumpy (Jamaica Plain), mandatory hospital deadlines collide with tight cash (Manhattan, St. Albans, Montrose), or cash-generative campuses risk premature Year-1 borrowing on projects that Year 2's reserve deposit can fund penalty-free (ENRM Bedford, James J. Peters).
+
+::: {.callout-note title="Scope and Limitations of Model 0 (Motivation for Models 1–3)"}
+While Model 0 establishes a clean, exact baseline, four structural realities keep these numbers in perspective and motivate the next modeling stages:
+
+* **Small relative margin vs. parameter uncertainty:** On a \$3.13B total economic cost base, Model 0's \$65.8M savings represent a **2.10%** total cost reduction, and its pure multi-year look-ahead edge over single-year ROI rules (\$6.8M–\$11.5M) is **0.22%–0.37%**—real dollars at portfolio scale, yet narrow enough to be sensitive to escalation rates, breakdown curves, and salvage assumptions.
+* **Upfront liquidity vs. book value:** Proactive replacement requires \$679M more nominal cash CapEx over five years than reactive compliance, relying on terminal salvage credits to recognize the remaining useful life of newly installed systems past Year 5.
+* **Zero procurement friction:** Model 0 assumes constant unit CapEx with no contractor mobilization fees and no regional volume discounts, allowing small projects to be sprinkled across years with zero coordination penalty—an omission addressed directly in **Model 1a** (site mobilization) and **Model 1b** (regional procurement bundling).
+* **Deterministic perfect foresight:** Multi-year reserve pauses (such as Jamaica Plain's Years 2–3 cash accumulation) assume known escalation and expected repair costs with no unexpected failure shocks, motivating robust and stochastic extensions in **Models 2–3**.
+:::
+
+## Sensitivity to Financial and Engineering Assumptions
+
+To test whether Model 0's advantage depends on baseline parameter choices, we run four one-way sensitivity sweeps across all 24 campuses—varying the emergency call penalty ($c_b$), the reserve funding ratio ($\rho$), the Weibull wear-out exponent ($\kappa$), and a **terminal salvage weight** ($\alpha \in [0, 1]$ multiplying the Year-5 salvage credit $\gamma_T \Delta V_{i,t}$, from $\alpha = 1$ full straight-line book credit down to $\alpha = 0$ pure 5-year cash-on-cash payback).
+
+![One-way sensitivity of net 5-year lifecycle savings across four core financial and engineering parameters (signed pseudo-log vertical axis).](figures/fig_m0_07_sensitivity.png){#fig-m0-sensitivity width="100%"}
+
+```{r}
+#| label: tbl-m0-sensitivity
+#| tbl-cap: "Boundary sensitivity summary across all 24 VA Northeast campuses (savings vs. Compliance-Only baseline)."
+#| echo: false
+
+sens_m0 <- readRDS("../data/processed/model0_sensitivity.rds")
+
+sens_m0 |>
+  dplyr::group_by(sweep) |>
+  dplyr::slice(c(1, dplyr::n())) |>
+  dplyr::ungroup() |>
+  dplyr::transmute(
+    Parameter = dplyr::recode(
+      sweep,
+      c_b           = "Emergency call penalty (c_b)",
+      funding_ratio = "Reserve funding ratio (rho)",
+      salvage_mult  = "Terminal salvage weight (alpha)",
+      weibull_k     = "Wear-out exponent (kappa)"
+    ),
+    Setting       = sprintf("%.2f", param_val),
+    `WF (\\$M)`   = sprintf("%.1f", wf_save_M),
+    `SG (\\$M)`   = sprintf("%.1f", sg_save_M),
+    `SGB (\\$M)`  = sprintf("%.1f", sgb_save_M),
+    `MILP (\\$M)` = sprintf("%.1f", milp_save_M),
+    `vs. SG`      = sprintf("+%.1f", edge_vs_sg_M),
+    `Cost Red.`   = sprintf("-%.2f%%", cost_red_pct)
+  ) |>
+  knitr::kable(align = c("l", rep("r", 7)))
+```
+
+@fig-m0-sensitivity and @tbl-m0-sensitivity confirm three structural takeaways:
+
+* **Strict dominance across every regime:** Model 0 beats every heuristic in all 15 scenarios, keeping a steady +\$7.0M to +\$11.5M edge over Smart Greedy across reserve funding ratios from 50% to 120% of depreciation.
+* **Protecting liquidity for future deadlines:** When borrowing penalties climb to $c_b = 100\%$, Model 0 holds steady at \$60.3M while Smart Greedy falls to \$34.6M (widening the MILP gap to +\$25.8M) because single-year rules spend Year-1 cash without reserving liquidity for Year-2 mandatory deadlines.
+* **Early-compliance value without salvage credits:** Even under pure 5-year cash payback (0% salvage weight, where zero discretionary projects are NPV-positive and both Smart Greedy rules drop to \$0), Model 0 still saves +\$13.2M over Compliance-Only by pulling Year-2 mandatory replacements into Year 1 ahead of escalation and breakdown risk—while Worst-First destroys -\$749M.
+
+# Model 1: Contractor Mobilization and Regional Procurement Bundling
+
+Model 0 treated every replacement as frictionless and standalone: replacing one small rooftop unit in Year 1 and a second one on the same campus in Year 2 incurred no extra setup cost, and coordinating contracts across neighboring campuses unlocked no pricing power. Model 1 introduces both procurement realities in two stages:
+
+1. **Model 1a (Siloed Mobilization):** Adds per-campus, per-trade fixed mobilization fees while keeping all 24 entities decoupled. Solving Model 1a establishes each entity's exact independent benchmark cost $J_e^{\text{solo}}$.
+2. **Model 1b (Regional Procurement Bundling):** Reintroduces the entity index $e \in \mathcal{E}$ to coordinate multi-campus trade contracts for bulk volume discounts, while strictly preserving ring-fenced reserves and guaranteeing that **no owner subsidizes another** ($J_e^{(1b)} \le J_e^{\text{solo}}$).
+
+## Additional Index Subsets
+
+Reintroducing the entity index $e \in \mathcal{E}$ from Section 2, define the trade partitions:
+
+- $I_{e,m} = \{i \in I_e : m(i) = m\}$: Systems of trade $m \in \mathcal{M}$ belonging to entity $e \in \mathcal{E}$.
+- $\mathcal{M}_e = \{m \in \mathcal{M} : I_{e,m} \neq \emptyset\}$: Trades present on campus $e$.
+- $\mathcal{E}_m = \{e \in \mathcal{E} : I_{e,m} \neq \emptyset\}$ and $I_m = \bigsqcup_{e \in \mathcal{E}_m} I_{e,m}$: All entities and systems across the portfolio carrying trade $m$.
+
+---
+
+## Model 1a: Siloed Campus Mobilization
+
+When a contractor mobilizes to a campus for a given trade in year $t$ (staging, cranes, permits, design and bidding overhead), the owner pays a fixed setup fee regardless of whether one system or five systems of that trade are replaced during the visit. Because no cross-entity coupling exists yet, Model 1a still solves independently for each $e \in \mathcal{E}$.
+
+### Additional Parameter and Decision Variable
+
+- $F_{e,m,t} > 0$: Fixed nominal contractor [mobilization cost]{.method-tip data-tip="One-time setup, permitting, staging, and procurement administration fee incurred whenever a campus engages a trade contractor in year t, independent of how many systems of that trade are bundled into the visit." tabindex="0"} incurred at timestamp $t - 1$ if entity $e$ replaces at least one system of trade $m \in \mathcal{M}_e$ in year $t$. Mobilization is a transaction overhead paid from cash reserves and adds no terminal salvage value.
+- $y_{e,m,t} \in \{0, 1\}$: Equals $1$ if entity $e$ mobilizes trade $m \in \mathcal{M}_e$ at the start of year $t \in \mathcal{T}$, and $0$ otherwise.
+
+### Formulation (Solved Independently for Each $e \in \mathcal{E}$)
+
+$$\min_{\mathbf{x}_e, \mathbf{y}_e, \mathbf{s}_e, \mathbf{b}_e} \; J_e^{(1a)} = \sum_{i \in I_e}\sum_{t=1}^{T} \tilde{c}_{i,t} x_{i,t} + \sum_{m \in \mathcal{M}_e}\sum_{t=1}^{T} \gamma_{t-1} F_{e,m,t} y_{e,m,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b b_{e,t}$$
+
+subject to:
+
+1. **At-Most-Once Replacement:**
+   $$\sum_{t=1}^{T} x_{i,t} \le 1 \qquad \forall i \in I_e$$
+
+2. **Mandatory Compliance Deadlines:**
+   $$\sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \qquad \forall i \in I^{\text{crit}}_e$$
+
+3. **Disaggregated Mobilization Linking:**
+   $$x_{i,t} \le y_{e,m,t} \qquad \forall m \in \mathcal{M}_e,\; i \in I_{e,m},\; t \in \mathcal{T}$$
+
+4. **Ring-Fenced Reserve Balance (Including Mobilization Cash Outflow):**
+   $$s_{e,t} = (1 + r_s)\!\left(s_{e,t-1} + B_{e,t} - \sum_{i \in I_e} C_{i,t} x_{i,t} - \sum_{m \in \mathcal{M}_e} F_{e,m,t} y_{e,m,t} + b_{e,t}\right) \qquad \forall t \in \mathcal{T}$$
+
+5. **Safety Floor and Domains:**
+   $$s_{e,t} \ge (1 + r_s) S_{e,\min}, \quad b_{e,t} \ge 0 \qquad \forall t \in \mathcal{T}$$
+   $$x_{i,t} \in \{0, 1\} \;\; \forall i \in I_e,\; t \in \mathcal{T}, \qquad y_{e,m,t} \in \{0, 1\} \;\; \forall m \in \mathcal{M}_e,\; t \in \mathcal{T}$$
+
+Let $J_e^{\text{solo}} \equiv J_e^{(1a)*}$ denote the optimal solo objective value for entity $e$. Using disaggregated constraints ($x_{i,t} \le y_{e,m,t}$) instead of a single big-$M$ sum ($\sum_{i \in I_{e,m}} x_{i,t} \le |I_{e,m}| y_{e,m,t}$) produces a strictly tighter LP relaxation with negligible overhead.
+
+---
+
+## Model 1b: Regional Procurement Bundling (RLT Formulation)
+
+Model 1b couples all 24 entities through a single portfolio-wide procurement mechanism: if the management firm coordinates at least $K_{\min} \ge 2$ campuses in year $t$ to commit at least $Q_{m,t}$ in aggregate trade-$m$ replacement volume, a regional master contract unlocks a unit pricing discount $d_m \in (0, 1)$ on every system of trade $m$ replaced that year.
+
+### Additional Parameters
+
+- $d_m \in (0, 1)$: Regional bulk procurement discount fraction applied to unit CapEx $C_{i,t}$ when a regional contract for trade $m$ is triggered.
+- $Q_{m,t} > 0$: Minimum aggregate nominal trade-$m$ spending across the portfolio in year $t$ required to qualify for the bulk discount.
+- $K_{\min} \ge 2$: Minimum number of distinct campuses mobilizing trade $m$ in year $t$ required to qualify as a multi-campus regional contract (preventing a single mega-campus from claiming a regional discount on its own).
+- $J_e^{\text{solo}}$: Optimal solo discounted lifecycle cost for entity $e$ from Model 1a (fixed scalar constant).
+
+### Additional Decision Variables
+
+- $z_{m,t} \in \{0, 1\}$: Equals $1$ if a regional bulk procurement contract for trade $m \in \mathcal{M}$ is activated in year $t \in \mathcal{T}$, and $0$ otherwise ($|\mathcal{M}| \cdot T = 20$ portfolio binaries).
+- $w_{i,t} \in [0, 1]$: Continuous [RLT auxiliary variable]{.method-tip data-tip="Reformulation-Linearization Technique (RLT) replaces the nonlinear product x_{i,t} * z_{m,t} with a continuous variable w_{i,t} bounded by exact linear inequalities, avoiding quadratic terms while tightening the LP relaxation." tabindex="0"} representing the bilinear product $w_{i,t} = x_{i,t} z_{m(i),t}$—equal to $1$ if and only if system $i$ is replaced in year $t$ under an active regional bulk contract.
+
+### Entity Lifecycle Cost Expression
+
+Because terminal salvage value $V_i(a)$ remains anchored to undiscounted market replacement value $C_{i,T+1}$, the bulk discount flows directly into lower start-of-year cash outlay and lower discounted lifecycle cost. Entity $e$'s exact linear lifecycle cost expression under Model 1b is:
+
+$$J_e^{(1b)} = \sum_{i \in I_e}\sum_{t=1}^{T} \left(\tilde{c}_{i,t} x_{i,t} - \gamma_{t-1} d_{m(i)} C_{i,t} w_{i,t}\right) + \sum_{m \in \mathcal{M}_e}\sum_{t=1}^{T} \gamma_{t-1} F_{e,m,t} y_{e,m,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b b_{e,t}$$
+
+### Joint Portfolio Formulation
+
+$$\min_{\mathbf{x}, \mathbf{y}, \mathbf{z}, \mathbf{w}, \mathbf{s}, \mathbf{b}} \; \sum_{e \in \mathcal{E}} J_e^{(1b)}$$
+
+subject to:
+
+1. **Entity-Level Asset and Mobilization Constraints ($\forall e \in \mathcal{E}$):**
+   $$\sum_{t=1}^{T} x_{i,t} \le 1 \quad \forall i \in I_e, \qquad \sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \quad \forall i \in I^{\text{crit}}_e, \qquad x_{i,t} \le y_{e,m,t} \quad \forall m \in \mathcal{M}_e,\; i \in I_{e,m},\; t \in \mathcal{T}$$
+
+2. **Ring-Fenced Reserve Balance with Bulk Discount ($\forall e \in \mathcal{E},\; t \in \mathcal{T}$):**
+   $$s_{e,t} = (1 + r_s)\!\left(s_{e,t-1} + B_{e,t} - \sum_{i \in I_e} C_{i,t}\!\left(x_{i,t} - d_{m(i)} w_{i,t}\right) - \sum_{m \in \mathcal{M}_e} F_{e,m,t} y_{e,m,t} + b_{e,t}\right)$$
+   $$s_{e,t} \ge (1 + r_s) S_{e,\min}, \qquad b_{e,t} \ge 0$$
+
+3. **Exact RLT Linearization of $w_{i,t} = x_{i,t} z_{m(i),t}$ ($\forall i \in I,\; t \in \mathcal{T}$):**
+   $$w_{i,t} \le x_{i,t}, \qquad w_{i,t} \le z_{m(i),t}, \qquad w_{i,t} \ge x_{i,t} + z_{m(i),t} - 1, \qquad w_{i,t} \ge 0$$
+
+4. **RLT-Strengthened Regional Volume Threshold and Multi-Campus Participation ($\forall m \in \mathcal{M},\; t \in \mathcal{T}$):**
+   $$\sum_{i \in I_m} C_{i,t} w_{i,t} \ge Q_{m,t} z_{m,t}, \qquad \sum_{e \in \mathcal{E}_m} y_{e,m,t} \ge K_{\min} z_{m,t}$$
+
+5. **No-Harm (Individual Rationality) Safeguard ($\forall e \in \mathcal{E}$):**
+   $$J_e^{(1b)} \le J_e^{\text{solo}}$$
+
+6. **Variable Domains:**
+   $$x_{i,t}, y_{e,m,t}, z_{m,t} \in \{0, 1\}, \qquad w_{i,t} \in [0, 1]$$
+
+---
+
+## Plain-English Summary and Algebraic Sanity Checks
+
+In plain terms, **Model 1a** tells each campus to stop sprinkling small same-trade projects across separate years when batching them avoids repeat contractor setup fees. **Model 1b** then asks the entire 24-campus network whether shifting a few replacement dates by a year—without touching another campus's bank account or making any campus worse off than its Model 1a plan—lets multiple campuses cross a regional volume threshold and split a bulk contractor discount.
+
+Four structural checks verify the formulation before implementation:
+
+1. **Exact Bilinear Linearization with Zero Extra Binaries for $w_{i,t}$:** Whenever $x_{i,t}, z_{m,t} \in \{0, 1\}$, Constraint 3 forces continuous $w_{i,t}$ to equal $x_{i,t} z_{m,t} \in \{0, 1\}$ identically. Model 1b therefore adds only $|\mathcal{M}| \cdot T = 20$ new binary variables across the entire 320-building portfolio.
+2. **RLT Threshold Tightening:** Replacing the naive threshold $\sum_{i \in I_m} C_{i,t} x_{i,t} \ge Q_{m,t} z_{m,t}$ with $\sum_{i \in I_m} C_{i,t} w_{i,t} \ge Q_{m,t} z_{m,t}$ (obtained by multiplying both sides by $z_{m,t}$ and using $z_{m,t}^2 = z_{m,t}$) is exact at all integer points and strictly tighter in the LP relaxation because $w_{i,t} \le x_{i,t}$.
+3. **Guaranteed Feasibility and Non-Negative Coordination Dividend:** Taking the collection of solo solutions $(\mathbf{x}^{\text{solo}}, \mathbf{y}^{\text{solo}}, \mathbf{s}^{\text{solo}}, \mathbf{b}^{\text{solo}})$ with $\mathbf{z} = \mathbf{0}, \mathbf{w} = \mathbf{0}$ satisfies Constraints 1–6 with $J_e^{(1b)} = J_e^{\text{solo}}$ for every entity. Consequently, Model 1b is always feasible and isolates a guaranteed non-negative **Regional Coordination Dividend**:
+   $$\Delta J^{\text{bundle}} = \sum_{e \in \mathcal{E}} \left(J_e^{\text{solo}} - J_e^{(1b)*}\right) \ge 0$$
+4. **Measuring the Price of Fairness:** Solving an auxiliary variant of Model 1b with Constraint 5 ($J_e^{(1b)} \le J_e^{\text{solo}}$) dropped quantifies whether prohibiting cross-entity subsidies leaves any portfolio-wide discount value untapped.
