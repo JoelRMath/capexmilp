@@ -365,7 +365,7 @@ sens_m0 |>
 
 # Model 1: Contractor Mobilization and Regional Procurement Bundling
 
-Model 0 treated every replacement as frictionless and standalone: replacing one small rooftop unit in Year 1 and a second one on the same campus in Year 2 incurred no extra setup cost, and coordinating contracts across neighboring campuses unlocked no pricing power. Model 1 introduces both procurement realities in two stages:
+Model 0 ignored economies of scale: there was no fixed-cost saving from temporally batching same-trade replacements on a single campus, and no bulk discount from coordinating contracts across campuses. Model 1 introduces both effects in two stages:
 
 1. **Model 1a (Siloed Mobilization):** Adds per-campus, per-trade fixed mobilization fees while keeping all 24 entities decoupled. Solving Model 1a establishes each entity's exact independent benchmark cost $J_e^{\text{solo}}$.
 2. **Model 1b (Regional Procurement Bundling):** Reintroduces the entity index $e \in \mathcal{E}$ to coordinate multi-campus trade contracts for bulk volume discounts, while strictly preserving ring-fenced reserves and guaranteeing that **no owner subsidizes another** ($J_e^{(1b)} \le J_e^{\text{solo}}$).
@@ -391,27 +391,29 @@ When a contractor mobilizes to a campus for a given trade in year $t$ (staging, 
 
 ### Formulation (Solved Independently for Each $e \in \mathcal{E}$)
 
-$$\min_{\mathbf{x}_e, \mathbf{y}_e, \mathbf{s}_e, \mathbf{b}_e} \; J_e^{(1a)} = \sum_{i \in I_e}\sum_{t=1}^{T} \tilde{c}_{i,t} x_{i,t} + \sum_{m \in \mathcal{M}_e}\sum_{t=1}^{T} \gamma_{t-1} F_{e,m,t} y_{e,m,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b b_{e,t}$$
+0. **Minimize** entity $e$'s total discounted lifecycle cost—combining net system replacement economics, contractor mobilization fees, and emergency capital-call penalties:
+
+   $$\min_{\mathbf{x}_e, \mathbf{y}_e, \mathbf{s}_e, \mathbf{b}_e} \; J_e^{(1a)} = \sum_{i \in I_e}\sum_{t=1}^{T} \tilde{c}_{i,t} x_{i,t} + \sum_{m \in \mathcal{M}_e}\sum_{t=1}^{T} \gamma_{t-1} F_{e,m,t} y_{e,m,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b b_{e,t}$$
 
 subject to:
 
-1. **At-Most-Once Replacement:**
+1. **At-Most-Once Replacement:** Each building system on campus $e$ is replaced at most once during the planning window.
    $$\sum_{t=1}^{T} x_{i,t} \le 1 \qquad \forall i \in I_e$$
 
-2. **Mandatory Compliance Deadlines:**
+2. **Mandatory Compliance Deadlines:** Every critically deteriorated or life-safety system is replaced on or before its required deadline.
    $$\sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \qquad \forall i \in I^{\text{crit}}_e$$
 
-3. **Disaggregated Mobilization Linking:**
+3. **Trade Mobilization Trigger:** Replacing any system of trade $m$ in year $t$ requires mobilizing a trade-$m$ contractor to campus $e$ that year.
    $$x_{i,t} \le y_{e,m,t} \qquad \forall m \in \mathcal{M}_e,\; i \in I_{e,m},\; t \in \mathcal{T}$$
 
-4. **Ring-Fenced Reserve Balance (Including Mobilization Cash Outflow):**
+4. **Ring-Fenced Reserve Balance:** Year-end reserve cash equals start-of-year cash plus scheduled deposits and any emergency call, minus replacement CapEx and mobilization fees, compounded at interest rate $r_s$.
    $$s_{e,t} = (1 + r_s)\!\left(s_{e,t-1} + B_{e,t} - \sum_{i \in I_e} C_{i,t} x_{i,t} - \sum_{m \in \mathcal{M}_e} F_{e,m,t} y_{e,m,t} + b_{e,t}\right) \qquad \forall t \in \mathcal{T}$$
 
-5. **Safety Floor and Domains:**
+5. **Safety Floor and Variable Domains:** Post-spending reserve cash stays at or above the mandatory cushion $S_{e,\min}$, emergency calls are non-negative, and replacement and mobilization choices are binary.
    $$s_{e,t} \ge (1 + r_s) S_{e,\min}, \quad b_{e,t} \ge 0 \qquad \forall t \in \mathcal{T}$$
    $$x_{i,t} \in \{0, 1\} \;\; \forall i \in I_e,\; t \in \mathcal{T}, \qquad y_{e,m,t} \in \{0, 1\} \;\; \forall m \in \mathcal{M}_e,\; t \in \mathcal{T}$$
 
-Let $J_e^{\text{solo}} \equiv J_e^{(1a)*}$ denote the optimal solo objective value for entity $e$. Using disaggregated constraints ($x_{i,t} \le y_{e,m,t}$) instead of a single big-$M$ sum ($\sum_{i \in I_{e,m}} x_{i,t} \le |I_{e,m}| y_{e,m,t}$) produces a strictly tighter LP relaxation with negligible overhead.
+Let $J_e^{\text{solo}} \equiv J_e^{(1a)*}$ denote the optimal solo objective value for entity $e$. Writing Constraint 3 in disaggregated form ($x_{i,t} \le y_{e,m,t}$) rather than as a single sum ($\sum_{i \in I_{e,m}} x_{i,t} \le |I_{e,m}| y_{e,m,t}$) yields a strictly tighter LP relaxation with negligible overhead.
 
 ---
 
@@ -433,33 +435,36 @@ Model 1b couples all 24 entities through a single portfolio-wide procurement mec
 
 ### Entity Lifecycle Cost Expression
 
-Because terminal salvage value $V_i(a)$ remains anchored to undiscounted market replacement value $C_{i,T+1}$, the bulk discount flows directly into lower start-of-year cash outlay and lower discounted lifecycle cost. Entity $e$'s exact linear lifecycle cost expression under Model 1b is:
+Under a regional bulk contract ($w_{i,t} = 1$), entity $e$ pays the full discounted cash outlay $(1 - d_{m(i)}) C_{i,t}$ from its reserve account. To avoid an artificial end-of-window fire-sale distortion (where buying an asset in Year $T$ at a discount and crediting 100% retail salvage at timestamp $T$ creates a paper profit), the newly installed system's terminal salvage value is anchored consistently to its discounted acquisition basis $(1 - d_{m(i)}) V_i(T - t + 1)$ while the pre-existing asset's salvage $V_i(a_{i,0} + T)$ remains unchanged. Defining the strictly positive in-window amortized discount credit $\delta_{i,t} = d_{m(i)}\!\left(\gamma_{t-1} C_{i,t} - \gamma_T V_i(T - t + 1)\right) > 0$, entity $e$'s exact linear lifecycle cost under Model 1b is:
 
-$$J_e^{(1b)} = \sum_{i \in I_e}\sum_{t=1}^{T} \left(\tilde{c}_{i,t} x_{i,t} - \gamma_{t-1} d_{m(i)} C_{i,t} w_{i,t}\right) + \sum_{m \in \mathcal{M}_e}\sum_{t=1}^{T} \gamma_{t-1} F_{e,m,t} y_{e,m,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b b_{e,t}$$
+$$J_e^{(1b)} = \sum_{i \in I_e}\sum_{t=1}^{T} \left(\tilde{c}_{i,t} x_{i,t} - \delta_{i,t} w_{i,t}\right) + \sum_{m \in \mathcal{M}_e}\sum_{t=1}^{T} \gamma_{t-1} F_{e,m,t} y_{e,m,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b b_{e,t}$$
 
 ### Joint Portfolio Formulation
 
-$$\min_{\mathbf{x}, \mathbf{y}, \mathbf{z}, \mathbf{w}, \mathbf{s}, \mathbf{b}} \; \sum_{e \in \mathcal{E}} J_e^{(1b)}$$
+0. **Minimize** total discounted lifecycle cost across all entities in the portfolio—summing each campus's net replacement economics, bulk-discount credits, mobilization fees, and emergency capital-call penalties:
+
+   $$\min_{\mathbf{x}, \mathbf{y}, \mathbf{z}, \mathbf{w}, \mathbf{s}, \mathbf{b}} \; \sum_{e \in \mathcal{E}} J_e^{(1b)}$$
 
 subject to:
 
-1. **Entity-Level Asset and Mobilization Constraints ($\forall e \in \mathcal{E}$):**
-   $$\sum_{t=1}^{T} x_{i,t} \le 1 \quad \forall i \in I_e, \qquad \sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \quad \forall i \in I^{\text{crit}}_e, \qquad x_{i,t} \le y_{e,m,t} \quad \forall m \in \mathcal{M}_e,\; i \in I_{e,m},\; t \in \mathcal{T}$$
+1. **Entity-Level Replacement and Mobilization Rules:** On every campus $e \in \mathcal{E}$, each building system is replaced at most once, mandatory deadlines are met on time, and a trade-$m$ mobilization occurs in year $t$ if and only if at least one trade-$m$ system is replaced on campus $e$ that year (preventing "phantom mobilizations" aimed solely at meeting $K_{\min}$).
+   $$\sum_{t=1}^{T} x_{i,t} \le 1 \quad \forall i \in I_e, \qquad \sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \quad \forall i \in I^{\text{crit}}_e$$
+   $$x_{i,t} \le y_{e,m,t} \quad \forall i \in I_{e,m}, \qquad y_{e,m,t} \le \sum_{i \in I_{e,m}} x_{i,t} \qquad \forall m \in \mathcal{M}_e,\; t \in \mathcal{T}$$
 
-2. **Ring-Fenced Reserve Balance with Bulk Discount ($\forall e \in \mathcal{E},\; t \in \mathcal{T}$):**
+2. **Ring-Fenced Reserve Balance and Safety Floor:** Each campus $e \in \mathcal{E}$ tracks its own reserve balance independently—paying discounted CapEx when a regional contract is active plus mobilization fees—while keeping post-spending cash at or above $S_{e,\min}$ with non-negative emergency calls ($\forall t \in \mathcal{T}$).
    $$s_{e,t} = (1 + r_s)\!\left(s_{e,t-1} + B_{e,t} - \sum_{i \in I_e} C_{i,t}\!\left(x_{i,t} - d_{m(i)} w_{i,t}\right) - \sum_{m \in \mathcal{M}_e} F_{e,m,t} y_{e,m,t} + b_{e,t}\right)$$
    $$s_{e,t} \ge (1 + r_s) S_{e,\min}, \qquad b_{e,t} \ge 0$$
 
-3. **Exact RLT Linearization of $w_{i,t} = x_{i,t} z_{m(i),t}$ ($\forall i \in I,\; t \in \mathcal{T}$):**
+3. **Exact Discount Linearization (RLT):** For every system $i \in I$ and year $t \in \mathcal{T}$, the auxiliary variable $w_{i,t}$ equals $1$ if and only if system $i$ is replaced in year $t$ ($x_{i,t} = 1$) while a regional contract for trade $m(i)$ is active ($z_{m(i),t} = 1$).
    $$w_{i,t} \le x_{i,t}, \qquad w_{i,t} \le z_{m(i),t}, \qquad w_{i,t} \ge x_{i,t} + z_{m(i),t} - 1, \qquad w_{i,t} \ge 0$$
 
-4. **RLT-Strengthened Regional Volume Threshold and Multi-Campus Participation ($\forall m \in \mathcal{M},\; t \in \mathcal{T}$):**
+4. **Regional Volume and Participation Thresholds:** Activating a regional bulk contract for trade $m \in \mathcal{M}$ in year $t \in \mathcal{T}$ requires at least $Q_{m,t}$ in combined nominal trade-$m$ replacement volume and participation from at least $K_{\min}$ distinct campuses.
    $$\sum_{i \in I_m} C_{i,t} w_{i,t} \ge Q_{m,t} z_{m,t}, \qquad \sum_{e \in \mathcal{E}_m} y_{e,m,t} \ge K_{\min} z_{m,t}$$
 
-5. **No-Harm (Individual Rationality) Safeguard ($\forall e \in \mathcal{E}$):**
-   $$J_e^{(1b)} \le J_e^{\text{solo}}$$
+5. **No-Harm (Individual Rationality) Safeguard:** No entity $e \in \mathcal{E}$ incurs a higher discounted lifecycle cost under regional coordination than under its best independent Model 1a schedule.
+   $$J_e^{(1b)} \le J_e^{\text{solo}} \qquad \forall e \in \mathcal{E}$$
 
-6. **Variable Domains:**
+6. **Variable Domains:** Replacement, campus mobilization, and regional contract indicators are binary, while the RLT discount indicators take continuous values in $[0, 1]$.
    $$x_{i,t}, y_{e,m,t}, z_{m,t} \in \{0, 1\}, \qquad w_{i,t} \in [0, 1]$$
 
 ---
