@@ -415,9 +415,10 @@ solve_model1b <- function(instance,
                           enforce_no_harm  = TRUE,
                           all_disc_objs    = NULL,
                           use_entity_floor = !lp_only,
-                          use_solo_anchor  = !lp_only,
+                          use_solo_anchor  = FALSE,
                           z_fix            = NULL,
                           upper_bound      = NULL,
+                          start_sol        = NULL,
                           no_harm_tol      = 1e-4,
                           threshold_form   = c("rlt", "naive"),
                           salvage_basis    = c("acquisition", "retail"),
@@ -426,6 +427,7 @@ solve_model1b <- function(instance,
                           mip_abs_gap      = 1e-5,
                           time_limit       = 120,
                           threads          = NULL,
+                          mip_heuristic_effort = 0.05,
                           log_to_console   = FALSE) {
   salvage_basis  <- match.arg(salvage_basis)
   threshold_form <- match.arg(threshold_form)
@@ -518,10 +520,17 @@ solve_model1b <- function(instance,
   }
   disc_pv_mat <- matrix(disc_pv_vec, nrow = N, ncol = T_yr)
   
+  allow_disc_it <- matrix(1.0, nrow = N, ncol = T_yr)
   if (use_entity_floor && is.null(all_disc_objs) && all(disc_pv_vec >= -1e-12)) {
+    if (!is.null(z_fix)) {
+      zf_mat <- z_fix[trades, seq_len(T_yr), drop = FALSE]
+      allow_disc_mt <- ifelse(!is.na(zf_mat) & zf_mat < 0.5, 0.0, 1.0)
+      allow_disc_it <- allow_disc_mt[m_of_i, , drop = FALSE]
+    }
+    d_eff_mat <- sweep(allow_disc_it, 1, d_of_i, "*")
     inst_ad <- instance
-    inst_ad$C_mat[, seq_len(T_yr)]          <- sweep(C_e[, seq_len(T_yr), drop = FALSE], 1, 1 - d_of_i, "*")
-    inst_ad$coeffs$c_tilde[, seq_len(T_yr)] <- ct_e[, seq_len(T_yr), drop = FALSE] - disc_pv_mat
+    inst_ad$C_mat[, seq_len(T_yr)]          <- C_e[, seq_len(T_yr), drop = FALSE] * (1 - d_eff_mat)
+    inst_ad$coeffs$c_tilde[, seq_len(T_yr)] <- ct_e[, seq_len(T_yr), drop = FALSE] - disc_pv_mat * allow_disc_it
     all_disc_objs <- setNames(
       vapply(entity_ids, \(id) solve_model1a(inst_ad, entity_ids = id, mip_rel_gap = 1e-9)$obj_milp, numeric(1)),
       entity_ids
@@ -550,11 +559,12 @@ solve_model1b <- function(instance,
     ub[off_u + seq_len(n_u)] <- 0
   }
   # Exact dominated-floor precomputation & provable zero-fixing for non-critical variables
-  is_crit_xt  <- (!is.na(sys_e$t_bar))[i_of_xt]
-  net_ad_vec  <- ct_vec - disc_pv_vec
-  pi_plus_vec <- ifelse(is_crit_xt, 0, pmax(0, net_ad_vec))
-  ef_x_coeff  <- ifelse(is_crit_xt, net_ad_vec, pmin(0, net_ad_vec))
-  ef_valid    <- use_entity_floor && !is.null(all_disc_objs) &&
+  is_crit_xt     <- (!is.na(sys_e$t_bar))[i_of_xt]
+  allow_disc_vec <- as.numeric(allow_disc_it)
+  net_ad_vec     <- ct_vec - disc_pv_vec * allow_disc_vec
+  pi_plus_vec    <- ifelse(is_crit_xt, 0, pmax(0, net_ad_vec))
+  ef_x_coeff     <- ifelse(is_crit_xt, net_ad_vec, pmin(0, net_ad_vec))
+  ef_valid       <- use_entity_floor && !is.null(all_disc_objs) &&
     all(C_vec >= 0) && all(F_pt >= 0) && all(disc_pv_vec >= -1e-12) && r_s >= 0
   
   prune_xt <- integer(0)
@@ -774,6 +784,21 @@ solve_model1b <- function(instance,
     )
   }
   
+  # 8c. Dominated Solo-Anchor cuts: exact Model 1a floor via b' = b + sum d*C*w
+  sa_valid <- use_solo_anchor && !is.null(solo_objs) &&
+    all(C_vec >= 0) && all(F_pt >= 0) && all(d_of_i >= 0) && r_s >= 0 && c_b >= 0
+  if (sa_valid) {
+    keep_sa    <- is_crit_xt | (ct_vec <= 0)
+    sa_x_coeff <- ifelse(keep_sa, ct_vec, 0)
+    sa_w_coeff <- ifelse(keep_sa, g_st[t_of_xt] * c_b * d_of_i[i_of_xt] * C_vec, 0)
+    add_block(
+      c(e_of_i[i_of_xt], e_of_i[i_of_xt], em_df$e_local[p_of_pt], e_of_et),
+      c(seq_len(n_x), off_w + seq_len(n_w), off_y + seq_len(n_y), off_b + seq_len(n_b)),
+      c(sa_x_coeff / sc, sa_w_coeff / sc, g_st[t_of_pt] * as.numeric(F_pt) / sc, g_st[t_of_et] * c_b),
+      as.numeric(solo_objs) / sc - tol_sc, rep(Inf, E_n), E_n
+    )
+  }
+  
   A   <- sparseMatrix(i = unlist(ti), j = unlist(tj), x = unlist(tx), dims = c(row_off, n_var))
   lhs <- unlist(lhs_list)
   rhs <- unlist(rhs_list)
@@ -787,6 +812,24 @@ solve_model1b <- function(instance,
   par_mode <- if (n_threads == 1L) "off" else "on"
   
   t0  <- proc.time()[["elapsed"]]
+  start_vec <- NULL
+  if (!lp_only && !is.null(start_sol)) {
+    z_st <- start_sol$z_mat[trades, seq_len(T_yr), drop = FALSE]
+    u_st <- if (threshold_form == "naive") {
+      rep(0, n_u)
+    } else {
+      as.numeric(start_sol$y_mat * z_st[em_df$m_local, , drop = FALSE])
+    }
+    start_vec <- c(
+      as.numeric(start_sol$x_mat),
+      as.numeric(start_sol$w_mat),
+      as.numeric(start_sol$y_mat),
+      u_st,
+      as.numeric(z_st),
+      as.numeric(start_sol$s_mat[entity_ids, seq_len(T_yr), drop = FALSE]) / sc,
+      as.numeric(start_sol$b_mat[entity_ids, seq_len(T_yr), drop = FALSE]) / sc
+    )
+  }
   res <- highs_solve(
     L       = obj,
     lower   = lb,
@@ -795,12 +838,14 @@ solve_model1b <- function(instance,
     lhs     = lhs,
     rhs     = rhs,
     types   = vtypes,
+    start   = start_vec,
     control = highs_control(
       mip_rel_gap    = mip_rel_gap,
       mip_abs_gap    = mip_abs_gap / sc,
       time_limit     = time_limit,
       threads        = n_threads,
       parallel       = par_mode,
+      mip_heuristic_effort = mip_heuristic_effort,
       log_to_console = log_to_console
     )
   )

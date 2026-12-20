@@ -34,3 +34,77 @@
   opacity: 1;
   visibility: visible;
 }
+
+/* Base block for theorems, lemmas, corollaries, definitions, and examples */
+.theorem {
+  border-left: 3px solid #0073e6;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  background-color: #f8f9fa;
+}
+
+.theorem p:last-child,
+.counterexample p:last-child,
+.proof p:last-child {
+  margin-bottom: 0;
+}
+
+/* Corollaries */
+.theorem.corollary {
+  border-left-color: #2b7a78;
+  background-color: #f4f9f9;
+}
+
+.theorem.corollary .theorem-title {
+  color: #1f5c5a;
+}
+
+/* Lemmas */
+.theorem.lemma {
+  border-left-color: #4c51bf;
+  background-color: #f6f7fc;
+}
+
+.theorem.lemma .theorem-title {
+  color: #3c366b;
+}
+
+/* Definitions */
+.theorem.definition {
+  border-left-color: #4a5568;
+  background-color: #f7fafc;
+}
+
+.theorem.definition .theorem-title {
+  color: #2d3748;
+}
+
+/* Examples */
+.theorem.example {
+  border-left-color: #2f855a;
+  background-color: #f4faf6;
+}
+
+.theorem.example .theorem-title {
+  color: #22543d;
+}
+
+/* Custom counterexamples */
+.counterexample {
+  border-left: 3px solid #c05621;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  background-color: #fdf8f4;
+}
+
+.counterexample-title {
+  font-weight: 700;
+  color: #9c4221;
+}
+
+/* Subtle left rule for proofs */
+.proof {
+  border-left: 2px solid #cbd5e0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  margin: 0.75rem 0 1.25rem 0;
+}

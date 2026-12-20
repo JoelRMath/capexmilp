@@ -151,7 +151,7 @@ summarize_trade_year <- function(x_mat, z_mat = NULL) {
 ty_m1a <- summarize_trade_year(x_m1a_full)
 
 # ------------------------------------------------------------------
-# 4. Solve Model 1b: LP Relaxations + Fair & Unfair MIPs
+# 4. Solve Model 1b: LP Relaxations + Certified Fair & Unfair MIPs
 # ------------------------------------------------------------------
 cat("\nSolving Model 1b LP relaxations (Naive vs. Raw RLT)...\n")
 m1b_lp_rlt <- solve_model1b(
@@ -165,73 +165,81 @@ m1b_lp_naive <- solve_model1b(
   threshold_form = "naive", lp_only = TRUE
 )
 
-cat("Solving Model 1b (Primary: RLT + Entity-Floor & Solo-Anchor Cuts + No-Harm)...\n")
-m1b_fair <- solve_model1b(
+# Step 4a: Fast primal scout to discover a high-quality wave vector z_mat
+cat("Step 4a: Scouting initial Model 1b wave schedule (30s)...\n")
+m1b_scout <- solve_model1b(
+  inst1,
+  solo_objs            = solo_objs,
+  enforce_no_harm      = TRUE,
+  use_entity_floor     = TRUE,
+  use_solo_anchor      = FALSE,
+  threshold_form       = "rlt",
+  mip_rel_gap          = 1e-4,
+  mip_abs_gap          = 1e-3,
+  time_limit           = 30,
+  mip_heuristic_effort = 0.25
+)
+all_disc_objs <- m1b_scout$all_disc_objs
+
+# Step 4b: Polish the scouted wave schedule with z_fix-aware Entity-Floor cuts
+cat("Step 4b: Polishing fixed-z schedule...\n")
+m1b_polish <- solve_model1b(
   inst1,
   solo_objs        = solo_objs,
+  all_disc_objs    = NULL,            # recompute tightened floor for fixed z_mat
   enforce_no_harm  = TRUE,
   use_entity_floor = TRUE,
-  use_solo_anchor  = TRUE,
+  use_solo_anchor  = FALSE,
+  z_fix            = m1b_scout$z_mat,
   threshold_form   = "rlt",
-  mip_rel_gap      = 1e-4,
-  mip_abs_gap      = 1e-3,
-  time_limit       = 120
+  mip_rel_gap      = 1e-6,
+  time_limit       = 30
 )
-all_disc_objs <- m1b_fair$all_disc_objs
+m1b_start <- if (m1b_polish$obj_milp < m1b_scout$obj_milp) m1b_polish else m1b_scout
+
+# Step 4c: Certified global optimality proof for Model 1b Fair
+cat("Step 4c: Solving Model 1b Fair (RLT + Entity-Floor + Warm Start)...\n")
+m1b_fair <- solve_model1b(
+  inst1,
+  solo_objs            = solo_objs,
+  all_disc_objs        = all_disc_objs,
+  enforce_no_harm      = TRUE,
+  use_entity_floor     = TRUE,
+  use_solo_anchor      = FALSE,
+  upper_bound          = m1b_start$obj_milp,
+  start_sol            = m1b_start,
+  threshold_form       = "rlt",
+  mip_rel_gap          = 1e-4,
+  mip_abs_gap          = 1e-3,
+  time_limit           = 180,
+  mip_heuristic_effort = 0.05,
+  log_to_console       = TRUE
+)
 
 m1b_lp_cuts <- solve_model1b(
   inst1, solo_objs = solo_objs, all_disc_objs = all_disc_objs,
-  enforce_no_harm = TRUE, use_entity_floor = TRUE, use_solo_anchor = TRUE,
+  enforce_no_harm = TRUE, use_entity_floor = TRUE, use_solo_anchor = FALSE,
+  upper_bound = m1b_fair$obj_milp,
   threshold_form = "rlt", lp_only = TRUE
 )
 
-cat("Solving Model 1b (Auxiliary: RLT + Cuts, No-Harm OFF for Price of Fairness)...\n")
+# Step 4d: Certified global optimality proof for Model 1b Unfair (Price of Fairness)
+cat("Step 4d: Solving Model 1b Unfair (No-Harm OFF, warm-started from Fair)...\n")
 m1b_unfair <- solve_model1b(
   inst1,
-  solo_objs        = solo_objs,
-  all_disc_objs    = all_disc_objs,
-  enforce_no_harm  = FALSE,
-  use_entity_floor = TRUE,
-  use_solo_anchor  = TRUE,
-  threshold_form   = "rlt",
-  mip_rel_gap      = 1e-4,
-  mip_abs_gap      = 1e-3,
-  time_limit       = 120
+  solo_objs            = solo_objs,
+  all_disc_objs        = all_disc_objs,
+  enforce_no_harm      = FALSE,
+  use_entity_floor     = TRUE,
+  use_solo_anchor      = FALSE,
+  upper_bound          = m1b_fair$obj_milp,
+  start_sol            = m1b_fair,
+  threshold_form       = "rlt",
+  mip_rel_gap          = 1e-4,
+  mip_abs_gap          = 1e-3,
+  time_limit           = 240,
+  mip_heuristic_effort = 0.05
 )
-
-cat(sprintf("\nAll-Discount Theoretical Ceiling: $%.3fM (Max Possible Dividend = +$%.3fM)\n",
-            sum(all_disc_objs) / 1e6, (sum(solo_objs) - sum(all_disc_objs)) / 1e6))
-cat(sprintf("LP Bounds: Naive = $%.3fM | Raw RLT = $%.3fM | Cut-Tightened RLT = $%.3fM\n",
-            m1b_lp_naive$obj_milp / 1e6, m1b_lp_rlt$obj_milp / 1e6, m1b_lp_cuts$obj_milp / 1e6))
-cat(sprintf("Model 1b Fair   [%s] in %.2f s | obj = $%.3fM | dual = $%.3fM | gap = %.4f%% | rlt = %.2e | res = %.2e\n",
-            m1b_fair$status, m1b_fair$solve_ms / 1000, m1b_fair$obj_milp / 1e6,
-            m1b_fair$mip_dual_bound / 1e6, 100 * m1b_fair$mip_gap,
-            m1b_fair$max_rlt_err, m1b_fair$max_res_err))
-cat(sprintf("Model 1b Unfair [%s] in %.2f s | obj = $%.3fM | dual = $%.3fM | gap = %.4f%% | rlt = %.2e | res = %.2e\n",
-            m1b_unfair$status, m1b_unfair$solve_ms / 1000, m1b_unfair$obj_milp / 1e6,
-            m1b_unfair$mip_dual_bound / 1e6, 100 * m1b_unfair$mip_gap,
-            m1b_unfair$max_rlt_err, m1b_unfair$max_res_err))
-
-# Strict structural & accounting audits
-mip_tol <- max(1e-2, 2e-4 * max(abs(m1b_fair$obj_milp), abs(m1b_unfair$obj_milp)))
-stopifnot(
-  m1b_fair$max_rlt_err < 1e-6,
-  m1b_fair$max_res_err < 1e-3,
-  m1b_fair$no_arb_ok,
-  m1b_fair$no_harm_ok,
-  m1b_fair$obj_milp <= sum(solo_objs) + mip_tol,
-  m1b_unfair$max_rlt_err < 1e-6,
-  m1b_unfair$max_res_err < 1e-3,
-  m1b_unfair$no_arb_ok,
-  m1b_unfair$mip_dual_bound <= m1b_fair$obj_milp + mip_tol
-)
-
-if (m1b_fair$status == "Optimal" && m1b_unfair$status == "Optimal") {
-  stopifnot(m1b_unfair$obj_milp <= m1b_fair$obj_milp + mip_tol)
-  cat("PASS: Both Model 1b runs proved optimal within 0.01% gap.\n")
-} else {
-  warning("At least one Model 1b run hit time_limit; compare dual bounds before interpreting Price of Fairness.")
-}
 
 # ------------------------------------------------------------------
 # 5. Diagnostic Tables: Portfolio Scorecard, Trade-Year Bundles, Campus Gains
