@@ -1,6 +1,6 @@
 ---
 title: "Multi-Year Capital Expenditure Optimization for a Managed Real-Estate Portfolio"
-subtitle: "Progressive Mathematical Formulation: From Deterministic Lifecycle Timing to Factor-Robust MILP"
+subtitle: "Progressive MILP Formulations, Polyhedral Tightening, and Empirical Optimization Across a 24-Campus Portfolio"
 author: "Joel R. Pradines"
 date: last-modified
 format:
@@ -45,7 +45,7 @@ Finally, a **Dynamic Execution & Stress-Testing** module evaluates Models 0–3 
 
 ---
 
-# Sets, Indices, and Time-Accounting Conventions
+# Sets, Indices, and Time-Accounting Conventions {#sec-sets}
 
 ## Index Sets
 
@@ -93,7 +93,7 @@ Model 0 strips away contractor mobilization fees, bulk discounts, and cost uncer
 
 Because each building system can be replaced at most once during the planning window ($\sum_{t=1}^T x_{i,t} \le 1$), both the **operating-cost savings from resetting system age** and the **remaining asset value at the end of Year $T$** reduce to exact linear terms in $x_{i,t}$—requiring no extra age-tracking variables.
 
-### 1. Avoided Reactive Maintenance ($\Delta O_{i,\tau}$)
+### Avoided Reactive Maintenance ($\Delta O_{i,\tau}$)
 Compare the total discounted nominal repair cost of system $i$ if never replaced versus if replaced at the start of year $\tau \in \mathcal{T}$:
 
 $$O^{\text{never}}_i = \sum_{t=1}^{T} \gamma_t \, c^{\text{op}}_{i,t}(a_{i,0} + t - 1)$$
@@ -104,7 +104,7 @@ Because at most one $x_{i,\tau}$ can equal $1$, system $i$'s exact discounted re
 
 $$O_i(\mathbf{x}_i) = O^{\text{never}}_i - \sum_{\tau=1}^{T} \underbrace{\left(O^{\text{never}}_i - O^{\text{rep}}_{i,\tau}\right)}_{\Delta O_{i,\tau}} x_{i,\tau}$$
 
-### 2. Terminal Salvage Value Credit ($\Delta V_{i,\tau}$)
+### Terminal Salvage Value Credit ($\Delta V_{i,\tau}$)
 Any finite planning window introduces [end-of-window truncation bias]{.method-tip data-tip="Without valuing remaining equipment life at Year T, a 5-year model sees 100% of a Year-5 replacement cost but only 1 year of repair savings—artificially discouraging late replacements." tabindex="0"} if remaining equipment life at timestamp $T$ is ignored. To remove this distortion—and keep the annualized capital hurdle uniform across all years $1, \dots, T$—we credit each system with its straight-line [terminal salvage value]{.method-tip data-tip="The fraction of a system's end-of-window replacement value still remaining based on its unused service life at timestamp T." tabindex="0"} at timestamp $T$ as a function of terminal age $a$:
 
 $$V_i(a) = C_{i,T+1} \max\!\left(0,\; 1 - \frac{a}{L_i}\right)$$
@@ -113,7 +113,7 @@ Replacing system $i$ at the start of year $\tau$ leaves it at terminal age $T - 
 
 $$\Delta V_{i,\tau} = V_i(T - \tau + 1) - V_i(a_{i,0} + T) \ge 0$$
 
-### 3. Net Discounted Lifecycle Cost ($\tilde{c}_{i,t}$)
+### Net Discounted Lifecycle Cost ($\tilde{c}_{i,t}$)
 Collecting all decision-dependent terms and dropping the constant do-nothing baseline $K_0 = \sum_{i \in I}\!\left(O^{\text{never}}_i - \gamma_T V_i(a_{i,0} + T)\right)$, the net economic impact of replacing system $i$ at the start of year $t$ simplifies to a single precomputed scalar:
 
 $$\tilde{c}_{i,t} = \gamma_{t-1} C_{i,t} - \Delta O_{i,t} - \gamma_T \Delta V_{i,t}$$
@@ -171,15 +171,19 @@ We test Model 0 across the **24 ring-fenced campuses** (320 buildings, 1,108 maj
 | **Reserve funding ratio ($\rho$)** | $80\%$ | Annual reserve deposit $B_{e,t}$ set to $\rho$ times entity $e$'s annual straight-line depreciation ($\sum_{i \in I_e} C_{i,1} / L_i$). |
 | **Wear-out exponent ($\kappa$)** | $3.0$ | Controls how steeply expected annual repair bills $c^{\text{op}}_{i,t}(a)$ accelerate with system age under a [Weibull wear-out curve]{.method-tip data-tip="A standard reliability model where cumulative breakdown risk scales as (age / useful life)^kappa. Setting kappa = 1 implies flat random failures, kappa = 2 implies linearly rising repairs, and kappa = 3 implies sharply accelerating wear-out near end of life." tabindex="0"}, anchored to each building's empirical FY 2025 FRPP repair needs. | 
 
-Lifecycle savings are measured against a feasible **compliance-only baseline** that replaces mandatory systems ($i \in I^{\text{crit}}$) at their deadlines $\bar{t}_i$ with zero discretionary spending. Solving all 24 entities independently takes **0.66 seconds** in HiGHS with every accounting and no-arbitrage check satisfied.
+
+```{r}
+#| include: false
+res_m0 <- readRDS("../data/processed/model0_va_results.rds")
+kpi    <- res_m0$kpi_tbl
+```
+
+Lifecycle savings are measured against a feasible **compliance-only baseline** that replaces mandatory systems ($i \in I^{\text{crit}}$) at their deadlines $\bar{t}_i$ with zero discretionary spending. Solving all 24 entities independently takes **`r sprintf("%.2f", kpi$total_solve_ms / 1000)` seconds** in HiGHS with every accounting and no-arbitrage check satisfied.
 
 ```{r}
 #| label: tbl-m0-kpi
 #| tbl-cap: "Model 0 portfolio-level summary across all 24 VA Northeast entities (5-year window)."
 #| echo: false
-
-res_m0 <- readRDS("../data/processed/model0_va_results.rds")
-kpi    <- res_m0$kpi_tbl
 
 knitr::kable(
   tibble::tibble(
@@ -206,7 +210,7 @@ knitr::kable(
 
 ![Five-year capital spending, funding mix, and net lifecycle savings across all 24 VA Northeast campuses.](figures/fig_m0_01_sites.png){#fig-m0-sites width="100%"}
 
-@fig-m0-sites highlights three distinct campus regimes: healthy sites spend nothing (Syracuse, Togus Annex), most campuses capture proactive lifecycle savings funded largely from reserves (led by James J. Peters, Bedford, and Northport), and compliance-strained sites like Manhattan rely heavily on emergency calls (`$254.1M`) to meet mandatory hospital deadlines while still capturing `+$2.3M` in proactive savings beyond bare-minimum compliance.
+@fig-m0-sites highlights three distinct campus regimes: healthy sites spend nothing (Syracuse, Togus Annex), most campuses capture proactive lifecycle savings funded largely from reserves (led by James J. Peters, Bedford, and Northport), and compliance-strained sites like Manhattan rely heavily on emergency calls (`\$254.1M`) to meet mandatory hospital deadlines while still capturing `+\$2.3M` in proactive savings beyond bare-minimum compliance.
 
 ![Annual portfolio replacement spending broken down by building system trade across the 5-year planning window.](figures/fig_m0_02_cadence.png){#fig-m0-cadence width="95%"}
 
@@ -372,7 +376,7 @@ Model 0 ignored economies of scale: there was no fixed-cost saving from temporal
 
 ## Additional Index Subsets
 
-Reintroducing the entity index $e \in \mathcal{E}$ from Section 2, define the trade partitions:
+Reintroducing the entity index $e \in \mathcal{E}$ from @sec-sets, define the trade partitions:
 
 - $I_{e,m} = \{i \in I_e : m(i) = m\}$: Systems of trade $m \in \mathcal{M}$ belonging to entity $e \in \mathcal{E}$.
 - $\mathcal{M}_e = \{m \in \mathcal{M} : I_{e,m} \neq \emptyset\}$: Trades present on campus $e$.
@@ -436,7 +440,7 @@ Model 1b couples all 24 entities through a single portfolio-wide procurement mec
 
 ### Entity Lifecycle Cost Expression
 
-Under a regional bulk contract ($w_{i,t} = 1$), entity $e$ pays the full discounted cash outlay $(1 - d_{m(i)}) C_{i,t}$ from its reserve account. To avoid an artificial end-of-window fire-sale distortion (where buying an asset in Year $T$ at a discount and crediting 100% retail salvage at timestamp $T$ creates a paper profit), the newly installed system's terminal salvage value is anchored consistently to its discounted acquisition basis $(1 - d_{m(i)}) V_i(T - t + 1)$ while the pre-existing asset's salvage $V_i(a_{i,0} + T)$ remains unchanged. Defining the strictly positive in-window amortized discount credit $\delta_{i,t} = d_{m(i)}\!\left(\gamma_{t-1} C_{i,t} - \gamma_T V_i(T - t + 1)\right) > 0$, entity $e$'s exact linear lifecycle cost under Model 1b is:
+Under a regional bulk contract ($w_{i,t} = 1$), entity $e$ pays the full discounted cash outlay $(1 - d_{m(i)}) C_{i,t}$ from its reserve account. To avoid an artificial end-of-window fire-sale distortion (where buying an asset in Year $T$ at a discount and crediting 100% retail salvage at timestamp $T$ creates a paper profit), the newly installed system's terminal salvage value is anchored consistently to its discounted acquisition basis $(1 - d_{m(i)}) V_i(T - t + 1)$ while the pre-existing asset's salvage $V_i(a_{i,0} + T)$ remains unchanged. Defining the strictly positive in-window amortized discount credit $\delta_{i,t} = d_{m(i)}\!\left(\gamma_{t-1} C_{i,t} - \gamma_T V_i(T - t + 1)\right) > 0$ (which holds whenever CapEx escalation does not exceed the discount rate $r_d$), entity $e$'s exact linear lifecycle cost under Model 1b is:
 
 $$J_e^{(1b)} = \sum_{i \in I_e}\sum_{t=1}^{T} \left(\tilde{c}_{i,t} x_{i,t} - \delta_{i,t} w_{i,t}\right) + \sum_{m \in \mathcal{M}_e}\sum_{t=1}^{T} \gamma_{t-1} F_{e,m,t} y_{e,m,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b b_{e,t}$$
 
@@ -457,7 +461,7 @@ subject to:
    $$s_{e,t} \ge (1 + r_s) S_{e,\min}, \qquad b_{e,t} \ge 0$$
 
 3. **Exact Discount and Participation Linearization (RLT):** Multiplying the mobilization linking rows of Constraint 1 by $z_{m,t}$ and enforcing upper McCormick bounds on $w_{i,t} = x_{i,t} z_{m(i),t}$ and $u_{e,m,t} = y_{e,m,t} z_{m,t}$ yields the exact lifted system:
-   $$w_{i,t} \le x_{i,t}, \qquad w_{i,t} \le u_{e,m(i),t} \qquad \forall i \in I,\; t \in \mathcal{T}$$
+   $$w_{i,t} \le x_{i,t}, \qquad w_{i,t} \le u_{e(i),m(i),t} \qquad \forall i \in I,\; t \in \mathcal{T}$$
    $$u_{e,m,t} \le y_{e,m,t}, \qquad u_{e,m,t} \le z_{m,t}, \qquad u_{e,m,t} \le \sum_{i \in I_{e,m}} w_{i,t} \qquad \forall e \in \mathcal{E},\; m \in \mathcal{M}_e,\; t \in \mathcal{T}$$
    *(Because $\delta_{i,t} > 0$ makes larger $w_{i,t}$ and $u_{e,m,t}$ strictly beneficial across the objective, reserve balance, and thresholds, the lower McCormick inequalities $w_{i,t} \ge x_{i,t} + z_{m(i),t} - 1$ and $u_{e,m,t} \ge y_{e,m,t} + z_{m,t} - 1$ hold automatically at every integer optimum and can be omitted without loss of exactness.)*
 
@@ -486,9 +490,9 @@ Four structural checks verify the formulation before implementation:
 
 ## Model 1a & 1b Empirical Results: VA Northeast Portfolio
 
-We calibrate Model 1 across the 24 ring-fenced VA Northeast campuses (320 buildings, 1,000+ building systems) using Year-1 contractor mobilization fees of `$250k` (HVAC), `$200k` (Roof), `$175k` (Envelope), and `$150k` (Elevator), a `6%` regional bulk discount ($d_m = 0.06$), a minimum of $K_{\min} = 3$ participating campuses per wave, and Year-1 volume thresholds of `$100M` (HVAC), `$55M` (Roof and Elevator), and `$50M` (Envelope)—with both $F_{e,m,t}$ and $Q_{m,t}$ escalating at `3%/yr` alongside construction CapEx.
+We calibrate Model 1 across the 24 ring-fenced VA Northeast campuses (320 buildings, 1,108 major systems) using Year-1 contractor mobilization fees of \$250k (HVAC), \$200k (Roof), \$175k (Envelope), and \$150k (Elevator), a 6% regional bulk discount ($d_m = 0.06$), a minimum of $K_{\min} = 3$ participating campuses per wave, and Year-1 volume thresholds of \$100M (HVAC), \$55M (Roof and Elevator), and \$50M (Envelope)—with both $F_{e,m,t}$ and $Q_{m,t}$ escalating at 3%/yr alongside construction CapEx.
 
-All 24 independent Model 1a subproblems solve to proven optimality in `1.85 s` total. Using the lifted RLT formulation, 24-row Dominated Entity-Floor cuts, provable variable pruning, and a polished fixed-$z$ warm start, HiGHS certifies both **Model 1b Fair** (`No-Harm` ON) and **Model 1b Unfair** (`No-Harm` OFF) to global optimality within a `0.01%` gap (`< $5.3k` across the portfolio).
+All 24 independent Model 1a subproblems solve to proven optimality in 1.85 s total. Using the lifted RLT formulation, 24-row Dominated Entity-Floor cuts, provable variable pruning, and a polished fixed-$z$ warm start, HiGHS certifies both **Model 1b Fair** (No-Harm ON) and **Model 1b Unfair** (No-Harm OFF) to global optimality within a 0.01% gap (< \$5.3k across the portfolio).
 
 ### Portfolio Progression Scorecard
 
@@ -502,16 +506,16 @@ All 24 independent Model 1a subproblems solve to proven optimality in `1.85 s` t
 
 ![Portfolio lifecycle savings progression from Model 0 through Model 1a batching to certified Model 1b regional bundling.](figures/fig_m1_01_progression.png){#fig-m1-progression}
 
-Evaluating the unbatched Model 0 schedule under realistic mobilization fees exposes `$30.2M` in hidden contractor setup overhead across `138` site visits (@fig-m1-progression). Pricing mobilization explicitly in **Model 1a** recovers **`+$13.8M`** in net lifecycle savings (`+$55.4M` vs. Compliance-Only). Adding cross-campus procurement coordination in **Model 1b** unlocks **`$60.0M`** in bulk cash discounts, trims emergency capital calls by `$23M` (`$331M -> $308M`), brings `25` additional systems back into economic viability (`143 -> 168`), and delivers an additional **`+$18.1M` Regional Coordination Dividend**—lifting total portfolio savings to **`+$73.5M`** (`2.35%` total lifecycle cost reduction). Crucially, disabling the `No-Harm` safeguard yields the exact same `$73.5M` optimum with zero campuses harmed: the certified **Price of Fairness is `$0.000M`**.
+Evaluating the unbatched Model 0 schedule under realistic mobilization fees exposes \$30.2M in hidden contractor setup overhead across 138 site visits (@fig-m1-progression). Pricing mobilization explicitly in **Model 1a** recovers **+\$13.8M** in net lifecycle savings (+\$55.4M vs. Compliance-Only). Adding cross-campus procurement coordination in **Model 1b** unlocks **\$60.0M** in bulk cash discounts, trims emergency capital calls by \$23M (\$331M $\to$ \$308M), brings 25 additional systems back into economic viability (143 $\to$ 168), and delivers an additional **+\$18.1M Regional Coordination Dividend**—lifting total portfolio savings to **+\$73.5M** (2.35% total lifecycle cost reduction). Crucially, disabling the No-Harm safeguard yields the exact same \$73.5M optimum with zero campuses harmed: the certified **Price of Fairness is \$0.000M**.
 
 ### Model 1a: Compressing Contractor Mobilizations
 
 ![Five-year contractor mobilization compression across all 22 active VA campuses under Model 1a.](figures/fig_m1_02_m1a_batching.png){#fig-m1-batching}
 
-Model 1a eliminates **62% of contractor mobilizations** (`138 -> 52` trade-year visits), slashing mobilization overhead from `$30.2M` to `$11.5M` (@fig-m1-batching). The optimizer uses two distinct levers:
+Model 1a eliminates **62% of contractor mobilizations** (138 $\to$ 52 trade-year visits), slashing mobilization overhead from \$30.2M to \$11.5M (@fig-m1-batching). The optimizer uses two distinct levers:
 
-- **Synchronizing same-trade work within a campus:** Large multi-building campuses consolidate scattered projects into fewer, fuller contractor visits—led by **Northport** (`4 ← 13` visits, `+$1.57M`), **Bath** (`2 ← 11`, `+$1.44M`), **ENRM Bedford** (`5 ← 11`, `+$1.02M`), and **Boston Brockton** (`4 ← 9`, `+$935k`).
-- **Filtering marginal standalone visits:** Where a single low-margin replacement cannot cover a `$150k–$250k` setup fee on its own, Model 1a defers it altogether—reducing **Boston West Roxbury** (`0 ← 2`, `+$316k`) and **Canandaigua** (`0 ← 1`, `+$39k`) to zero discretionary mobilizations.
+- **Synchronizing same-trade work within a campus:** Large multi-building campuses consolidate scattered projects into fewer, fuller contractor visits—led by **Northport** (4 ← 13 visits, +\$1.57M), **Bath** (2 ← 11, +\$1.44M), **ENRM Bedford** (5 ← 11, +\$1.02M), and **Boston Brockton** (4 ← 9, +\$935k).
+- **Filtering marginal standalone visits:** Where a single low-margin replacement cannot cover a \$150k–\$250k setup fee on its own, Model 1a defers it altogether—reducing **Boston West Roxbury** (0 ← 2, +\$316k) and **Canandaigua** (0 ← 1, +\$39k) to zero discretionary mobilizations.
 
 ### Model 1b: Synchronizing Timing into Seven Regional Bulk Waves
 
@@ -519,10 +523,10 @@ Model 1a eliminates **62% of contractor mobilizations** (`138 -> 52` trade-year 
 
 @fig-m1-waves compares annual trade spending under siloed Model 1a (left bars) against coordinated Model 1b (right bars). Two visual features reflect core economic rules of the formulation:
 
-- **Bundled vs. unbundled Model 1b spending:** A campus is still free to replace systems in years without an active regional contract—for example, to meet mandatory Year-1 deadlines or capture standalone savings (`pale slate` bars, such as `$15.7M` of Envelope in Yr 1 or `$9.98M` of HVAC in Yr 2). Those unbundled replacements pay full retail price (`0%` discount). Only spending synchronized into an active green wave ($z_{m,t} = 1$) clears both thresholds simultaneously and earns the `6%` bulk discount for every participating campus.
-- **Upward-sloping dashed thresholds ($Q_{m,t}$):** Because replacement CapEx $C_{i,t}$ inflates at `3%/yr`, the required regional volume threshold $Q_{m,t}$ steps up at the same `3%/yr` rate (`$100M -> $112.6M` for HVAC; `$55M -> $61.9M` for Roof and Elevator; `$50M -> $56.3M` for Envelope). Without escalation, nominal inflation would artificially make later-year waves easier to trigger than Year-1 waves.
+- **Bundled vs. unbundled Model 1b spending:** A campus is still free to replace systems in years without an active regional contract—for example, to meet mandatory Year-1 deadlines or capture standalone savings (pale slate bars, such as \$15.7M of Envelope in Yr 1 or \$9.98M of HVAC in Yr 2). Those unbundled replacements pay full retail price (0% discount). Only spending synchronized into an active green wave ($z_{m,t} = 1$) clears both thresholds simultaneously and earns the 6% bulk discount for every participating campus.
+- **Upward-sloping dashed thresholds ($Q_{m,t}$):** Because replacement CapEx $C_{i,t}$ inflates at 3%/yr, the required regional volume threshold $Q_{m,t}$ steps up at the same 3%/yr rate (\$100M $\to$ \$112.6M for HVAC; \$55M $\to$ \$61.9M for Roof and Elevator; \$50M $\to$ \$56.3M for Envelope). Without escalation, nominal inflation would artificially make later-year waves easier to trigger than Year-1 waves.
 
-Under siloed Model 1a, only **1 of 20** trade-years (`HVAC Yr 1`) clears both $Q_{m,t}$ and $K_{\min} = 3$ organically. Model 1b reorganizes replacement timing into **7 active regional waves**—concentrated in an early cluster (`Yr 1–2`) and a late cluster (`Yr 4–5`), with zero waves in `Yr 3`—unlocking `$60.0M` in bulk cash discounts:
+Under siloed Model 1a, only **1 of 20** trade-years (HVAC Yr 1) clears both $Q_{m,t}$ and $K_{\min} = 3$ organically. Model 1b reorganizes replacement timing into **7 active regional waves**—concentrated in an early cluster (Yr 1–2) and a late cluster (Yr 4–5), with zero waves in Yr 3—unlocking \$60.0M in bulk cash discounts:
 
 | Trade | Year | Threshold $Q_{m,t}$ (\$M) | Model 1a (\$M / c) | Model 1b (\$M / c) | Discount (\$M) | Coordination Mechanism |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -534,23 +538,23 @@ Under siloed Model 1a, only **1 of 20** trade-years (`HVAC Yr 1`) clears both $Q
 | **Roof** | Yr 2 | 56.6 | 47.1 / 7c | 58.9 / 8c | 3.54 | Pulled +\$11.8M to clear $Q_{m,2}$ |
 | **Elevator** | Yr 1 | 55.0 | 51.5 / 4c | 58.4 / 5c | 3.50 | Pulled +\$6.9M to clear $Q_{m,1}$ |
 
-The `Envelope Yr 2` and `Elevator Yr 5` waves illustrate why both thresholds matter: both already exceeded $Q_{m,t}$ under Model 1a (`$126M` and `$67.1M`), yet failed to qualify because only `1–2` campuses were active. Coordinating just `1–2` additional campuses into those years unlocked `$13.7M` in combined bulk discounts while keeping every campus ring-fenced.
+The Envelope Yr 2 and Elevator Yr 5 waves illustrate why both thresholds matter: both already exceeded $Q_{m,t}$ under Model 1a (\$126M and \$67.1M), yet failed to qualify because only 1–2 campuses were active. Coordinating just 1–2 additional campuses into those years unlocked \$13.7M in combined bulk discounts while keeping every campus ring-fenced.
 
 ### Campus-Level Gains and Individual Rationality Audit
 
 ![Campus-level decomposition of Model 1a batching gains and Model 1b regional coordination dividends.](figures/fig_m1_04_campus_dividends.png){#fig-m1-dividends}
 
-Decomposing the combined `+$31.9M` gain over Model 0 (`+$13.8M` batching + `+$18.1M` coordination) confirms that benefits distribute cleanly across the network with zero cross-subsidies (@fig-m1-dividends):
+Decomposing the combined +\$31.9M gain over Model 0 (+\$13.8M batching + +\$18.1M coordination) confirms that benefits distribute cleanly across the network with zero cross-subsidies (@fig-m1-dividends):
 
-- **21 of 24 campuses strictly improve under Model 1b** relative to their standalone Model 1a optimum, while the 3 inactive campuses (`Togus Annex`, `Boston West Roxbury`, `Syracuse`) remain at `$0.00M`.
-- **Liquidity relief drives the largest dividend:** **Manhattan** captures `+$8.17M` in Model 1b dividend—its `$23.4M` share of bulk discounts directly reduces emergency capital calls by `-$19.3M` and unlocks `+1` additional system replacement.
-- **Active rescheduling unlocks sidelined assets:** **Hudson Valley Montrose** shifts `13` replacement dates to align with regional waves and adds `+7` newly viable systems (`+$1.22M` dividend); **Northport** and **ENRM Bedford** each shift `5` systems and add `+5` (`+$1.05M` and `+$1.01M`); and **Canandaigua** re-enters capital activity (`0 -> 1` system) once the `6%` discount tips a marginal replacement into positive NPV.
+- **21 of 24 campuses strictly improve under Model 1b** relative to their standalone Model 1a optimum, while the 3 inactive campuses (Togus Annex, Boston West Roxbury, Syracuse) remain at \$0.00M.
+- **Liquidity relief drives the largest dividend:** **Manhattan** captures +\$8.17M in Model 1b dividend—its \$23.4M share of bulk discounts directly reduces emergency capital calls by -\$19.3M and unlocks +1 additional system replacement.
+- **Active rescheduling unlocks sidelined assets:** **Hudson Valley Montrose** shifts 13 replacement dates to align with regional waves and adds +7 newly viable systems (+\$1.22M dividend); **Northport** and **ENRM Bedford** each shift 5 systems and add +5 (+\$1.05M and +\$1.01M); and **Canandaigua** re-enters capital activity (0 $\to$ 1 system) once the 6% discount tips a marginal replacement into positive NPV.
 
-# Technical Details
+# Technical Details {#sec-tech-details}
 
-Solving mixed-integer linear programs (MILPs) at portfolio scale is rarely a black-box exercise: two formulations with the exact same set of feasible integer decisions can differ by orders of magnitude in solver runtime. To understand *why* structural choices—such as RLT linearization, entity-floor cuts, and variable pruning in Model 1b—control branch-and-bound performance, we build up the core geometry and mechanics of MILP from its continuous foundation.
+Solving mixed-integer linear programs (MILPs) at portfolio scale is rarely a black-box exercise: two formulations with the exact same set of feasible integer decisions can differ by orders of magnitude in solver runtime. To understand *why* structural choices—such as RLT linearization, entity-floor cuts, and variable pruning in Model 1b—control branch-and-bound performance, we build up the core geometry and mechanics of MILP from its continuous foundation. *(Notational note: generic mathematical-programming symbols $x \in \mathbb{R}^n$, $A \in \mathbb{R}^{m \times n}$, $b \in \mathbb{R}^m$, $c \in \mathbb{R}^n$, and $s \in \mathbb{R}^m_+$ are used throughout this section in their standard textbook roles, distinct from the portfolio-specific variables $b_{e,t}$, $s_{e,t}$, and trade index $m \in \mathcal{M}$ used in Models 0–1b.)*
 
-## 1. The General Linear Program and Its Polyhedron
+## The General Linear Program and Its Polyhedron {#sec-lp-polyhedron}
 
 ### Canonical Inequality Form
 
@@ -629,9 +633,9 @@ Let $V \subseteq P$ denote the set of vertices of $P$. We show first that $V$ is
 
 In the continuous LP relaxations of Models 0, 1a, and 1b (solved via `lp_only = TRUE`), the solver therefore only needs to locate an optimal vertex of a pointed polyhedron $P$. The entire difficulty of MILP begins when those vertices have fractional coordinates—and the entire art of MILP formulation is reshaping $P$ so its optimal vertices become integral.
 
-## 2. Linear Programming Duality, Farkas' Lemma, and KKT Conditions
+## Linear Programming Duality, Farkas' Lemma, and KKT Conditions {#sec-lp-duality}
 
-Every lower bound, infeasibility certificate, variable-fixing rule, and decomposition cut in an MILP solver rests on LP duality. Starting from the inequality form of Section 1,
+Every lower bound, infeasibility certificate, variable-fixing rule, and decomposition cut in an MILP solver rests on LP duality. Starting from the inequality form of @sec-lp-polyhedron,
 
 $$
 (\mathrm{LP}) \qquad z_{\mathrm{LP}}^* \;=\; \min_{x \in \mathbb{R}^n} \; c^\top x \qquad \text{subject to} \qquad A x \le b,
@@ -773,9 +777,9 @@ Although strong duality breaks down once integrality constraints are introduced 
 1. **Certified Global Lower Bounds:** By weak duality, *any* dual-feasible vector $\lambda$ of the LP relaxation—even before an LP finishes solving—yields a provable bound $-b^\top \lambda \le z_{\mathrm{LP}}^* \le z_{\mathrm{MILP}}^*$. In HiGHS, this is the `BestBound` (`mip_dual_bound`) used to prune search-tree nodes and certify the optimality gap.
 2. **Reduced-Cost Variable Fixing:** Suppose an LP relaxation has optimal value $z_{\mathrm{LP}}^*$ and a binary variable $x_j \in \{0,1\}$ sits at $x_j^* = 0$ with positive reduced cost $\bar{c}_j > 0$. By duality, forcing $x_j = 1$ raises the relaxed objective by at least $\bar{c}_j$. Whenever $z_{\mathrm{LP}}^* + \bar{c}_j > U$ (where $U$ is any known feasible integer objective), $x_j$ can be permanently fixed to $0$—a dual-based generalization of the provable pruning that eliminated 55.1% of Model 1b's binary variables.
 3. **Benders Cuts from Farkas Rays and Dual Optima:** When a problem separates into complicating integer decisions $z$ (such as Model 1b's 20 regional bundle triggers $z_{m,t}$) and subproblem variables, holding $z$ fixed turns the subproblem into an LP (or decoupled sub-MIPs). If the subproblem is infeasible, Farkas' Lemma returns a ray $\lambda \ge 0$ that generates a linear **feasibility cut** excluding that $z$; if feasible, the dual optimum $\lambda^*$ generates a linear **optimality cut** bounding the subproblem value from below.
-4. **Lagrangian Decomposition of Block-Angular Models:** Dualizing only the 20 regional volume and participation rows in Model 1b with multipliers $\mu \ge 0$ while *keeping* integrality inside each campus decouples the portfolio into 24 independent single-campus MILPs. By weak duality, the resulting Lagrangian dual $\max_{\mu \ge 0} L(\mu)$ is guaranteed to sit between the monolithic LP relaxation and the true MILP optimum ($z_{\mathrm{LP}}^* \le z_{\mathrm{LD}}^* \le z_{\mathrm{MILP}}^*$)—often closing most of the integrality gap before branching even begins.
+4. **Lagrangian Decomposition of Block-Angular Models:** Dualizing only the 20 regional volume and participation rows in Model 1b with multipliers $\mu \ge 0$ while *keeping* integrality inside each campus decouples the portfolio into 24 independent single-campus MILPs. By weak duality, the resulting Lagrangian dual $\max_{\mu \ge 0} g(\mu)$ is guaranteed to sit between the monolithic LP relaxation and the true MILP optimum ($z_{\mathrm{LP}}^* \le z_{\mathrm{LD}}^* \le z_{\mathrm{MILP}}^*$)—often closing most of the integrality gap before branching even begins.
 
-## 3. From LP to MILP: Formulations, Convex Hulls, and Total Unimodularity
+## From LP to MILP: Formulations, Convex Hulls, and Total Unimodularity {#sec-lp-to-milp}
 
 In continuous linear and nonlinear optimization, the feasible region is fixed and the craft lies in designing an algorithm to traverse it. In mixed-integer linear programming (MILP), the craft shifts upstream: the discrete feasible set $S$ is fixed, yet infinitely many different polyhedra enclose it—and the tightness of that enclosing polyhedron governs solver performance far more than any algorithmic parameter.
 
@@ -854,7 +858,7 @@ Rationality eliminates this pathology completely:
 Let $P = \{ x \in \mathbb{R}^n : Ax \le b \}$ be defined by **rational** data $A \in \mathbb{Q}^{m \times n}$ and $b \in \mathbb{Q}^m$, and let $S = P \cap (\mathbb{Z}^p \times \mathbb{R}^{n-p})$. Then $\operatorname{conv}(S)$ is a **rational polyhedron**. Moreover, if $S \neq \emptyset$ and $c^\top x$ is bounded below on $S$, the MILP attains its minimum at a vertex of $\operatorname{conv}(S)$ (which lies in $S$).
 :::
 
-Meyer's Theorem implies that every rational MILP is mathematically equivalent to a finite linear program over $\operatorname{conv}(S) = \{ x \in \mathbb{R}^n : \tilde{A}x \le \tilde{b} \}$. The barrier is purely combinatorial: for $\mathcal{NP}$-hard problems (including multi-period capital budgeting with knapsacks and fixed charges), describing $\operatorname{conv}(S)$ in the original space $\mathbb{R}^n$ typically requires exponentially many inequalities. Practical MILP theory therefore aims not to write down all of $\operatorname{conv}(S)$ up front, but to approximate it tightly *around the optimal face*—using either cutting planes in $\mathbb{R}^n$ or lifted formulations in a higher-dimensional space (Section 4).
+Meyer's Theorem implies that every rational MILP is mathematically equivalent to a finite linear program over $\operatorname{conv}(S) = \{ x \in \mathbb{R}^n : \tilde{A}x \le \tilde{b} \}$. The barrier is purely combinatorial: for $\mathcal{NP}$-hard problems (including multi-period capital budgeting with knapsacks and fixed charges), describing $\operatorname{conv}(S)$ in the original space $\mathbb{R}^n$ typically requires exponentially many inequalities. Practical MILP theory therefore aims not to write down all of $\operatorname{conv}(S)$ up front, but to approximate it tightly *around the optimal face*—using either cutting planes in $\mathbb{R}^n$ or lifted formulations in a higher-dimensional space (@sec-valid-inequalities).
 
 ### Integral Polyhedra and Total Unimodularity
 
@@ -890,13 +894,13 @@ since the adjugate matrix $\operatorname{adj}(B)$ consists of signed minors of t
 
 Canonical TU families include node–arc incidence matrices of directed networks (every column has at most one $+1$ and one $-1$) and matrices with the consecutive-ones property. In our capital budgeting hierarchy, isolated constraint blocks—such as the at-most-once and deadline rows $\sum_{t \le \bar{t}_i} x_{i,t} \le 1$—are clean and integral on their own. However, three structural features push Models 0, 1a, and 1b far outside the TU regime:
 
-1. **Non-unit CapEx weights $C_{i,t}$ (Knapsack Structure):** Both the ring-fenced reserve balances and the regional volume thresholds $\sum_i C_{i,t} w_{i,t} \ge Q_{m,t} z_{m,t}$ carry heterogeneous dollar coefficients rather than $\{-1, 0, +1\}$. Fractional knapsack vertices appear immediately—accounting for the `$14.4M` root LP gap already present in decoupled Model 1a.
+1. **Non-unit CapEx weights $C_{i,t}$ (Knapsack Structure):** Both the ring-fenced reserve balances and the regional volume thresholds $\sum_i C_{i,t} w_{i,t} \ge Q_{m,t} z_{m,t}$ carry heterogeneous dollar coefficients rather than $\{-1, 0, +1\}$. Fractional knapsack vertices appear immediately—producing a \$14.41M root LP gap even inside decoupled Model 1a.
 2. **Non-unit Participation Threshold ($K_{\min} = 3$):** The multi-campus row $\sum_{e} y_{e,m,t} - K_{\min} z_{m,t} \ge 0$ introduces a $-3$ entry, allowing fractional vertices such as $z_{m,t} = 1/3$ or $2/3$ when only one or two campuses are active.
 3. **Continuous–Binary Financial Coupling:** Compound reserve interest $(1 + r_s)$ and bulk discount fractions $d_m \in (0,1)$ couple continuous reserve trajectories $s_{e,t}$ and emergency calls $b_{e,t}$ to binary replacement and bundling decisions.
 
 Because $P \supsetneq \operatorname{conv}(S)$ is unavoidable here, closing the gap requires systematically shaving off fractional vertices without removing any point of $S$—the theory of **valid inequalities, facets, and lifted formulations** developed next.
 
-## 4. Valid Inequalities, Facets, Cutting Planes, and Lifted Formulations
+## Valid Inequalities, Facets, Cutting Planes, and Lifted Formulations {#sec-valid-inequalities}
 
 Because Models 0, 1a, and 1b are not totally unimodular, the natural LP relaxation $P$ strictly contains $\operatorname{conv}(S)$. Strengthening a formulation means adding linear inequalities—either directly in the original variable space $\mathbb{R}^n$ or in a higher-dimensional lifted space—that slice away fractional vertices of $P$ without removing a single point of $S$.
 
@@ -926,7 +930,7 @@ and $\pi^\top x \le \pi_0$ is then said to be **facet-defining** for $Q$.
 Let $Q = \operatorname{conv}(S) \subseteq \mathbb{R}^n$ be a full-dimensional rational polyhedron. Every facet of $Q$ is defined by a valid inequality that is unique up to positive scalar multiplication, and the collection of all facet-defining inequalities (one per facet) forms the unique minimal complete linear description of $\operatorname{conv}(S)$.
 :::
 
-In practical modeling, facet-defining inequalities are the gold standard: they cannot be dominated by any other valid inequality or implied by any combination of others. For instance, on the single-cell fixed-charge set $S_{e,m,t} = \{ (x, y) \in \{0,1\}^{k+1} : x_i \le y \;\forall i \}$ from Section 3, each disaggregated inequality $x_i \le y$ is satisfied tightly by $k+1$ affinely independent binary points ($y = x_i = 0$ with $x_j = 0$, plus $y = x_i = 1$ with arbitrary $x_j \in \{0,1\}$ for $j \neq i$)—proving it is facet-defining for $\operatorname{conv}(S_{e,m,t})$. The aggregate inequality $\sum_i x_i \le k\,y$ is tight only at $(0,\dots,0,0)$ and $(1,\dots,1,1)$ (dimension $1 < k$), so it is strictly dominated whenever $k \ge 2$.
+In practical modeling, facet-defining inequalities are the gold standard: they cannot be dominated by any other valid inequality or implied by any combination of others. For instance, on the single-cell fixed-charge set $S_{e,m,t} = \{ (x, y) \in \{0,1\}^{k+1} : x_i \le y \;\forall i \}$ from @sec-lp-to-milp, each disaggregated inequality $x_i \le y$ is satisfied tightly by $k+1$ affinely independent binary points ($y = x_i = 0$ with $x_j = 0$, plus $y = x_i = 1$ with arbitrary $x_j \in \{0,1\}$ for $j \neq i$)—proving it is facet-defining for $\operatorname{conv}(S_{e,m,t})$. The aggregate inequality $\sum_i x_i \le k\,y$ is tight only at $(0,\dots,0,0)$ and $(1,\dots,1,1)$ (dimension $1 < k$), so it is strictly dominated whenever $k \ge 2$.
 
 ### The Separation Problem and Cutting Planes
 
@@ -1015,7 +1019,7 @@ $$
 \operatorname{proj}_x(Q) \;=\; \{ x \in \mathbb{R}^n : \exists w \in \mathbb{R}^q \text{ such that } (x, w) \in Q \},
 $$
 
-satisfies $\operatorname{conv}(S) \subseteq \operatorname{proj}_x(Q) \subsetneq P$. By Farkas' Lemma (Section 2), if $Q = \{ (x, w) : A x + G w \le b \}$, then $x \in \operatorname{proj}_x(Q)$ if and only if $u^\top (Ax - b) \le 0$ for every extreme ray $u \ge 0$ of the **projection cone** $\{ u \ge 0 : G^\top u = 0 \}$. A polynomial number of inequalities in the lifted space $(x, w)$ can therefore project down to exponentially many facets in $x$-space.
+satisfies $\operatorname{conv}(S) \subseteq \operatorname{proj}_x(Q) \subsetneq P$. By Farkas' Lemma (@sec-lp-duality), if $Q = \{ (x, w) : A x + G w \le b \}$, then $x \in \operatorname{proj}_x(Q)$ if and only if $u^\top (Ax - b) \le 0$ for every extreme ray $u \ge 0$ of the **projection cone** $\{ u \ge 0 : G^\top u = 0 \}$. A polynomial number of inequalities in the lifted space $(x, w)$ can therefore project down to exponentially many facets in $x$-space.
 
 #### McCormick Envelope for Binary Products
 
@@ -1039,11 +1043,11 @@ The **Sherali–Adams Reformulation-Linearization Technique (RLT)** generalizes 
 Model 1b uses RLT twice to tighten the regional procurement triggers without changing a single integer solution:
 
 1. **Volume Threshold Linearization ($w_{i,t} = x_{i,t} z_{m,t}$):** Rather than linking the volume threshold directly to $x_{i,t}$ ($\sum_{i \in I_m} C_{i,t} x_{i,t} \ge Q_{m,t} z_{m,t}$), multiplying by $z_{m,t}$ and linearizing yields $\sum_{i \in I_m} C_{i,t} w_{i,t} \ge Q_{m,t} z_{m,t}$. Because $w_{i,t} \le x_{i,t}$, this dominates the naive row whenever $z_{m,t} \in (0, 1)$. Moreover, because $\delta_{i,t} > 0$ makes larger $w_{i,t}$ strictly preferable in both the objective and the reserve balance, the lower McCormick bound $w_{i,t} \ge x_{i,t} + z_{m,t} - 1$ is automatically satisfied at optimality and can be omitted—removing $N \times T$ rows with zero loss of exactness.
-2. **Participation Threshold Linearization ($u_{e,m,t} = y_{e,m,t} z_{m,t}$):** Multiplying the mobilization linking rows ($x_{i,t} \le y_{e,m,t}$ and $y_{e,m,t} \le \sum_{i \in I_{e,m}} x_{i,t}$) and the multi-campus threshold ($\sum_{e \in \mathcal{E}_m} y_{e,m,t} \ge K_{\min,m}$) by $z_{m,t}$ yields the lifted system:
+2. **Participation Threshold Linearization ($u_{e,m,t} = y_{e,m,t} z_{m,t}$):** Multiplying the mobilization linking rows ($x_{i,t} \le y_{e(i),m(i),t}$ and $y_{e,m,t} \le \sum_{i \in I_{e,m}} x_{i,t}$) and the multi-campus threshold ($\sum_{e \in \mathcal{E}_m} y_{e,m,t} \ge K_{\min}$) by $z_{m,t}$ yields the lifted system:
    $$
-   w_{i,t} \le u_{e,m,t}, \qquad u_{e,m,t} \le y_{e,m,t}, \qquad u_{e,m,t} \le z_{m,t}, \qquad u_{e,m,t} \le \sum_{i \in I_{e,m}} w_{i,t}, \qquad \sum_{e \in \mathcal{E}_m} u_{e,m,t} \ge K_{\min,m} z_{m,t}.
+   w_{i,t} \le u_{e(i),m(i),t} \;\; (\forall i \in I), \qquad u_{e,m,t} \le y_{e,m,t}, \qquad u_{e,m,t} \le z_{m,t}, \qquad u_{e,m,t} \le \sum_{i \in I_{e,m}} w_{i,t}, \qquad \sum_{e \in \mathcal{E}_m} u_{e,m,t} \ge K_{\min} z_{m,t}.
    $$
-   The polyhedral payoff is immediate. Suppose in a given trade-year only two campuses are active ($y_{e_1,m,t} = y_{e_2,m,t} = 1$, and $y_{e,m,t} = 0$ for all other $e$) while $K_{\min,m} = 3$. Under the naive row $\sum_e y_{e,m,t} \ge 3 z_{m,t}$, the LP relaxation can set $z_{m,t} = 2/3$ and collect two-thirds of the bulk discount illegally. Under the RLT system, $u_{e,m,t} \le y_{e,m,t} = 0$ for all inactive campuses and $u_{e,m,t} \le z_{m,t}$ for the two active campuses, forcing
+   The polyhedral payoff is immediate. Suppose in a given trade-year only two campuses are active ($y_{e_1,m,t} = y_{e_2,m,t} = 1$, and $y_{e,m,t} = 0$ for all other $e$) while $K_{\min} = 3$. Under the naive row $\sum_e y_{e,m,t} \ge 3 z_{m,t}$, the LP relaxation can set $z_{m,t} = 2/3$ and collect two-thirds of the bulk discount illegally. Under the RLT system, $u_{e,m,t} \le y_{e,m,t} = 0$ for all inactive campuses and $u_{e,m,t} \le z_{m,t}$ for the two active campuses, forcing
    $$
    3 z_{m,t} \;\le\; \sum_{e \in \mathcal{E}_m} u_{e,m,t} \;\le\; 2 z_{m,t} \quad \Longrightarrow \quad z_{m,t} \;=\; 0
    $$
@@ -1051,11 +1055,11 @@ Model 1b uses RLT twice to tighten the regional procurement triggers without cha
 
 ### Problem-Specific Value-Function Cuts
 
-Finally, valid inequalities need not come solely from algebraic rounding or RLT products; they can also inject exact integer information from tractable subproblems. In Model 1b, solving each campus $e$ independently as a small MILP under zero discounts ($J_e^{\mathrm{solo}}$) and unconditional discounts ($J_e^{\mathrm{all\text{-}disc}}$) generates the 24-row **Dominated Entity-Floor** and **Solo-Anchor** inequalities. Each row is a valid linear inequality for the full coupled integer hull $\operatorname{conv}(S)$ that simultaneously captures the combined effect of thousands of single-campus knapsack and mobilization cuts—jumping the root LP bound of Model 1b from `-$71.505M` to `-$54.878M` in under two seconds before branch-and-bound even starts.
+Finally, valid inequalities need not come solely from algebraic rounding or RLT products; they can also inject exact integer information from tractable subproblems. In Model 1b, solving each campus $e$ independently as a small MILP under unconditional regional discounts ($J_e^{\mathrm{all\text{-}disc}}$) generates the 24-row **Dominated Entity-Floor** inequalities. Each row is a valid linear inequality for the full coupled integer hull $\operatorname{conv}(S)$ that simultaneously captures the combined effect of thousands of single-campus knapsack and mobilization cuts—jumping the root LP bound of Model 1b from -\$71.505M to -\$54.878M in under two seconds before branch-and-bound even starts.
 
-Even with tight cuts and lifted variables, however, a gap typically remains between the sharpened LP relaxation and the integer optimum. Closing that last stretch—and exploiting the block-angular structure of the 24 campuses—is the domain of **branch-and-cut** and **decomposition**, developed in Section 5.
+Even with tight cuts and lifted variables, however, a gap typically remains between the sharpened LP relaxation and the integer optimum. Closing that last stretch—and exploiting the block-angular structure of the 24 campuses—is the domain of **branch-and-cut** and **decomposition**, developed in @sec-branch-and-cut.
 
-## 5. Branch-and-Cut Mechanics and Decomposition for Block-Angular MILPs
+## Branch-and-Cut Mechanics and Decomposition for Block-Angular MILPs {#sec-branch-and-cut}
 
 Even after sharpening a formulation with RLT lifting, valid inequalities, and presolve reductions, a positive integrality gap $z_{\mathrm{LP}}^* < z_{\mathrm{MILP}}^*$ typically remains. Closing that final stretch relies on two complementary engines: **branch-and-cut** (the general-purpose search framework inside solvers like HiGHS) and **structural decomposition** (exploiting block-angular sparsity so the solver never treats a loosely coupled portfolio as an opaque monolith).
 
@@ -1088,10 +1092,10 @@ Because $x^{(k)}$ violates both child inequalities, the fractional vertex is str
 
 In principle, any fractional variable $x_j$ is a valid branching candidate; in practice, the choice of $j$ controls whether the tree explores 50 nodes or $10^7$ nodes. Modern solvers select $j$ using **strong branching** and **pseudocost (reliability) branching**: for a set of candidate fractional variables, the solver temporarily solves (or runs a limited number of dual-Simplex pivots on) both child LPs to measure the actual bound improvements $\Delta_j^-$ and $\Delta_j^+$, then branches on the variable maximizing a combined score such as $\max(\Delta_j^-, \epsilon) \cdot \max(\Delta_j^+, \epsilon)$.
 
-This mechanic explains the bottleneck observed in the Model 1b HiGHS log:
+This mechanic explains both the initial bottleneck and the warm-start breakthrough observed in our Model 1b HiGHS traces:
 
-- **Flat branching sensitivity on $x_{i,t}$:** Model 1b contains over 2,600 surviving system binaries $x_{i,t}$, many of which are near-substitutes within a campus or trade-year. Testing hundreds of $x_{i,t}$ candidates consumed **70.2%** (`151,714 / 216,041`) of all LP iterations in strong branching while advancing only 111 nodes in 60 seconds.
-- **High leverage on $z_{m,t}$:** By contrast, the 20 regional bundle triggers $z_{m,t}$ sit at the top of the dependency hierarchy. Fixing $z_{m,t} = 0$ immediately forces $w_{i,t} = 0$ and $u_{e,m,t} = 0$ across all 24 campuses for that trade-year; fixing $z_{m,t} = 1$ activates the full regional volume and participation constraints. Branching on a few high-impact structural decisions shrinks the search tree exponentially faster than branching on low-level system schedules.
+- **Flat branching sensitivity on $x_{i,t}$:** Model 1b retains nearly 2,700 surviving system binaries $x_{i,t}$ after presolve, many of which are near-substitutes within a campus or trade-year. Running cold without a strong incumbent, strong branching consumed **40.6%** (235,472 / 580,406) of all LP iterations—spending 38.2 s on Nodes 1–3 alone and stalling at a 1.41% gap after 120 s.
+- **High leverage on $z_{m,t}$ and root warm-starting:** By contrast, the 20 regional bundle triggers $z_{m,t}$ sit at the top of the dependency hierarchy. Fixing $z_{m,t} = 0$ forces $w_{i,t} = 0$ and $u_{e,m,t} = 0$ across all 24 campuses for that trade-year; fixing $z_{m,t} = 1$ activates the regional thresholds. Polishing a scouted wave schedule $z$ and injecting it as an initial incumbent at $t = 0$ lifted root reduced-cost fixing nearly tenfold (from 0.8% to 6.8% of binaries eliminated at the root restart) and certified global optimality to 0.0099% in **95.6 s** across 1,163 nodes.
 
 ### Block-Angular Structure of Model 1b
 
@@ -1108,7 +1112,7 @@ Because the bulk discount triggers $z \in \{0,1\}^{MT}$ multiply $x_e$ and $y_e$
 
 Crucially, **conditioned on any fixed wave vector $\bar{z} \in \{0,1\}^{MT}$**, the bilinear terms vanish ($w_{i,t} = \bar{z}_{m(i),t}\, x_{i,t}$ and $u_{e,m,t} = \bar{z}_{m,t}\, y_{e,m,t}$), leaving a pure block-angular MILP with 24 independent campus blocks coupled by at most $2 \sum_{m,t} \bar{z}_{m,t}$ active regional threshold rows (typically 12–16 rows). Three classical decomposition paradigms exploit exactly this geometry.
 
-### 1. Lagrangian Relaxation (Dual Decomposition)
+### Lagrangian Relaxation (Dual Decomposition) {#sec-lagrangian}
 
 Consider a block-angular MILP with independent feasible blocks $v_e \in S_e$ coupled by linear linking constraints $\sum_{e \in \mathcal{E}} D_e v_e \ge h$:
 
@@ -1121,13 +1125,13 @@ $$
 Introducing nonnegative multipliers $\mu \in \mathbb{R}^q_+$ on the linking constraints and moving them into the objective yields the **Lagrangian dual function**:
 
 $$
-L(\mu) \;=\; \mu^\top h \;+\; \sum_{e \in \mathcal{E}} \min_{v_e \in S_e} \left( c_e - D_e^\top \mu \right)^\top v_e.
+g(\mu) \;=\; \mu^\top h \;+\; \sum_{e \in \mathcal{E}} \min_{v_e \in S_e} \left( c_e - D_e^\top \mu \right)^\top v_e.
 $$
 
-Two properties make $L(\mu)$ extraordinarily powerful:
+Two properties make $g(\mu)$ extraordinarily powerful:
 
-- **Complete Decoupling:** Evaluating $L(\mu)$ splits into $|\mathcal{E}|$ completely independent single-campus MILPs—retaining every campus's exact integrality, mobilization fees, and ring-fenced reserves—which solve in well under a second total across all 24 VA campuses.
-- **Tightness Beyond the LP Relaxation:** Because $L(\mu)$ is a pointwise infimum of affine functions of $\mu$, it is concave and piecewise linear, and weak duality guarantees $L(\mu) \le z_{\mathrm{MILP}}^*$ for every $\mu \ge 0$. Maximizing $L(\mu)$ (via subgradient ascent, bundle methods, or cutting planes) solves the **Lagrangian dual** $z_{\mathrm{LD}}^* = \max_{\mu \ge 0} L(\mu)$, whose exact polyhedral value is characterized by Geoffrion's Theorem.
+- **Complete Decoupling:** Evaluating $g(\mu)$ splits into $|\mathcal{E}|$ completely independent single-campus MILPs—retaining every campus's exact integrality, mobilization fees, and ring-fenced reserves—which solve in well under a second total across all 24 VA campuses.
+- **Tightness Beyond the LP Relaxation:** Because $g(\mu)$ is a pointwise infimum of affine functions of $\mu$, it is concave and piecewise linear, and weak duality guarantees $g(\mu) \le z_{\mathrm{MILP}}^*$ for every $\mu \ge 0$. Maximizing $g(\mu)$ (via subgradient ascent, bundle methods, or cutting planes) solves the **Lagrangian dual** $z_{\mathrm{LD}}^* = \max_{\mu \ge 0} g(\mu)$, whose exact polyhedral value is characterized by Geoffrion's Theorem.
 
 ::: {#thm-geoffrion}
 ## Geoffrion, 1974
@@ -1135,12 +1139,12 @@ Two properties make $L(\mu)$ extraordinarily powerful:
 Assume each $S_e = P_e \cap (\mathbb{Z}^{p_e} \times \mathbb{R}^{n_e - p_e})$ is defined by rational data and is bounded (or satisfies standard recession conditions). Then the optimal value of the Lagrangian dual equals the optimal value of the linear program obtained by replacing each subproblem with its **exact convex hull**:
 
 $$
-z_{\mathrm{LD}}^* \;=\; \max_{\mu \ge 0} L(\mu) \;=\; \min \left\{ \sum_{e \in \mathcal{E}} c_e^\top v_e \;:\; \sum_{e \in \mathcal{E}} D_e v_e \ge h, \;\; v_e \in \operatorname{conv}(S_e) \;\;\forall e \in \mathcal{E} \right\}.
+z_{\mathrm{LD}}^* \;=\; \max_{\mu \ge 0} g(\mu) \;=\; \min \left\{ \sum_{e \in \mathcal{E}} c_e^\top v_e \;:\; \sum_{e \in \mathcal{E}} D_e v_e \ge h, \;\; v_e \in \operatorname{conv}(S_e) \;\;\forall e \in \mathcal{E} \right\}.
 $$
 :::
 
 ::: {.proof}
-*(Sketch.)* Because linear minimization over $S_e$ and over $\operatorname{conv}(S_e)$ coincide, $L(\mu) = \mu^\top h + \sum_e \min_{v_e \in \operatorname{conv}(S_e)} (c_e - D_e^\top \mu)^\top v_e$. By Meyer's Theorem (Section 3), each $\operatorname{conv}(S_e)$ is a rational polyhedron, so the right-hand side is an LP over $\prod_e \operatorname{conv}(S_e)$ intersected with $\sum_e D_e v_e \ge h$. Applying LP strong duality (Section 2) to the linking constraints yields equality with $\max_{\mu \ge 0} L(\mu)$.
+*(Sketch.)* Because linear minimization over $S_e$ and over $\operatorname{conv}(S_e)$ coincide, $g(\mu) = \mu^\top h + \sum_e \min_{v_e \in \operatorname{conv}(S_e)} (c_e - D_e^\top \mu)^\top v_e$. By Meyer's Theorem (@sec-lp-to-milp), each $\operatorname{conv}(S_e)$ is a rational polyhedron, so the right-hand side is an LP over $\prod_e \operatorname{conv}(S_e)$ intersected with $\sum_e D_e v_e \ge h$. Applying LP strong duality (@sec-lp-duality) to the linking constraints yields equality with $\max_{\mu \ge 0} g(\mu)$.
 :::
 
 Geoffrion's Theorem pinpoints exactly when Lagrangian relaxation beats the monolithic LP relaxation:
@@ -1149,19 +1153,89 @@ $$
 z_{\mathrm{LP}}^* \;\le\; z_{\mathrm{LD}}^* \;\le\; z_{\mathrm{MILP}}^*.
 $$
 
-If every subproblem $P_e$ has the **integrality property** ($P_e = \operatorname{conv}(S_e)$, e.g., totally unimodular blocks), then $z_{\mathrm{LD}}^* = z_{\mathrm{LP}}^*$ and Lagrangian relaxation adds no bound strength. When the blocks lack the integrality property—as in Model 1
+If every subproblem $P_e$ has the **integrality property** ($P_e = \operatorname{conv}(S_e)$, e.g., totally unimodular blocks), then $z_{\mathrm{LD}}^* = z_{\mathrm{LP}}^*$ and Lagrangian relaxation adds no bound strength. When the blocks lack the integrality property—as in Model 1b, where each campus feasible set $S_e$ embeds a multi-period knapsack with fixed mobilization charges—$z_{\mathrm{LD}}^*$ can strictly tighten the monolithic LP bound ($z_{\mathrm{LP}}^* < z_{\mathrm{LD}}^*$) without ever writing down the facets of $\operatorname{conv}(S_e)$ explicitly.
 
+The practical limitation of Lagrangian relaxation is **primal recovery**: even at an optimal multiplier $\mu^*$, the decoupled campus schedules $v_e^*(\mu^*) \in S_e$ need not satisfy the relaxed regional thresholds $\sum_{e \in \mathcal{E}} D_e v_e \ge h$ simultaneously. Obtaining a certified integer optimum therefore requires pairing $g(\mu)$ with a primal repair heuristic or embedding the dual bound inside branch-and-bound.
 
-# Tracing the Solver on Model 0
+### Dantzig–Wolfe Decomposition and Branch-and-Price {#sec-dantzig-wolfe}
+
+**Dantzig–Wolfe decomposition** is the primal (inner-approximation) counterpart of Lagrangian relaxation: instead of dualizing the linking constraints directly, it reformulates the problem over the convex hulls $\operatorname{conv}(S_e)$ using their extreme points.
+
+Assume each campus block $S_e$ is bounded (for example, by imposing a finite operational cap $b_{e,t} \le B_e^{\max}$ on emergency calls). By the Minkowski–Weyl theorem, $\operatorname{conv}(S_e)$ is a polytope generated by its finite set of extreme points $\{ v_e^{(k)} : k \in \mathcal{K}_e \} \subseteq S_e$—each representing a complete, integer-feasible 5-year capital schedule for campus $e$. Every point $v_e \in \operatorname{conv}(S_e)$ can therefore be written as a convex combination
+
+$$
+v_e \;=\; \sum_{k \in \mathcal{K}_e} \lambda_{e,k} v_e^{(k)}, \qquad \sum_{k \in \mathcal{K}_e} \lambda_{e,k} \;=\; 1, \qquad \lambda_{e,k} \;\ge\; 0.
+$$
+
+Substituting this representation into the block-angular problem yields the **Dantzig–Wolfe Master Problem (MP)**:
+
+$$
+\begin{aligned}
+z_{\mathrm{DW}}^* \;=\; \min_{\lambda \ge 0} \quad & \sum_{e \in \mathcal{E}} \sum_{k \in \mathcal{K}_e} \left(c_e^\top v_e^{(k)}\right) \lambda_{e,k} \\
+\text{subject to} \quad & \sum_{e \in \mathcal{E}} \sum_{k \in \mathcal{K}_e} \left(D_e v_e^{(k)}\right) \lambda_{e,k} \;\ge\; h && (\text{dual } \mu \in \mathbb{R}^q_+) \\
+& \sum_{k \in \mathcal{K}_e} \lambda_{e,k} \;=\; 1 \qquad \forall e \in \mathcal{E} && (\text{dual } \pi_e \in \mathbb{R}).
+\end{aligned}
+$$
+
+Because $|\mathcal{K}_e|$ grows exponentially with the number of systems on campus $e$, the Master Problem is never enumerated in full. Instead, it is solved iteratively by **column generation**:
+
+1. **Restricted Master Problem (RMP):** Solve the LP above over a small active subset of candidate schedules $\bar{\mathcal{K}}_e \subset \mathcal{K}_e$ to obtain dual prices $(\mu, \pi)$—where $\mu \ge 0$ prices the regional volume and participation thresholds and $\pi_e \in \mathbb{R}$ is the convexity dual for campus $e$.
+2. **Pricing Subproblems:** For each campus $e \in \mathcal{E}$, search for a missing schedule $v_e \in S_e$ with negative reduced cost by solving the single-campus MILP
+   $$
+   \bar{c}_e^* \;=\; \min_{v_e \in S_e} \left( c_e - D_e^\top \mu \right)^\top v_e - \pi_e.
+   $$
+3. **Optimality or Column Addition:** If $\bar{c}_e^* \ge 0$ for every $e \in \mathcal{E}$, KKT optimality (@sec-lp-duality) certifies that no omitted schedule can improve the master LP, so the current RMP optimum solves the full MP. Otherwise, append each optimal schedule $v_e^*$ with $\bar{c}_e^* < 0$ to $\bar{\mathcal{K}}_e$ and re-solve the RMP.
+
+Notice that the pricing objective $(c_e - D_e^\top \mu)^\top v_e$ is identical to the Lagrangian subproblem in @sec-lagrangian; by Geoffrion's Theorem and LP strong duality, column generation converges to the exact same dual bound, $z_{\mathrm{DW}}^* = z_{\mathrm{LD}}^* \ge z_{\mathrm{LP}}^*$, while automatically producing a primal convex combination of campus schedules. If the optimal weights $\lambda_{e,k}^*$ are fractional (blending two schedules on campus $e$), embedding column generation inside branch-and-bound yields **Branch-and-Price**—branching on original structural variables ($z_{m,t}$ or $x_{i,t}$) rather than on $\lambda_{e,k}$ so that branching restrictions pass cleanly into the single-campus pricing subproblems.
+
+### Benders Decomposition (Primal Partitioning) {#sec-benders}
+
+Whereas Lagrangian relaxation and Dantzig–Wolfe decompose **complicating constraints**, **Benders decomposition** decomposes **complicating variables**. Consider a partitioned optimization problem whose first-stage decisions $z \in Z$ couple second-stage continuous recourse variables $v \in \mathbb{R}^n_+$:
+
+$$
+z_{\mathrm{MILP}}^* \;=\; \min_{z \in Z} \left\{ f^\top z + \Phi(z) \right\}, \qquad \Phi(z) \;=\; \min_{v \ge 0} \left\{ c^\top v \;:\; W v \ge r - H z \right\}.
+$$
+
+Assume the dual polyhedron $P_D = \{ u \in \mathbb{R}^m_+ : W^\top u \le c \}$ is nonempty (so the subproblem is never unbounded below for any $z$, which holds in our capital models because lifecycle costs and emergency penalties are bounded below). By Minkowski–Weyl, $P_D$ is generated by finitely many extreme points $\{ u^{(p)} : p \in \mathcal{P} \}$ and extreme rays $\{ w^{(q)} : q \in \mathcal{Q} \}$ of its recession cone $\{ w \in \mathbb{R}^m_+ : W^\top w \le 0 \}$. Applying Farkas' Lemma and LP strong duality (@sec-lp-duality) to the subproblem yields two exact conditions:
+
+- **Feasibility:** The subproblem has a solution $v \ge 0$ if and only if $(r - H z)^\top w^{(q)} \le 0$ for every extreme ray $q \in \mathcal{Q}$.
+- **Optimal value:** Whenever feasible, $\Phi(z) = \max_{p \in \mathcal{P}} (r - H z)^\top u^{(p)}$.
+
+Introducing a single scalar epigraph variable $\eta \in \mathbb{R}$ to represent $\Phi(z)$ projects the continuous variables $v$ out completely, producing the **Benders Master Problem**:
+
+$$
+\begin{aligned}
+\min_{z \in Z,\; \eta \in \mathbb{R}} \quad & f^\top z + \eta \\
+\text{subject to} \quad & (r - H z)^\top w^{(q)} \;\le\; 0 && \forall q \in \mathcal{Q} && \text{(Feasibility cuts)} \\
+& \eta \;\ge\; (r - H z)^\top u^{(p)} && \forall p \in \mathcal{P} && \text{(Optimality cuts).}
+\end{aligned}
+$$
+
+Rather than enumerating $\mathcal{P}$ and $\mathcal{Q}$ up front, Benders solves a relaxed master problem containing only a small subset of cuts, evaluates the LP subproblem at the candidate master solution $\hat{z}$, and feeds back either a violated **Farkas feasibility cut** (if the subproblem is infeasible) or a violated **dual optimality cut** (if $\hat{\eta} < \Phi(\hat{z})$)—terminating with global optimality once $\hat{\eta} \ge \Phi(\hat{z})$.
+
+**Scope limitation for Model 1b—and relevance for Models 2–3:** Classical Benders relies on LP duality in the subproblem, which requires $v$ to be continuous. In Model 1b, fixing the 20 regional wave variables $z_{m,t}$ leaves binary campus decisions $(x_e, y_e)$ inside the subproblem; dualizing only the subproblem's LP relaxation produces cuts no stronger than the monolithic LP bound, so exact partitioning over $z$ requires **Logic-Based Benders Decomposition (LBBD)** or combinatorial no-good cuts. By contrast, when extending to two-stage robust or stochastic recourse (Models 2–3), second-stage reserve adjustments and emergency capital calls $(s_{e,t}, b_{e,t})$ are purely continuous—putting classical Benders cuts directly in play.
+
+### Choosing the Right Engine for Model 1b
+
+| Method | Exploits | Root Dual Bound | Engineering Overhead | Role in This Framework |
+| :--- | :--- | :---: | :--- | :--- |
+| **Tightened Branch-and-Cut** (RLT + Entity-Floor + Warm Start) | Lifted polyhedron + 24 exact single-campus floors | Tightened LP ($-\$54.88\text{M}$) | Low (standard MILP solver) | **Primary engine for Model 1b:** certifies $0.01\%$ global optimality in $95.6\,\text{s}$ (Fair) and $148.5\,\text{s}$ (Unfair). |
+| **Lagrangian Relaxation** | 24 independent campus blocks $S_e$ | $z_{\mathrm{LD}}^* \ge z_{\mathrm{LP}}^*$ | Medium (subgradient/bundle loop + repair) | Fast dual-bound certification and shadow pricing for regional thresholds at larger $|\mathcal{E}|$. |
+| **Dantzig–Wolfe / Branch-and-Price** | Convex hulls $\operatorname{conv}(S_e)$ via schedule columns | $z_{\mathrm{DW}}^* = z_{\mathrm{LD}}^*$ | High (custom pricing + branching rules) | Natural exact scaling path when portfolio size reaches hundreds of campuses. |
+| **Benders / Logic-Based Benders** | Small complicating master vector $z$ | LP-based (classical) or exact (LBBD) | Medium–High (delayed cut callbacks) | Exact framework for continuous recourse under cost/market shocks (Models 2–3). |
+
+Notice the direct bridge between the theory above and our empirical implementation of Model 1b: the 24-row **Dominated Entity-Floor** cuts act as a lightweight, zero-iteration outer-approximation surrogate for the campus-level convexification $\operatorname{conv}(S_e)$ achieved by Dantzig–Wolfe. Combined with lifted RLT ($w_{i,t}, u_{e,m,t}$), provable domain pruning, and a polished fixed-$z$ warm start, standard branch-and-cut captures the practical benefits of decomposition on the 24-campus VA portfolio without the implementation complexity of custom branch-and-price—while the three decomposition paradigms above provide the exact mathematical foundation for scaling to larger portfolios and multi-scenario extensions.
+
+# Tracing the Solver on Model 0 {#sec-m0-trace}
 
 To see the machinery of **Technical Details** operate in concrete numbers, we trace how a modern MILP solver (HiGHS) solves a small single-campus, single-period slice of **Model 0**—retaining its three core ingredients: binary replacement choices $x_i \in \{0,1\}$, heterogeneous CapEx weights $C_i$, and continuous cash-balance coupling through leftover reserves $s \ge 0$ and penalized emergency calls $b \ge 0$.
 
-## 1. A Hand-Verifiable Model 0 Instance
+## A Hand-Verifiable Model 0 Instance
 
 ::: {#exm-model0-trace}
 ## Four-System Single-Campus Model 0 Slice
 
-A campus begins the year with available reserve budget $B = 10$ (in `$1M` units) and evaluates four non-critical candidate systems $i \in \{1, 2, 3, 4\}$. Replacing system $i$ ($x_i = 1$) costs CapEx $C_i$ and yields net lifecycle value $v_i$; any shortfall above the `$10M` budget is covered by an emergency capital call $b \ge 0$ penalized at $\rho = 2.0$ per dollar, while unused budget remains in reserve $s \ge 0$:
+A campus begins the year with available reserve budget $B = 10$ (in \$1M units) and evaluates four non-critical candidate systems $i \in \{1, 2, 3, 4\}$. Replacing system $i$ ($x_i = 1$) costs CapEx $C_i$ and yields net lifecycle value $v_i$; any shortfall above the \$10M budget is covered by an emergency capital call $b \ge 0$ penalized at $c_b = 2.0$ per dollar, while unused budget remains in reserve $s \ge 0$:
 
 | System $i$ | CapEx $C_i$ | Net Value $v_i$ | Bang-for-Buck $v_i / C_i$ |
 | :---: | :---: | :---: | :---: |
@@ -1175,28 +1249,28 @@ Minimizing total net cost (negative value saved plus emergency call penalty) giv
 $$\begin{aligned} z_{\mathrm{MILP}}^* \;=\; \min_{x, s, b} \quad & -10 x_1 - 9 x_2 - 6 x_3 - 2 x_4 + 2 b \\ \text{subject to} \quad & 6 x_1 + 6 x_2 + 5 x_3 + 4 x_4 + s - b \;=\; 10, \\ & x_1, x_2, x_3, x_4 \in \{0, 1\}, \qquad s \ge 0, \quad b \ge 0. \end{aligned}$$
 :::
 
-Because every $v_i / C_i < 2.0 = \rho$, borrowing continuously in an LP relaxation can never pay for itself. Yet as we will see, the discrete jump in an integer solution makes a small emergency call optimal—producing a genuine integrality gap between $P$ and $\operatorname{conv}(S)$.
+Because every $v_i / C_i < 2.0 = c_b$, borrowing continuously in an LP relaxation can never pay for itself. Yet as we will see, the discrete jump in an integer solution makes a small emergency call optimal—producing a genuine integrality gap between $P$ and $\operatorname{conv}(S)$.
 
-## 2. Stage-by-Stage Solver Trace
+## Stage-by-Stage Solver Trace
 
 ### Stage 1: Presolve
 
 Before solving any LP, HiGHS scans the matrix for trivial reductions: fixed bounds, redundant rows, dominated columns, and coefficient tightening. Here:
 
-- All four variables satisfy $0 \le x_i \le 1$, so the polyhedron $P \subseteq \mathbb{R}^6$ contains $-I$ and is automatically **pointed** (Section 1).
+- All four variables satisfy $0 \le x_i \le 1$, so the polyhedron $P \subseteq \mathbb{R}^6$ contains $-I$ and is automatically **pointed** (@sec-lp-polyhedron).
 - No system violates a hard deadline or exceeds an impossible budget (since $b \ge 0$ guarantees feasibility for every binary vector $x \in \{0,1\}^4$).
 - No variable is fixed yet; the presolved model retains 4 binaries, 2 continuous variables, and 1 structural row.
 
 ### Stage 2: Root LP Relaxation, Dual Shadow Prices, and KKT Check
 
-Dropping integrality ($x_i \in [0, 1]$) gives the root relaxation $(\mathrm{LP})$. Ranking systems by $v_i / C_i$ fills the `$10M` budget with $x_1 = 1$ (cost $6$) and two-thirds of system 2 ($x_2 = 4/6 = 2/3$), leaving $x_3 = x_4 = s = b = 0$:
+Dropping integrality ($x_i \in [0, 1]$) gives the root relaxation $(\mathrm{LP})$. Ranking systems by $v_i / C_i$ fills the \$10M budget with $x_1 = 1$ (cost $6$) and two-thirds of system 2 ($x_2 = 4/6 = 2/3$), leaving $x_3 = x_4 = s = b = 0$:
 
 $$x_{\mathrm{LP}}^* \;=\; \left(1,\, \tfrac{2}{3},\, 0,\, 0\right), \qquad s^* = 0, \qquad b^* = 0, \qquad z_{\mathrm{LP}}^* \;=\; -10(1) - 9\left(\tfrac{2}{3}\right) \;=\; -16.$$
 
-This point illustrates Sections 1–3 directly:
+This point illustrates @sec-lp-polyhedron through @sec-lp-to-milp directly:
 
-1. **Non-degenerate fractional vertex (Section 1):** Exactly $n = 6$ linearly independent constraints are active at $(x_{\mathrm{LP}}^*, s^*, b^*)$—the cash balance plus $x_1 = 1$, $x_3 = 0$, $x_4 = 0$, $s = 0$, and $b = 0$—giving $\operatorname{rank}(A_{I(x^*)}) = 6$. The non-unit CapEx weights $(6, 6, 5, 4)$ break total unimodularity (Section 3), placing the optimal vertex off the integer lattice.
-2. **Exact KKT and Dual Shadow Price (Section 2):** Writing the cash balance as $6 x_1 + 6 x_2 + 5 x_3 + 4 x_4 - b \le 10$ with dual multiplier $\lambda_B \ge 0$ (and bound multipliers $\mu_i^+, \mu_i^-, \mu_b^- \ge 0$), complementary slackness at the interior basic variable $x_2^* = 2/3 \in (0, 1)$ forces $\mu_2^+ = \mu_2^- = 0$. Stationarity for $x_2$ pins down the **shadow price of capital**:
+1. **Non-degenerate fractional vertex (@sec-lp-polyhedron):** Exactly $n = 6$ linearly independent constraints are active at $(x_{\mathrm{LP}}^*, s^*, b^*)$—the cash balance plus $x_1 = 1$, $x_3 = 0$, $x_4 = 0$, $s = 0$, and $b = 0$—giving $\operatorname{rank}(A_{I(x^*)}) = 6$. The non-unit CapEx weights $(6, 6, 5, 4)$ break total unimodularity (@sec-lp-to-milp), placing the optimal vertex off the integer lattice.
+2. **Exact KKT and Dual Shadow Price (@sec-lp-duality):** Writing the cash balance as $6 x_1 + 6 x_2 + 5 x_3 + 4 x_4 - b \le 10$ with dual multiplier $\lambda_B \ge 0$ (and bound multipliers $\mu_i^+, \mu_i^-, \mu_b^- \ge 0$), complementary slackness at the interior basic variable $x_2^* = 2/3 \in (0, 1)$ forces $\mu_2^+ = \mu_2^- = 0$. Stationarity for $x_2$ pins down the **shadow price of capital**:
    $$-9 + 6 \lambda_B^* = 0 \quad \Longrightarrow \quad \lambda_B^* = 1.5.$$
    The remaining dual multipliers (reduced costs) follow immediately from stationarity:
    - $\mu_1^+ = 10 - 6(1.5) = 1.0$ (variable $x_1$ sits at its upper bound $1$),
@@ -1214,10 +1288,10 @@ $$\begin{aligned} x_2 - \tilde{x}_1 + \tfrac{5}{6} x_3 + \tfrac{2}{3} x_4 + \tfr
 
 Even before branching, HiGHS runs fast primal heuristics (such as rounding the fractional root solution) to establish an upper bound $U$:
 
-- **Rounding down** $x_2 \to 0$ leaves `$4M` of unused reserve, which fits system 4: $x = (1, 0, 0, 1)$, $b = 0$, giving $U = -12$.
+- **Rounding down** $x_2 \to 0$ leaves \$4M of unused reserve, which fits system 4: $x = (1, 0, 0, 1)$, $b = 0$, giving $U = -12$.
 - **Rounding up** $x_2 \to 1$ requires borrowing $b = 2$: $x = (1, 1, 0, 0)$, $b = 2$, giving $U = -10 - 9 + 2(2) = -15$.
 
-Notice what LP duality (Section 2) immediately unlocks once any incumbent $U$ is known. Using the reduced costs $\bar{c}_j$ from the objective row above, forcing a nonbasic variable $x_j = 0$ up to $1$ raises the relaxed objective to at least $z_{\mathrm{LP}}^* + \bar{c}_j$:
+Notice what LP duality (@sec-lp-duality) immediately unlocks once any incumbent $U$ is known. Using the reduced costs $\bar{c}_j$ from the objective row above, forcing a nonbasic variable $x_j = 0$ up to $1$ raises the relaxed objective to at least $z_{\mathrm{LP}}^* + \bar{c}_j$:
 
 - Even with a modest incumbent $U = -14$ (e.g., $(1, 0, 1, 0)$ with $b = 1$), $z_{\mathrm{LP}}^* + \bar{c}_4 = -16 + 4.0 = -12 > -14$, so **reduced-cost fixing permanently eliminates $x_4 = 0$ at the root node**.
 - Once $U = -15$ is discovered, $z_{\mathrm{LP}}^* + \bar{c}_3 = -16 + 1.5 = -14.5 > -15$, **permanently fixing $x_3 = 0$ as well**.
@@ -1226,11 +1300,11 @@ This is the exact dual mechanism—generalized to multi-period campus portfolios
 
 ### Stage 4: Root Cutting Plane (GMI Cut) and One Dual-Simplex Pivot
 
-Rather than branching immediately on $x_2 = 2/3$, a branch-and-cut solver reads a **Gomory Mixed-Integer (GMI) cut** (Section 4) straight off the fractional Simplex row:
+Rather than branching immediately on $x_2 = 2/3$, a branch-and-cut solver reads a **Gomory Mixed-Integer (GMI) cut** (@sec-valid-inequalities) straight off the fractional Simplex row:
 
 $$x_2 - \tilde{x}_1 + \tfrac{5}{6} x_3 + \tfrac{2}{3} x_4 + \tfrac{1}{6} s - \tfrac{1}{6} b \;=\; \tfrac{2}{3}.$$
 
-Here the basic integer variable $x_2$ has fractional part $f_0 = 2/3$ ($1 - f_0 = 1/3$). Evaluating each nonbasic column using the GMI formula from Section 4:
+Here the basic integer variable $x_2$ has fractional part $f_0 = 2/3$ ($1 - f_0 = 1/3$). Evaluating each nonbasic column using the GMI formula from @sec-valid-inequalities:
 
 | Nonbasic Variable | Type | Tableau Coeff. $\bar{a}$ | Fractional Part $f$ | GMI Formula Branch | Cut Coefficient |
 | :---: | :---: | :---: | :---: | :--- | :---: |
@@ -1256,7 +1330,7 @@ At the new vertex ($\tilde{x}_1 = x_3 = x_4 = s = s_{\mathrm{cut}} = 0$), every 
 
 ### Stage 5: Comparison Against Pure Branch-and-Bound (Cuts Disabled)
 
-To see why root cuts matter so dramatically on larger instances, trace what happens on the exact same problem if cuts and heuristics are switched off and the solver relies solely on branching (Section 5):
+To see why root cuts matter so dramatically on larger instances, trace what happens on the exact same problem if cuts and heuristics are switched off and the solver relies solely on branching (@sec-branch-and-cut):
 
 | Node | Constraint Added | LP Solution $(x_1, x_2, x_3, x_4; b)$ | $z_{\mathrm{LP}}$ | Status / Action |
 | :---: | :--- | :--- | :---: | :--- |
@@ -1269,20 +1343,20 @@ To see why root cuts matter so dramatically on larger instances, trace what happ
 
 Notice how Node 1 is pruned *without ever branching on its fractional variable $x_3 = 4/5$*: once Node 3 certifies $U = -15$, Node 1's LP bound ($-14.80$) proves no integer schedule with $x_2 = 0$ can beat $-15$. Pure branch-and-bound visits 5 nodes; branch-and-cut solves the same model in 1 node and 1 dual-Simplex pivot.
 
-## 3. Reading a Live HiGHS Trace on Full Model 0
+## Reading a Live HiGHS Trace on Full Model 0
 
-When you run a full multi-year Model 0 campus or portfolio instance in R with solver logging enabled (`control = list(output_flag = TRUE, log_to_console = TRUE)`), HiGHS prints each of the five stages above in sequence. Every column in its progress table maps directly to a concept from Sections 1–5:
+When you run a full multi-year Model 0 campus or portfolio instance in R with solver logging enabled (`control = highs_control(output_flag = TRUE, log_to_console = TRUE)`), HiGHS prints each of the five stages above in sequence. Every column in its progress table maps directly to a concept from @sec-lp-polyhedron through @sec-branch-and-cut:
 
 | HiGHS Log Element | What HiGHS Is Doing | Theoretical Counterpart |
 | :--- | :--- | :--- |
-| `Presolving model` (rows/cols removed) | Bound propagation, clique/probing reductions, zero-slack fixing | Tightening $P$ without removing points of $S$ (Section 3) |
-| `Solving root node LP relaxation` | Dual Simplex finds an optimal vertex of presolved $P$ | Vertex Optimality & KKT conditions (Sections 1–2) |
-| `Symmetry` / `Cuts` / `Pool` lines | Separating GMI, MIR, knapsack cover, and clique cuts at Node 0 | Separation problem & MIR Lemma (Section 4) |
-| `Nodes` / `OpenNodes` | Active leaves $\mathcal{L}$ remaining in the branch-and-cut tree | Branching disjunctions $S^{(k,-)}, S^{(k,+)}$ (Section 5) |
-| `BestBound` ($L$) | Minimum LP relaxation bound across all open leaves $\mathcal{L}$ | Dual lower bound via LP weak duality (Sections 2 & 5) |
-| `BestSol` ($U$) | Best integer-feasible schedule found by heuristics or integral nodes | Primal upper bound $c^\top \hat{x}$ (Section 5) |
+| `Presolving model` (rows/cols removed) | Bound propagation, clique/probing reductions, zero-slack fixing | Tightening $P$ without removing points of $S$ (@sec-lp-to-milp) |
+| `Solving root node LP relaxation` | Dual Simplex finds an optimal vertex of presolved $P$ | Vertex Optimality & KKT conditions (@sec-lp-polyhedron and @sec-lp-duality) |
+| `Cuts` / `InLp` / `Confl.` lines | Separating GMI, MIR, knapsack cover, and clique cuts at Node 0 | Separation problem & MIR Lemma (@sec-valid-inequalities) |
+| `Proc.` / `InQueue` | Active leaves $\mathcal{L}$ remaining in the branch-and-cut tree | Branching disjunctions $S^{(k,-)}, S^{(k,+)}$ (@sec-branch-and-cut) |
+| `BestBound` ($L$) | Minimum LP relaxation bound across all open leaves $\mathcal{L}$ | Dual lower bound via LP weak duality (@sec-lp-duality and @sec-branch-and-cut) |
+| `BestSol` ($U$) | Best integer-feasible schedule found by heuristics or integral nodes | Primal upper bound $c^\top \hat{x}$ (@sec-branch-and-cut) |
 | `Gap` | $(U - L) / \max(1, \vert{}U\vert{})$ | Optimality certificate; terminates when $\le \varepsilon_{\mathrm{gap}}$ |
-| `LP Iterations` | Cumulative Simplex pivots across root, cuts, strong branching, and nodes | Dual-Simplex re-optimization after each cut or branch |
+| `LP Iters` | Cumulative Simplex pivots across root, cuts, strong branching, and nodes | Dual-Simplex re-optimization after each cut or branch |
 
 ### Capturing a Reproducible Model 0 Trace in Quarto
 
@@ -1334,24 +1408,24 @@ cat(readLines(log_path), sep = "\n")
 
 Comparing `res_lp$obj` against the **Root LP** bound printed by HiGHS after presolve and cuts shows exactly how much of Model 0's integrality gap is closed algebraically at Node 0 versus how much remains for branch-and-bound.
 
-## 4. Annotated HiGHS Trace: Brooklyn Campus (`1630A40`)
+## Annotated HiGHS Trace: Brooklyn Campus (`1630A40`)
 
-Running the snippet above on the VA Northeast portfolio selects **Brooklyn (`1630A40`, 5 buildings, 20 systems)**—the single campus with the largest Model 0 integrality gap (`2.92%` of total lifecycle cost, or `121.14%` of $|z_{\mathrm{MILP}}^*|$):
+Running the snippet above on the VA Northeast portfolio selects **Brooklyn (`1630A40`, 5 buildings, 20 systems)**—the single campus with the largest Model 0 integrality gap (2.92% of total lifecycle cost, or 121.14% of $|z_{\mathrm{MILP}}^*|$):
 
-- **Raw LP relaxation ($z_{\mathrm{LP}}^*$):** `-$10.807M` (`-10,807,497.78`)
-- **MILP optimum ($z_{\mathrm{MILP}}^*$):** `-$4.887M` (`-4,887,092.12`)
-- **Wall-clock time:** `0.09s` (`1` processed node, `121` total LP iterations)
+- **Raw LP relaxation ($z_{\mathrm{LP}}^*$):** -\$10.807M (-10,807,497.78)
+- **MILP optimum ($z_{\mathrm{MILP}}^*$):** -\$4.887M (-4,887,092.12)
+- **Wall-clock time:** 0.09s (1 processed node, 121 total LP iterations)
 
-The raw HiGHS trace reveals why a 25-row campus exhibits a `$5.92M` relaxation gap and how the solver closes it completely at the root:
+The raw HiGHS trace reveals why a 25-row campus exhibits a \$5.92M relaxation gap and how the solver closes it completely at the root:
 
 | Log Event | Observed Numbers | Mechanics & Theoretical Link |
 | :--- | :--- | :--- |
-| **Matrix & scaling diagnostics** | `25 rows, 110 cols, 214 nnz` (`100` bin, `10` cont); `Matrix [1, 2e+08]`, `RHS [1, 5e+07]` | Exact Model 0 layout for $N = 20, T = 5$. The `$200M` CapEx entry against a `$50M` reserve RHS breaks total unimodularity (Section 3): the LP can buy a *fraction* of an oversized system with zero emergency borrowing, driving the `$5.92M` gap. Scaling monetary inputs into `$1M` units reduces the dynamic range from $2 \times 10^8$ to $200$ and removes the scaling warnings. |
+| **Matrix & scaling diagnostics** | `25 rows, 110 cols, 214 nnz` (`100` bin, `10` cont); `Matrix [1, 2e+08]`, `RHS [1, 5e+07]` | Exact Model 0 layout for $N = 20, T = 5$. The \$200M CapEx entry against a \$50M reserve RHS breaks total unimodularity (@sec-lp-to-milp): the LP can buy a *fraction* of an oversized system with zero emergency borrowing, driving the \$5.92M gap. Scaling monetary inputs into \$1M units reduces the dynamic range from $2 \times 10^8$ to $200$ and removes the scaling warnings. |
 | **Initial Presolve** | `110 -> 97` cols (`-13`), `214 -> 188` nnz (`-26`) | Eliminates 13 dead binary variables (each appearing in 2 rows: replacement + cash balance) from mandatory deadlines and dominated positive-cost options without altering $S$. |
-| **Root LP relaxation** | `LpIters = 8`; `BestBound`: `-20.198M -> -10.807M` | Before Simplex runs (`LpIters = 0`), `-20.198M` is a trivial variable-bound lower bound. Eight dual-Simplex pivots find the optimal fractional vertex of $P$ (Sections 1–2), matching $z_{\mathrm{LP}}^*$ exactly. |
+| **Root LP relaxation** | `LpIters = 8`; `BestBound`: `-20.198M -> -10.807M` | Before Simplex runs (`LpIters = 0`), `-20.198M` is a trivial variable-bound lower bound. Eight dual-Simplex pivots find the optimal fractional vertex of $P$ (@sec-lp-polyhedron and @sec-lp-duality), matching $z_{\mathrm{LP}}^*$ exactly. |
 | **First incumbent (`R`)** | `BestSol = -4.757M` (`Gap = 127.19%`) | Randomized rounding repairs the fractional LP vertex into an immediately feasible integer schedule $U$. |
-| **In-root restart** | `25.3% inactive integer columns`; `25x97 -> 20x75` (`65` bin) | Combining the root dual reduced costs with $U = -\$4.757\text{M}$ proves $22 / 87 = 25.3\%$ of surviving binaries cannot enter any optimal solution (Section 2, reduced-cost fixing). Removing 22 columns and 5 now-trivial rows triggers a restart so presolve can re-tighten the smaller model. |
-| **Root heuristics (`R`, `C`, `L`)** | `BestSol`: `-4.770M -> -4.783M -> -4.887M` (`79` heuristic LP iters, `0.08s` across `23` sub-MIPs) | Randomized rounding (`R`), central rounding (`C`), and a sub-MIP local search (`L`) locate the exact global optimum `-$4.887M` before branching begins. |
-| **Root closure (`Nodes = 1`)** | `BestBound`: `-10.807M -> -4.887M` (`Gap = 0.00%`); `28` strong br. iters, `2` cuts, `3` conflicts | Strong branching probes the high-leverage fractional binaries: forcing an oversized CapEx system to $x_{i,t} = 1$ pushes the child LP bound above $U = -\$4.887\text{M}$, immediately fixing $x_{i,t} = 0$ and generating conflict clauses (Section 5). Propagation collapses the entire `$5.92M` dual gap at Node 1. |
+| **In-root restart** | `25.3% inactive integer columns`; `25x97 -> 20x75` (`65` bin) | Combining the root dual reduced costs with $U = -\$4.757\text{M}$ proves $22 / 87 = 25.3\%$ of surviving binaries cannot enter any optimal solution (@sec-lp-duality, reduced-cost fixing). Removing 22 columns and 5 now-trivial rows triggers a restart so presolve can re-tighten the smaller model. |
+| **Root heuristics (`R`, `C`, `L`)** | `BestSol`: `-4.770M -> -4.783M -> -4.887M` (`79` heuristic LP iters, `0.08s` across `23` sub-MIPs) | Randomized rounding (`R`), central rounding (`C`), and a sub-MIP local search (`L`) locate the exact global optimum -\$4.887M before branching begins. |
+| **Root closure (`Nodes = 1`)** | `BestBound`: `-10.807M -> -4.887M` (`Gap = 0.00%`); `28` strong br. iters, `2` cuts, `3` conflicts | Strong branching probes the high-leverage fractional binaries: forcing an oversized CapEx system to $x_{i,t} = 1$ pushes the child LP bound above $U = -\$4.887\text{M}$, immediately fixing $x_{i,t} = 0$ and generating conflict clauses (@sec-branch-and-cut). Propagation collapses the entire \$5.92M dual gap at Node 1. |
 
 Notice the allocation of work in the final `Solving report`: out of `121` total LP iterations, only `8` solved the root LP and `0` went to cutting-plane separation rounds, while `79` went to primal heuristics (`L` sub-MIPs) and `28` to strong branching. Even on a tiny instance, modern MILP solving is less about brute-force tree enumeration and more about the feedback loop between **primal incumbents ($U$)**, **dual reduced-cost fixing**, and **domain propagation**.

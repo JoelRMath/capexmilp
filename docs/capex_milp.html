@@ -2356,7 +2356,7 @@ window.Quarto = {
   <li><a href="#business-context-and-modeling-assumptions" id="toc-business-context-and-modeling-assumptions" class="nav-link" data-scroll-target="#business-context-and-modeling-assumptions"><span class="header-section-number">1.1</span> Business Context and Modeling Assumptions</a></li>
   <li><a href="#progressive-model-structure" id="toc-progressive-model-structure" class="nav-link" data-scroll-target="#progressive-model-structure"><span class="header-section-number">1.2</span> Progressive Model Structure</a></li>
   </ul></li>
-  <li><a href="#sets-indices-and-time-accounting-conventions" id="toc-sets-indices-and-time-accounting-conventions" class="nav-link" data-scroll-target="#sets-indices-and-time-accounting-conventions"><span class="header-section-number">2</span> Sets, Indices, and Time-Accounting Conventions</a>
+  <li><a href="#sec-sets" id="toc-sec-sets" class="nav-link" data-scroll-target="#sec-sets"><span class="header-section-number">2</span> Sets, Indices, and Time-Accounting Conventions</a>
   <ul class="collapse">
   <li><a href="#index-sets" id="toc-index-sets" class="nav-link" data-scroll-target="#index-sets"><span class="header-section-number">2.1</span> Index Sets</a></li>
   <li><a href="#time-age-and-discounting-conventions" id="toc-time-age-and-discounting-conventions" class="nav-link" data-scroll-target="#time-age-and-discounting-conventions"><span class="header-section-number">2.2</span> Time, Age, and Discounting Conventions</a></li>
@@ -2367,9 +2367,9 @@ window.Quarto = {
   <li><a href="#decision-variables" id="toc-decision-variables" class="nav-link" data-scroll-target="#decision-variables"><span class="header-section-number">3.2</span> Decision Variables</a></li>
   <li><a href="#lifecycle-cost-accounting" id="toc-lifecycle-cost-accounting" class="nav-link" data-scroll-target="#lifecycle-cost-accounting"><span class="header-section-number">3.3</span> Lifecycle Cost Accounting</a>
   <ul class="collapse">
-  <li><a href="#avoided-reactive-maintenance-delta-o_itau" id="toc-avoided-reactive-maintenance-delta-o_itau" class="nav-link" data-scroll-target="#avoided-reactive-maintenance-delta-o_itau"><span class="header-section-number">3.3.1</span> 1. Avoided Reactive Maintenance (<span class="math inline">\(\Delta O_{i,\tau}\)</span>)</a></li>
-  <li><a href="#terminal-salvage-value-credit-delta-v_itau" id="toc-terminal-salvage-value-credit-delta-v_itau" class="nav-link" data-scroll-target="#terminal-salvage-value-credit-delta-v_itau"><span class="header-section-number">3.3.2</span> 2. Terminal Salvage Value Credit (<span class="math inline">\(\Delta V_{i,\tau}\)</span>)</a></li>
-  <li><a href="#net-discounted-lifecycle-cost-tildec_it" id="toc-net-discounted-lifecycle-cost-tildec_it" class="nav-link" data-scroll-target="#net-discounted-lifecycle-cost-tildec_it"><span class="header-section-number">3.3.3</span> 3. Net Discounted Lifecycle Cost (<span class="math inline">\(\tilde{c}_{i,t}\)</span>)</a></li>
+  <li><a href="#avoided-reactive-maintenance-delta-o_itau" id="toc-avoided-reactive-maintenance-delta-o_itau" class="nav-link" data-scroll-target="#avoided-reactive-maintenance-delta-o_itau"><span class="header-section-number">3.3.1</span> Avoided Reactive Maintenance (<span class="math inline">\(\Delta O_{i,\tau}\)</span>)</a></li>
+  <li><a href="#terminal-salvage-value-credit-delta-v_itau" id="toc-terminal-salvage-value-credit-delta-v_itau" class="nav-link" data-scroll-target="#terminal-salvage-value-credit-delta-v_itau"><span class="header-section-number">3.3.2</span> Terminal Salvage Value Credit (<span class="math inline">\(\Delta V_{i,\tau}\)</span>)</a></li>
+  <li><a href="#net-discounted-lifecycle-cost-tildec_it" id="toc-net-discounted-lifecycle-cost-tildec_it" class="nav-link" data-scroll-target="#net-discounted-lifecycle-cost-tildec_it"><span class="header-section-number">3.3.3</span> Net Discounted Lifecycle Cost (<span class="math inline">\(\tilde{c}_{i,t}\)</span>)</a></li>
   </ul></li>
   <li><a href="#complete-model-0-formulation-single-financial-entity" id="toc-complete-model-0-formulation-single-financial-entity" class="nav-link" data-scroll-target="#complete-model-0-formulation-single-financial-entity"><span class="header-section-number">3.4</span> Complete Model 0 Formulation (Single Financial Entity)</a></li>
   <li><a href="#mathematical-sanity-checks-on-model-0" id="toc-mathematical-sanity-checks-on-model-0" class="nav-link" data-scroll-target="#mathematical-sanity-checks-on-model-0"><span class="header-section-number">3.5</span> Mathematical Sanity Checks on Model 0</a></li>
@@ -2401,45 +2401,48 @@ window.Quarto = {
   <li><a href="#campus-level-gains-and-individual-rationality-audit" id="toc-campus-level-gains-and-individual-rationality-audit" class="nav-link" data-scroll-target="#campus-level-gains-and-individual-rationality-audit"><span class="header-section-number">4.5.4</span> Campus-Level Gains and Individual Rationality Audit</a></li>
   </ul></li>
   </ul></li>
-  <li><a href="#technical-details" id="toc-technical-details" class="nav-link" data-scroll-target="#technical-details"><span class="header-section-number">5</span> Technical Details</a>
+  <li><a href="#sec-tech-details" id="toc-sec-tech-details" class="nav-link" data-scroll-target="#sec-tech-details"><span class="header-section-number">5</span> Technical Details</a>
   <ul class="collapse">
-  <li><a href="#the-general-linear-program-and-its-polyhedron" id="toc-the-general-linear-program-and-its-polyhedron" class="nav-link" data-scroll-target="#the-general-linear-program-and-its-polyhedron"><span class="header-section-number">5.1</span> 1. The General Linear Program and Its Polyhedron</a>
+  <li><a href="#sec-lp-polyhedron" id="toc-sec-lp-polyhedron" class="nav-link" data-scroll-target="#sec-lp-polyhedron"><span class="header-section-number">5.1</span> The General Linear Program and Its Polyhedron</a>
   <ul class="collapse">
   <li><a href="#canonical-inequality-form" id="toc-canonical-inequality-form" class="nav-link" data-scroll-target="#canonical-inequality-form"><span class="header-section-number">5.1.1</span> Canonical Inequality Form</a></li>
   <li><a href="#equivalence-to-standard-algorithmic-form" id="toc-equivalence-to-standard-algorithmic-form" class="nav-link" data-scroll-target="#equivalence-to-standard-algorithmic-form"><span class="header-section-number">5.1.2</span> Equivalence to Standard (Algorithmic) Form</a></li>
   <li><a href="#polyhedra-pointedness-and-vertices" id="toc-polyhedra-pointedness-and-vertices" class="nav-link" data-scroll-target="#polyhedra-pointedness-and-vertices"><span class="header-section-number">5.1.3</span> Polyhedra, Pointedness, and Vertices</a></li>
   </ul></li>
-  <li><a href="#linear-programming-duality-farkas-lemma-and-kkt-conditions" id="toc-linear-programming-duality-farkas-lemma-and-kkt-conditions" class="nav-link" data-scroll-target="#linear-programming-duality-farkas-lemma-and-kkt-conditions"><span class="header-section-number">5.2</span> 2. Linear Programming Duality, Farkas’ Lemma, and KKT Conditions</a>
+  <li><a href="#sec-lp-duality" id="toc-sec-lp-duality" class="nav-link" data-scroll-target="#sec-lp-duality"><span class="header-section-number">5.2</span> Linear Programming Duality, Farkas’ Lemma, and KKT Conditions</a>
   <ul class="collapse">
   <li><a href="#the-lagrangian-dual-and-weak-duality" id="toc-the-lagrangian-dual-and-weak-duality" class="nav-link" data-scroll-target="#the-lagrangian-dual-and-weak-duality"><span class="header-section-number">5.2.1</span> The Lagrangian Dual and Weak Duality</a></li>
   <li><a href="#farkas-lemma-geometry-of-certificates" id="toc-farkas-lemma-geometry-of-certificates" class="nav-link" data-scroll-target="#farkas-lemma-geometry-of-certificates"><span class="header-section-number">5.2.2</span> Farkas’ Lemma: Geometry of Certificates</a></li>
   <li><a href="#strong-duality-and-kkt-equivalence" id="toc-strong-duality-and-kkt-equivalence" class="nav-link" data-scroll-target="#strong-duality-and-kkt-equivalence"><span class="header-section-number">5.2.3</span> Strong Duality and KKT Equivalence</a></li>
   <li><a href="#why-lp-duality-powers-milp-solvers" id="toc-why-lp-duality-powers-milp-solvers" class="nav-link" data-scroll-target="#why-lp-duality-powers-milp-solvers"><span class="header-section-number">5.2.4</span> Why LP Duality Powers MILP Solvers</a></li>
   </ul></li>
-  <li><a href="#from-lp-to-milp-formulations-convex-hulls-and-total-unimodularity" id="toc-from-lp-to-milp-formulations-convex-hulls-and-total-unimodularity" class="nav-link" data-scroll-target="#from-lp-to-milp-formulations-convex-hulls-and-total-unimodularity"><span class="header-section-number">5.3</span> 3. From LP to MILP: Formulations, Convex Hulls, and Total Unimodularity</a>
+  <li><a href="#sec-lp-to-milp" id="toc-sec-lp-to-milp" class="nav-link" data-scroll-target="#sec-lp-to-milp"><span class="header-section-number">5.3</span> From LP to MILP: Formulations, Convex Hulls, and Total Unimodularity</a>
   <ul class="collapse">
   <li><a href="#formulations-and-tightness" id="toc-formulations-and-tightness" class="nav-link" data-scroll-target="#formulations-and-tightness"><span class="header-section-number">5.3.1</span> Formulations and Tightness</a></li>
   <li><a href="#the-ideal-formulation-and-meyers-theorem" id="toc-the-ideal-formulation-and-meyers-theorem" class="nav-link" data-scroll-target="#the-ideal-formulation-and-meyers-theorem"><span class="header-section-number">5.3.2</span> The Ideal Formulation and Meyer’s Theorem</a></li>
   <li><a href="#integral-polyhedra-and-total-unimodularity" id="toc-integral-polyhedra-and-total-unimodularity" class="nav-link" data-scroll-target="#integral-polyhedra-and-total-unimodularity"><span class="header-section-number">5.3.3</span> Integral Polyhedra and Total Unimodularity</a></li>
   </ul></li>
-  <li><a href="#valid-inequalities-facets-cutting-planes-and-lifted-formulations" id="toc-valid-inequalities-facets-cutting-planes-and-lifted-formulations" class="nav-link" data-scroll-target="#valid-inequalities-facets-cutting-planes-and-lifted-formulations"><span class="header-section-number">5.4</span> 4. Valid Inequalities, Facets, Cutting Planes, and Lifted Formulations</a>
+  <li><a href="#sec-valid-inequalities" id="toc-sec-valid-inequalities" class="nav-link" data-scroll-target="#sec-valid-inequalities"><span class="header-section-number">5.4</span> Valid Inequalities, Facets, Cutting Planes, and Lifted Formulations</a>
   <ul class="collapse">
   <li><a href="#valid-inequalities-faces-and-facets" id="toc-valid-inequalities-faces-and-facets" class="nav-link" data-scroll-target="#valid-inequalities-faces-and-facets"><span class="header-section-number">5.4.1</span> Valid Inequalities, Faces, and Facets</a></li>
   <li><a href="#the-separation-problem-and-cutting-planes" id="toc-the-separation-problem-and-cutting-planes" class="nav-link" data-scroll-target="#the-separation-problem-and-cutting-planes"><span class="header-section-number">5.4.2</span> The Separation Problem and Cutting Planes</a></li>
   <li><a href="#extended-lifted-formulations-and-rlt-sheraliadams" id="toc-extended-lifted-formulations-and-rlt-sheraliadams" class="nav-link" data-scroll-target="#extended-lifted-formulations-and-rlt-sheraliadams"><span class="header-section-number">5.4.3</span> Extended (Lifted) Formulations and RLT (Sherali–Adams)</a></li>
   <li><a href="#problem-specific-value-function-cuts" id="toc-problem-specific-value-function-cuts" class="nav-link" data-scroll-target="#problem-specific-value-function-cuts"><span class="header-section-number">5.4.4</span> Problem-Specific Value-Function Cuts</a></li>
   </ul></li>
-  <li><a href="#branch-and-cut-mechanics-and-decomposition-for-block-angular-milps" id="toc-branch-and-cut-mechanics-and-decomposition-for-block-angular-milps" class="nav-link" data-scroll-target="#branch-and-cut-mechanics-and-decomposition-for-block-angular-milps"><span class="header-section-number">5.5</span> 5. Branch-and-Cut Mechanics and Decomposition for Block-Angular MILPs</a>
+  <li><a href="#sec-branch-and-cut" id="toc-sec-branch-and-cut" class="nav-link" data-scroll-target="#sec-branch-and-cut"><span class="header-section-number">5.5</span> Branch-and-Cut Mechanics and Decomposition for Block-Angular MILPs</a>
   <ul class="collapse">
   <li><a href="#branch-and-bound-and-branch-and-cut" id="toc-branch-and-bound-and-branch-and-cut" class="nav-link" data-scroll-target="#branch-and-bound-and-branch-and-cut"><span class="header-section-number">5.5.1</span> Branch-and-Bound and Branch-and-Cut</a></li>
   <li><a href="#block-angular-structure-of-model-1b" id="toc-block-angular-structure-of-model-1b" class="nav-link" data-scroll-target="#block-angular-structure-of-model-1b"><span class="header-section-number">5.5.2</span> Block-Angular Structure of Model 1b</a></li>
-  <li><a href="#lagrangian-relaxation-dual-decomposition" id="toc-lagrangian-relaxation-dual-decomposition" class="nav-link" data-scroll-target="#lagrangian-relaxation-dual-decomposition"><span class="header-section-number">5.5.3</span> 1. Lagrangian Relaxation (Dual Decomposition)</a></li>
+  <li><a href="#sec-lagrangian" id="toc-sec-lagrangian" class="nav-link" data-scroll-target="#sec-lagrangian"><span class="header-section-number">5.5.3</span> Lagrangian Relaxation (Dual Decomposition)</a></li>
+  <li><a href="#sec-dantzig-wolfe" id="toc-sec-dantzig-wolfe" class="nav-link" data-scroll-target="#sec-dantzig-wolfe"><span class="header-section-number">5.5.4</span> Dantzig–Wolfe Decomposition and Branch-and-Price</a></li>
+  <li><a href="#sec-benders" id="toc-sec-benders" class="nav-link" data-scroll-target="#sec-benders"><span class="header-section-number">5.5.5</span> Benders Decomposition (Primal Partitioning)</a></li>
+  <li><a href="#choosing-the-right-engine-for-model-1b" id="toc-choosing-the-right-engine-for-model-1b" class="nav-link" data-scroll-target="#choosing-the-right-engine-for-model-1b"><span class="header-section-number">5.5.6</span> Choosing the Right Engine for Model 1b</a></li>
   </ul></li>
   </ul></li>
-  <li><a href="#tracing-the-solver-on-model-0" id="toc-tracing-the-solver-on-model-0" class="nav-link" data-scroll-target="#tracing-the-solver-on-model-0"><span class="header-section-number">6</span> Tracing the Solver on Model 0</a>
+  <li><a href="#sec-m0-trace" id="toc-sec-m0-trace" class="nav-link" data-scroll-target="#sec-m0-trace"><span class="header-section-number">6</span> Tracing the Solver on Model 0</a>
   <ul class="collapse">
-  <li><a href="#a-hand-verifiable-model-0-instance" id="toc-a-hand-verifiable-model-0-instance" class="nav-link" data-scroll-target="#a-hand-verifiable-model-0-instance"><span class="header-section-number">6.1</span> 1. A Hand-Verifiable Model 0 Instance</a></li>
-  <li><a href="#stage-by-stage-solver-trace" id="toc-stage-by-stage-solver-trace" class="nav-link" data-scroll-target="#stage-by-stage-solver-trace"><span class="header-section-number">6.2</span> 2. Stage-by-Stage Solver Trace</a>
+  <li><a href="#a-hand-verifiable-model-0-instance" id="toc-a-hand-verifiable-model-0-instance" class="nav-link" data-scroll-target="#a-hand-verifiable-model-0-instance"><span class="header-section-number">6.1</span> A Hand-Verifiable Model 0 Instance</a></li>
+  <li><a href="#stage-by-stage-solver-trace" id="toc-stage-by-stage-solver-trace" class="nav-link" data-scroll-target="#stage-by-stage-solver-trace"><span class="header-section-number">6.2</span> Stage-by-Stage Solver Trace</a>
   <ul class="collapse">
   <li><a href="#stage-1-presolve" id="toc-stage-1-presolve" class="nav-link" data-scroll-target="#stage-1-presolve"><span class="header-section-number">6.2.1</span> Stage 1: Presolve</a></li>
   <li><a href="#stage-2-root-lp-relaxation-dual-shadow-prices-and-kkt-check" id="toc-stage-2-root-lp-relaxation-dual-shadow-prices-and-kkt-check" class="nav-link" data-scroll-target="#stage-2-root-lp-relaxation-dual-shadow-prices-and-kkt-check"><span class="header-section-number">6.2.2</span> Stage 2: Root LP Relaxation, Dual Shadow Prices, and KKT Check</a></li>
@@ -2447,11 +2450,11 @@ window.Quarto = {
   <li><a href="#stage-4-root-cutting-plane-gmi-cut-and-one-dual-simplex-pivot" id="toc-stage-4-root-cutting-plane-gmi-cut-and-one-dual-simplex-pivot" class="nav-link" data-scroll-target="#stage-4-root-cutting-plane-gmi-cut-and-one-dual-simplex-pivot"><span class="header-section-number">6.2.4</span> Stage 4: Root Cutting Plane (GMI Cut) and One Dual-Simplex Pivot</a></li>
   <li><a href="#stage-5-comparison-against-pure-branch-and-bound-cuts-disabled" id="toc-stage-5-comparison-against-pure-branch-and-bound-cuts-disabled" class="nav-link" data-scroll-target="#stage-5-comparison-against-pure-branch-and-bound-cuts-disabled"><span class="header-section-number">6.2.5</span> Stage 5: Comparison Against Pure Branch-and-Bound (Cuts Disabled)</a></li>
   </ul></li>
-  <li><a href="#reading-a-live-highs-trace-on-full-model-0" id="toc-reading-a-live-highs-trace-on-full-model-0" class="nav-link" data-scroll-target="#reading-a-live-highs-trace-on-full-model-0"><span class="header-section-number">6.3</span> 3. Reading a Live HiGHS Trace on Full Model 0</a>
+  <li><a href="#reading-a-live-highs-trace-on-full-model-0" id="toc-reading-a-live-highs-trace-on-full-model-0" class="nav-link" data-scroll-target="#reading-a-live-highs-trace-on-full-model-0"><span class="header-section-number">6.3</span> Reading a Live HiGHS Trace on Full Model 0</a>
   <ul class="collapse">
   <li><a href="#capturing-a-reproducible-model-0-trace-in-quarto" id="toc-capturing-a-reproducible-model-0-trace-in-quarto" class="nav-link" data-scroll-target="#capturing-a-reproducible-model-0-trace-in-quarto"><span class="header-section-number">6.3.1</span> Capturing a Reproducible Model 0 Trace in Quarto</a></li>
   </ul></li>
-  <li><a href="#annotated-highs-trace-brooklyn-campus-1630a40" id="toc-annotated-highs-trace-brooklyn-campus-1630a40" class="nav-link" data-scroll-target="#annotated-highs-trace-brooklyn-campus-1630a40"><span class="header-section-number">6.4</span> 4. Annotated HiGHS Trace: Brooklyn Campus (<code>1630A40</code>)</a></li>
+  <li><a href="#annotated-highs-trace-brooklyn-campus-1630a40" id="toc-annotated-highs-trace-brooklyn-campus-1630a40" class="nav-link" data-scroll-target="#annotated-highs-trace-brooklyn-campus-1630a40"><span class="header-section-number">6.4</span> Annotated HiGHS Trace: Brooklyn Campus (<code>1630A40</code>)</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -2461,7 +2464,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Multi-Year Capital Expenditure Optimization for a Managed Real-Estate Portfolio</h1>
-<p class="subtitle lead">Progressive Mathematical Formulation: From Deterministic Lifecycle Timing to Factor-Robust MILP</p>
+<p class="subtitle lead">Progressive MILP Formulations, Polyhedral Tightening, and Empirical Optimization Across a 24-Campus Portfolio</p>
 </div>
 
 
@@ -2522,7 +2525,7 @@ window.Quarto = {
 <hr>
 </section>
 </section>
-<section id="sets-indices-and-time-accounting-conventions" class="level1" data-number="2">
+<section id="sec-sets" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Sets, Indices, and Time-Accounting Conventions</h1>
 <section id="index-sets" class="level2" data-number="2.1">
 <h2 data-number="2.1" class="anchored" data-anchor-id="index-sets"><span class="header-section-number">2.1</span> Index Sets</h2>
@@ -2577,7 +2580,7 @@ window.Quarto = {
 <h2 data-number="3.3" class="anchored" data-anchor-id="lifecycle-cost-accounting"><span class="header-section-number">3.3</span> Lifecycle Cost Accounting</h2>
 <p>Because each building system can be replaced at most once during the planning window (<span class="math inline">\(\sum_{t=1}^T x_{i,t} \le 1\)</span>), both the <strong>operating-cost savings from resetting system age</strong> and the <strong>remaining asset value at the end of Year <span class="math inline">\(T\)</span></strong> reduce to exact linear terms in <span class="math inline">\(x_{i,t}\)</span>—requiring no extra age-tracking variables.</p>
 <section id="avoided-reactive-maintenance-delta-o_itau" class="level3" data-number="3.3.1">
-<h3 data-number="3.3.1" class="anchored" data-anchor-id="avoided-reactive-maintenance-delta-o_itau"><span class="header-section-number">3.3.1</span> 1. Avoided Reactive Maintenance (<span class="math inline">\(\Delta O_{i,\tau}\)</span>)</h3>
+<h3 data-number="3.3.1" class="anchored" data-anchor-id="avoided-reactive-maintenance-delta-o_itau"><span class="header-section-number">3.3.1</span> Avoided Reactive Maintenance (<span class="math inline">\(\Delta O_{i,\tau}\)</span>)</h3>
 <p>Compare the total discounted nominal repair cost of system <span class="math inline">\(i\)</span> if never replaced versus if replaced at the start of year <span class="math inline">\(\tau \in \mathcal{T}\)</span>:</p>
 <p><span class="math display">\[O^{\text{never}}_i = \sum_{t=1}^{T} \gamma_t \, c^{\text{op}}_{i,t}(a_{i,0} + t - 1)\]</span></p>
 <p><span class="math display">\[O^{\text{rep}}_{i,\tau} = \sum_{t=1}^{\tau - 1} \gamma_t \, c^{\text{op}}_{i,t}(a_{i,0} + t - 1) + \sum_{t=\tau}^{T} \gamma_t \, c^{\text{op}}_{i,t}(t - \tau)\]</span></p>
@@ -2585,14 +2588,14 @@ window.Quarto = {
 <p><span class="math display">\[O_i(\mathbf{x}_i) = O^{\text{never}}_i - \sum_{\tau=1}^{T} \underbrace{\left(O^{\text{never}}_i - O^{\text{rep}}_{i,\tau}\right)}_{\Delta O_{i,\tau}} x_{i,\tau}\]</span></p>
 </section>
 <section id="terminal-salvage-value-credit-delta-v_itau" class="level3" data-number="3.3.2">
-<h3 data-number="3.3.2" class="anchored" data-anchor-id="terminal-salvage-value-credit-delta-v_itau"><span class="header-section-number">3.3.2</span> 2. Terminal Salvage Value Credit (<span class="math inline">\(\Delta V_{i,\tau}\)</span>)</h3>
+<h3 data-number="3.3.2" class="anchored" data-anchor-id="terminal-salvage-value-credit-delta-v_itau"><span class="header-section-number">3.3.2</span> Terminal Salvage Value Credit (<span class="math inline">\(\Delta V_{i,\tau}\)</span>)</h3>
 <p>Any finite planning window introduces <span class="method-tip" data-tip="Without valuing remaining equipment life at Year T, a 5-year model sees 100% of a Year-5 replacement cost but only 1 year of repair savings—artificially discouraging late replacements." tabindex="0">end-of-window truncation bias</span> if remaining equipment life at timestamp <span class="math inline">\(T\)</span> is ignored. To remove this distortion—and keep the annualized capital hurdle uniform across all years <span class="math inline">\(1, \dots, T\)</span>—we credit each system with its straight-line <span class="method-tip" data-tip="The fraction of a system&#39;s end-of-window replacement value still remaining based on its unused service life at timestamp T." tabindex="0">terminal salvage value</span> at timestamp <span class="math inline">\(T\)</span> as a function of terminal age <span class="math inline">\(a\)</span>:</p>
 <p><span class="math display">\[V_i(a) = C_{i,T+1} \max\!\left(0,\; 1 - \frac{a}{L_i}\right)\]</span></p>
 <p>Replacing system <span class="math inline">\(i\)</span> at the start of year <span class="math inline">\(\tau\)</span> leaves it at terminal age <span class="math inline">\(T - \tau + 1 \le a_{i,0} + T\)</span>, producing a non-negative terminal value gain at timestamp <span class="math inline">\(T\)</span>:</p>
 <p><span class="math display">\[\Delta V_{i,\tau} = V_i(T - \tau + 1) - V_i(a_{i,0} + T) \ge 0\]</span></p>
 </section>
 <section id="net-discounted-lifecycle-cost-tildec_it" class="level3" data-number="3.3.3">
-<h3 data-number="3.3.3" class="anchored" data-anchor-id="net-discounted-lifecycle-cost-tildec_it"><span class="header-section-number">3.3.3</span> 3. Net Discounted Lifecycle Cost (<span class="math inline">\(\tilde{c}_{i,t}\)</span>)</h3>
+<h3 data-number="3.3.3" class="anchored" data-anchor-id="net-discounted-lifecycle-cost-tildec_it"><span class="header-section-number">3.3.3</span> Net Discounted Lifecycle Cost (<span class="math inline">\(\tilde{c}_{i,t}\)</span>)</h3>
 <p>Collecting all decision-dependent terms and dropping the constant do-nothing baseline <span class="math inline">\(K_0 = \sum_{i \in I}\!\left(O^{\text{never}}_i - \gamma_T V_i(a_{i,0} + T)\right)\)</span>, the net economic impact of replacing system <span class="math inline">\(i\)</span> at the start of year <span class="math inline">\(t\)</span> simplifies to a single precomputed scalar:</p>
 <p><span class="math display">\[\tilde{c}_{i,t} = \gamma_{t-1} C_{i,t} - \Delta O_{i,t} - \gamma_T \Delta V_{i,t}\]</span></p>
 <p>The sign of <span class="math inline">\(\tilde{c}_{i,t}\)</span> has a direct financial interpretation:</p>
@@ -2744,7 +2747,7 @@ Figure 1: Five-year capital spending, funding mix, and net lifecycle savings ac
 </figcaption>
 </figure>
 </div>
-<p><a href="#fig-m0-sites" class="quarto-xref">Figure 1</a> highlights three distinct campus regimes: healthy sites spend nothing (Syracuse, Togus Annex), most campuses capture proactive lifecycle savings funded largely from reserves (led by James J. Peters, Bedford, and Northport), and compliance-strained sites like Manhattan rely heavily on emergency calls (<code>$254.1M</code>) to meet mandatory hospital deadlines while still capturing <code>+$2.3M</code> in proactive savings beyond bare-minimum compliance.</p>
+<p><a href="#fig-m0-sites" class="quarto-xref">Figure 1</a> highlights three distinct campus regimes: healthy sites spend nothing (Syracuse, Togus Annex), most campuses capture proactive lifecycle savings funded largely from reserves (led by James J. Peters, Bedford, and Northport), and compliance-strained sites like Manhattan rely heavily on emergency calls (<code>\$254.1M</code>) to meet mandatory hospital deadlines while still capturing <code>+\$2.3M</code> in proactive savings beyond bare-minimum compliance.</p>
 <div id="fig-m0-cadence" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-m0-cadence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -3414,7 +3417,7 @@ Table 4: Boundary sensitivity summary across all 24 VA Northeast campuses (savi
 </ol>
 <section id="additional-index-subsets" class="level2" data-number="4.1">
 <h2 data-number="4.1" class="anchored" data-anchor-id="additional-index-subsets"><span class="header-section-number">4.1</span> Additional Index Subsets</h2>
-<p>Reintroducing the entity index <span class="math inline">\(e \in \mathcal{E}\)</span> from Section 2, define the trade partitions:</p>
+<p>Reintroducing the entity index <span class="math inline">\(e \in \mathcal{E}\)</span> from <a href="#sec-sets" class="quarto-xref">Section 2</a>, define the trade partitions:</p>
 <ul>
 <li><span class="math inline">\(I_{e,m} = \{i \in I_e : m(i) = m\}\)</span>: Systems of trade <span class="math inline">\(m \in \mathcal{M}\)</span> belonging to entity <span class="math inline">\(e \in \mathcal{E}\)</span>.</li>
 <li><span class="math inline">\(\mathcal{M}_e = \{m \in \mathcal{M} : I_{e,m} \neq \emptyset\}\)</span>: Trades present on campus <span class="math inline">\(e\)</span>.</li>
@@ -3472,7 +3475,7 @@ Table 4: Boundary sensitivity summary across all 24 VA Northeast campuses (savi
 </section>
 <section id="entity-lifecycle-cost-expression" class="level3" data-number="4.3.3">
 <h3 data-number="4.3.3" class="anchored" data-anchor-id="entity-lifecycle-cost-expression"><span class="header-section-number">4.3.3</span> Entity Lifecycle Cost Expression</h3>
-<p>Under a regional bulk contract (<span class="math inline">\(w_{i,t} = 1\)</span>), entity <span class="math inline">\(e\)</span> pays the full discounted cash outlay <span class="math inline">\((1 - d_{m(i)}) C_{i,t}\)</span> from its reserve account. To avoid an artificial end-of-window fire-sale distortion (where buying an asset in Year <span class="math inline">\(T\)</span> at a discount and crediting 100% retail salvage at timestamp <span class="math inline">\(T\)</span> creates a paper profit), the newly installed system’s terminal salvage value is anchored consistently to its discounted acquisition basis <span class="math inline">\((1 - d_{m(i)}) V_i(T - t + 1)\)</span> while the pre-existing asset’s salvage <span class="math inline">\(V_i(a_{i,0} + T)\)</span> remains unchanged. Defining the strictly positive in-window amortized discount credit <span class="math inline">\(\delta_{i,t} = d_{m(i)}\!\left(\gamma_{t-1} C_{i,t} - \gamma_T V_i(T - t + 1)\right) &gt; 0\)</span>, entity <span class="math inline">\(e\)</span>’s exact linear lifecycle cost under Model 1b is:</p>
+<p>Under a regional bulk contract (<span class="math inline">\(w_{i,t} = 1\)</span>), entity <span class="math inline">\(e\)</span> pays the full discounted cash outlay <span class="math inline">\((1 - d_{m(i)}) C_{i,t}\)</span> from its reserve account. To avoid an artificial end-of-window fire-sale distortion (where buying an asset in Year <span class="math inline">\(T\)</span> at a discount and crediting 100% retail salvage at timestamp <span class="math inline">\(T\)</span> creates a paper profit), the newly installed system’s terminal salvage value is anchored consistently to its discounted acquisition basis <span class="math inline">\((1 - d_{m(i)}) V_i(T - t + 1)\)</span> while the pre-existing asset’s salvage <span class="math inline">\(V_i(a_{i,0} + T)\)</span> remains unchanged. Defining the strictly positive in-window amortized discount credit <span class="math inline">\(\delta_{i,t} = d_{m(i)}\!\left(\gamma_{t-1} C_{i,t} - \gamma_T V_i(T - t + 1)\right) &gt; 0\)</span> (which holds whenever CapEx escalation does not exceed the discount rate <span class="math inline">\(r_d\)</span>), entity <span class="math inline">\(e\)</span>’s exact linear lifecycle cost under Model 1b is:</p>
 <p><span class="math display">\[J_e^{(1b)} = \sum_{i \in I_e}\sum_{t=1}^{T} \left(\tilde{c}_{i,t} x_{i,t} - \delta_{i,t} w_{i,t}\right) + \sum_{m \in \mathcal{M}_e}\sum_{t=1}^{T} \gamma_{t-1} F_{e,m,t} y_{e,m,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b b_{e,t}\]</span></p>
 </section>
 <section id="joint-portfolio-formulation" class="level3" data-number="4.3.4">
@@ -3485,7 +3488,7 @@ Table 4: Boundary sensitivity summary across all 24 VA Northeast campuses (savi
 <ol type="1">
 <li><p><strong>Entity-Level Replacement and Mobilization Rules:</strong> On every campus <span class="math inline">\(e \in \mathcal{E}\)</span>, each building system is replaced at most once, mandatory deadlines are met on time, and a trade-<span class="math inline">\(m\)</span> mobilization occurs in year <span class="math inline">\(t\)</span> if and only if at least one trade-<span class="math inline">\(m\)</span> system is replaced on campus <span class="math inline">\(e\)</span> that year (preventing “phantom mobilizations” aimed solely at meeting <span class="math inline">\(K_{\min}\)</span>). <span class="math display">\[\sum_{t=1}^{T} x_{i,t} \le 1 \quad \forall i \in I_e, \qquad \sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \quad \forall i \in I^{\text{crit}}_e\]</span> <span class="math display">\[x_{i,t} \le y_{e,m,t} \quad \forall i \in I_{e,m}, \qquad y_{e,m,t} \le \sum_{i \in I_{e,m}} x_{i,t} \qquad \forall m \in \mathcal{M}_e,\; t \in \mathcal{T}\]</span></p></li>
 <li><p><strong>Ring-Fenced Reserve Balance and Safety Floor:</strong> Each campus <span class="math inline">\(e \in \mathcal{E}\)</span> tracks its own reserve balance independently—paying discounted CapEx when a regional contract is active plus mobilization fees—while keeping post-spending cash at or above <span class="math inline">\(S_{e,\min}\)</span> with non-negative emergency calls (<span class="math inline">\(\forall t \in \mathcal{T}\)</span>). <span class="math display">\[s_{e,t} = (1 + r_s)\!\left(s_{e,t-1} + B_{e,t} - \sum_{i \in I_e} C_{i,t}\!\left(x_{i,t} - d_{m(i)} w_{i,t}\right) - \sum_{m \in \mathcal{M}_e} F_{e,m,t} y_{e,m,t} + b_{e,t}\right)\]</span> <span class="math display">\[s_{e,t} \ge (1 + r_s) S_{e,\min}, \qquad b_{e,t} \ge 0\]</span></p></li>
-<li><p><strong>Exact Discount and Participation Linearization (RLT):</strong> Multiplying the mobilization linking rows of Constraint 1 by <span class="math inline">\(z_{m,t}\)</span> and enforcing upper McCormick bounds on <span class="math inline">\(w_{i,t} = x_{i,t} z_{m(i),t}\)</span> and <span class="math inline">\(u_{e,m,t} = y_{e,m,t} z_{m,t}\)</span> yields the exact lifted system: <span class="math display">\[w_{i,t} \le x_{i,t}, \qquad w_{i,t} \le u_{e,m(i),t} \qquad \forall i \in I,\; t \in \mathcal{T}\]</span> <span class="math display">\[u_{e,m,t} \le y_{e,m,t}, \qquad u_{e,m,t} \le z_{m,t}, \qquad u_{e,m,t} \le \sum_{i \in I_{e,m}} w_{i,t} \qquad \forall e \in \mathcal{E},\; m \in \mathcal{M}_e,\; t \in \mathcal{T}\]</span> <em>(Because <span class="math inline">\(\delta_{i,t} &gt; 0\)</span> makes larger <span class="math inline">\(w_{i,t}\)</span> and <span class="math inline">\(u_{e,m,t}\)</span> strictly beneficial across the objective, reserve balance, and thresholds, the lower McCormick inequalities <span class="math inline">\(w_{i,t} \ge x_{i,t} + z_{m(i),t} - 1\)</span> and <span class="math inline">\(u_{e,m,t} \ge y_{e,m,t} + z_{m,t} - 1\)</span> hold automatically at every integer optimum and can be omitted without loss of exactness.)</em></p></li>
+<li><p><strong>Exact Discount and Participation Linearization (RLT):</strong> Multiplying the mobilization linking rows of Constraint 1 by <span class="math inline">\(z_{m,t}\)</span> and enforcing upper McCormick bounds on <span class="math inline">\(w_{i,t} = x_{i,t} z_{m(i),t}\)</span> and <span class="math inline">\(u_{e,m,t} = y_{e,m,t} z_{m,t}\)</span> yields the exact lifted system: <span class="math display">\[w_{i,t} \le x_{i,t}, \qquad w_{i,t} \le u_{e(i),m(i),t} \qquad \forall i \in I,\; t \in \mathcal{T}\]</span> <span class="math display">\[u_{e,m,t} \le y_{e,m,t}, \qquad u_{e,m,t} \le z_{m,t}, \qquad u_{e,m,t} \le \sum_{i \in I_{e,m}} w_{i,t} \qquad \forall e \in \mathcal{E},\; m \in \mathcal{M}_e,\; t \in \mathcal{T}\]</span> <em>(Because <span class="math inline">\(\delta_{i,t} &gt; 0\)</span> makes larger <span class="math inline">\(w_{i,t}\)</span> and <span class="math inline">\(u_{e,m,t}\)</span> strictly beneficial across the objective, reserve balance, and thresholds, the lower McCormick inequalities <span class="math inline">\(w_{i,t} \ge x_{i,t} + z_{m(i),t} - 1\)</span> and <span class="math inline">\(u_{e,m,t} \ge y_{e,m,t} + z_{m,t} - 1\)</span> hold automatically at every integer optimum and can be omitted without loss of exactness.)</em></p></li>
 <li><p><strong>Regional Volume and Participation Thresholds:</strong> Activating a regional bulk contract for trade <span class="math inline">\(m \in \mathcal{M}\)</span> in year <span class="math inline">\(t \in \mathcal{T}\)</span> requires at least <span class="math inline">\(Q_{m,t}\)</span> in combined nominal trade-<span class="math inline">\(m\)</span> replacement volume and participation from at least <span class="math inline">\(K_{\min}\)</span> distinct campuses. <span class="math display">\[\sum_{i \in I_m} C_{i,t} w_{i,t} \ge Q_{m,t} z_{m,t}, \qquad \sum_{e \in \mathcal{E}_m} u_{e,m,t} \ge K_{\min} z_{m,t}\]</span></p></li>
 <li><p><strong>No-Harm (Individual Rationality) Safeguard:</strong> No entity <span class="math inline">\(e \in \mathcal{E}\)</span> incurs a higher discounted lifecycle cost under regional coordination than under its best independent Model 1a schedule. <span class="math display">\[J_e^{(1b)} \le J_e^{\text{solo}} \qquad \forall e \in \mathcal{E}\]</span></p></li>
 <li><p><strong>Variable Domains:</strong> Replacement, campus mobilization, and regional contract indicators are binary, while the RLT auxiliary indicators take continuous values in <span class="math inline">\([0, 1]\)</span>. <span class="math display">\[x_{i,t}, y_{e,m,t}, z_{m,t} \in \{0, 1\}, \qquad w_{i,t}, u_{e,m,t} \in [0, 1]\]</span></p></li>
@@ -3506,8 +3509,8 @@ Table 4: Boundary sensitivity summary across all 24 VA Northeast campuses (savi
 </section>
 <section id="model-1a-1b-empirical-results-va-northeast-portfolio" class="level2" data-number="4.5">
 <h2 data-number="4.5" class="anchored" data-anchor-id="model-1a-1b-empirical-results-va-northeast-portfolio"><span class="header-section-number">4.5</span> Model 1a &amp; 1b Empirical Results: VA Northeast Portfolio</h2>
-<p>We calibrate Model 1 across the 24 ring-fenced VA Northeast campuses (320 buildings, 1,000+ building systems) using Year-1 contractor mobilization fees of <code>$250k</code> (HVAC), <code>$200k</code> (Roof), <code>$175k</code> (Envelope), and <code>$150k</code> (Elevator), a <code>6%</code> regional bulk discount (<span class="math inline">\(d_m = 0.06\)</span>), a minimum of <span class="math inline">\(K_{\min} = 3\)</span> participating campuses per wave, and Year-1 volume thresholds of <code>$100M</code> (HVAC), <code>$55M</code> (Roof and Elevator), and <code>$50M</code> (Envelope)—with both <span class="math inline">\(F_{e,m,t}\)</span> and <span class="math inline">\(Q_{m,t}\)</span> escalating at <code>3%/yr</code> alongside construction CapEx.</p>
-<p>All 24 independent Model 1a subproblems solve to proven optimality in <code>1.85 s</code> total. Using the lifted RLT formulation, 24-row Dominated Entity-Floor cuts, provable variable pruning, and a polished fixed-<span class="math inline">\(z\)</span> warm start, HiGHS certifies both <strong>Model 1b Fair</strong> (<code>No-Harm</code> ON) and <strong>Model 1b Unfair</strong> (<code>No-Harm</code> OFF) to global optimality within a <code>0.01%</code> gap (<code>&lt; $5.3k</code> across the portfolio).</p>
+<p>We calibrate Model 1 across the 24 ring-fenced VA Northeast campuses (320 buildings, 1,108 major systems) using Year-1 contractor mobilization fees of $250k (HVAC), $200k (Roof), $175k (Envelope), and $150k (Elevator), a 6% regional bulk discount (<span class="math inline">\(d_m = 0.06\)</span>), a minimum of <span class="math inline">\(K_{\min} = 3\)</span> participating campuses per wave, and Year-1 volume thresholds of $100M (HVAC), $55M (Roof and Elevator), and $50M (Envelope)—with both <span class="math inline">\(F_{e,m,t}\)</span> and <span class="math inline">\(Q_{m,t}\)</span> escalating at 3%/yr alongside construction CapEx.</p>
+<p>All 24 independent Model 1a subproblems solve to proven optimality in 1.85 s total. Using the lifted RLT formulation, 24-row Dominated Entity-Floor cuts, provable variable pruning, and a polished fixed-<span class="math inline">\(z\)</span> warm start, HiGHS certifies both <strong>Model 1b Fair</strong> (No-Harm ON) and <strong>Model 1b Unfair</strong> (No-Harm OFF) to global optimality within a 0.01% gap (&lt; $5.3k across the portfolio).</p>
 <section id="portfolio-progression-scorecard" class="level3" data-number="4.5.1">
 <h3 data-number="4.5.1" class="anchored" data-anchor-id="portfolio-progression-scorecard"><span class="header-section-number">4.5.1</span> Portfolio Progression Scorecard</h3>
 <table class="caption-top table">
@@ -3610,7 +3613,7 @@ Figure 8: Portfolio lifecycle savings progression from Model 0 through Model 1a
 </figcaption>
 </figure>
 </div>
-<p>Evaluating the unbatched Model 0 schedule under realistic mobilization fees exposes <code>$30.2M</code> in hidden contractor setup overhead across <code>138</code> site visits (<a href="#fig-m1-progression" class="quarto-xref">Figure 8</a>). Pricing mobilization explicitly in <strong>Model 1a</strong> recovers <strong><code>+$13.8M</code></strong> in net lifecycle savings (<code>+$55.4M</code> vs. Compliance-Only). Adding cross-campus procurement coordination in <strong>Model 1b</strong> unlocks <strong><code>$60.0M</code></strong> in bulk cash discounts, trims emergency capital calls by <code>$23M</code> (<code>$331M -&gt; $308M</code>), brings <code>25</code> additional systems back into economic viability (<code>143 -&gt; 168</code>), and delivers an additional <strong><code>+$18.1M</code> Regional Coordination Dividend</strong>—lifting total portfolio savings to <strong><code>+$73.5M</code></strong> (<code>2.35%</code> total lifecycle cost reduction). Crucially, disabling the <code>No-Harm</code> safeguard yields the exact same <code>$73.5M</code> optimum with zero campuses harmed: the certified <strong>Price of Fairness is <code>$0.000M</code></strong>.</p>
+<p>Evaluating the unbatched Model 0 schedule under realistic mobilization fees exposes $30.2M in hidden contractor setup overhead across 138 site visits (<a href="#fig-m1-progression" class="quarto-xref">Figure 8</a>). Pricing mobilization explicitly in <strong>Model 1a</strong> recovers <strong>+$13.8M</strong> in net lifecycle savings (+$55.4M vs. Compliance-Only). Adding cross-campus procurement coordination in <strong>Model 1b</strong> unlocks <strong>$60.0M</strong> in bulk cash discounts, trims emergency capital calls by $23M ($331M <span class="math inline">\(\to\)</span> $308M), brings 25 additional systems back into economic viability (143 <span class="math inline">\(\to\)</span> 168), and delivers an additional <strong>+$18.1M Regional Coordination Dividend</strong>—lifting total portfolio savings to <strong>+$73.5M</strong> (2.35% total lifecycle cost reduction). Crucially, disabling the No-Harm safeguard yields the exact same $73.5M optimum with zero campuses harmed: the certified <strong>Price of Fairness is $0.000M</strong>.</p>
 </section>
 <section id="model-1a-compressing-contractor-mobilizations" class="level3" data-number="4.5.2">
 <h3 data-number="4.5.2" class="anchored" data-anchor-id="model-1a-compressing-contractor-mobilizations"><span class="header-section-number">4.5.2</span> Model 1a: Compressing Contractor Mobilizations</h3>
@@ -3624,10 +3627,10 @@ Figure 9: Five-year contractor mobilization compression across all 22 active VA
 </figcaption>
 </figure>
 </div>
-<p>Model 1a eliminates <strong>62% of contractor mobilizations</strong> (<code>138 -&gt; 52</code> trade-year visits), slashing mobilization overhead from <code>$30.2M</code> to <code>$11.5M</code> (<a href="#fig-m1-batching" class="quarto-xref">Figure 9</a>). The optimizer uses two distinct levers:</p>
+<p>Model 1a eliminates <strong>62% of contractor mobilizations</strong> (138 <span class="math inline">\(\to\)</span> 52 trade-year visits), slashing mobilization overhead from $30.2M to $11.5M (<a href="#fig-m1-batching" class="quarto-xref">Figure 9</a>). The optimizer uses two distinct levers:</p>
 <ul>
-<li><strong>Synchronizing same-trade work within a campus:</strong> Large multi-building campuses consolidate scattered projects into fewer, fuller contractor visits—led by <strong>Northport</strong> (<code>4 ← 13</code> visits, <code>+$1.57M</code>), <strong>Bath</strong> (<code>2 ← 11</code>, <code>+$1.44M</code>), <strong>ENRM Bedford</strong> (<code>5 ← 11</code>, <code>+$1.02M</code>), and <strong>Boston Brockton</strong> (<code>4 ← 9</code>, <code>+$935k</code>).</li>
-<li><strong>Filtering marginal standalone visits:</strong> Where a single low-margin replacement cannot cover a <code>$150k–$250k</code> setup fee on its own, Model 1a defers it altogether—reducing <strong>Boston West Roxbury</strong> (<code>0 ← 2</code>, <code>+$316k</code>) and <strong>Canandaigua</strong> (<code>0 ← 1</code>, <code>+$39k</code>) to zero discretionary mobilizations.</li>
+<li><strong>Synchronizing same-trade work within a campus:</strong> Large multi-building campuses consolidate scattered projects into fewer, fuller contractor visits—led by <strong>Northport</strong> (4 ← 13 visits, +$1.57M), <strong>Bath</strong> (2 ← 11, +$1.44M), <strong>ENRM Bedford</strong> (5 ← 11, +$1.02M), and <strong>Boston Brockton</strong> (4 ← 9, +$935k).</li>
+<li><strong>Filtering marginal standalone visits:</strong> Where a single low-margin replacement cannot cover a $150k–$250k setup fee on its own, Model 1a defers it altogether—reducing <strong>Boston West Roxbury</strong> (0 ← 2, +$316k) and <strong>Canandaigua</strong> (0 ← 1, +$39k) to zero discretionary mobilizations.</li>
 </ul>
 </section>
 <section id="model-1b-synchronizing-timing-into-seven-regional-bulk-waves" class="level3" data-number="4.5.3">
@@ -3644,10 +3647,10 @@ Figure 10: Paired trade-by-year CapEx spending comparing Model 1a against Model
 </div>
 <p><a href="#fig-m1-waves" class="quarto-xref">Figure 10</a> compares annual trade spending under siloed Model 1a (left bars) against coordinated Model 1b (right bars). Two visual features reflect core economic rules of the formulation:</p>
 <ul>
-<li><strong>Bundled vs. unbundled Model 1b spending:</strong> A campus is still free to replace systems in years without an active regional contract—for example, to meet mandatory Year-1 deadlines or capture standalone savings (<code>pale slate</code> bars, such as <code>$15.7M</code> of Envelope in Yr 1 or <code>$9.98M</code> of HVAC in Yr 2). Those unbundled replacements pay full retail price (<code>0%</code> discount). Only spending synchronized into an active green wave (<span class="math inline">\(z_{m,t} = 1\)</span>) clears both thresholds simultaneously and earns the <code>6%</code> bulk discount for every participating campus.</li>
-<li><strong>Upward-sloping dashed thresholds (<span class="math inline">\(Q_{m,t}\)</span>):</strong> Because replacement CapEx <span class="math inline">\(C_{i,t}\)</span> inflates at <code>3%/yr</code>, the required regional volume threshold <span class="math inline">\(Q_{m,t}\)</span> steps up at the same <code>3%/yr</code> rate (<code>$100M -&gt; $112.6M</code> for HVAC; <code>$55M -&gt; $61.9M</code> for Roof and Elevator; <code>$50M -&gt; $56.3M</code> for Envelope). Without escalation, nominal inflation would artificially make later-year waves easier to trigger than Year-1 waves.</li>
+<li><strong>Bundled vs. unbundled Model 1b spending:</strong> A campus is still free to replace systems in years without an active regional contract—for example, to meet mandatory Year-1 deadlines or capture standalone savings (pale slate bars, such as $15.7M of Envelope in Yr 1 or $9.98M of HVAC in Yr 2). Those unbundled replacements pay full retail price (0% discount). Only spending synchronized into an active green wave (<span class="math inline">\(z_{m,t} = 1\)</span>) clears both thresholds simultaneously and earns the 6% bulk discount for every participating campus.</li>
+<li><strong>Upward-sloping dashed thresholds (<span class="math inline">\(Q_{m,t}\)</span>):</strong> Because replacement CapEx <span class="math inline">\(C_{i,t}\)</span> inflates at 3%/yr, the required regional volume threshold <span class="math inline">\(Q_{m,t}\)</span> steps up at the same 3%/yr rate ($100M <span class="math inline">\(\to\)</span> $112.6M for HVAC; $55M <span class="math inline">\(\to\)</span> $61.9M for Roof and Elevator; $50M <span class="math inline">\(\to\)</span> $56.3M for Envelope). Without escalation, nominal inflation would artificially make later-year waves easier to trigger than Year-1 waves.</li>
 </ul>
-<p>Under siloed Model 1a, only <strong>1 of 20</strong> trade-years (<code>HVAC Yr 1</code>) clears both <span class="math inline">\(Q_{m,t}\)</span> and <span class="math inline">\(K_{\min} = 3\)</span> organically. Model 1b reorganizes replacement timing into <strong>7 active regional waves</strong>—concentrated in an early cluster (<code>Yr 1–2</code>) and a late cluster (<code>Yr 4–5</code>), with zero waves in <code>Yr 3</code>—unlocking <code>$60.0M</code> in bulk cash discounts:</p>
+<p>Under siloed Model 1a, only <strong>1 of 20</strong> trade-years (HVAC Yr 1) clears both <span class="math inline">\(Q_{m,t}\)</span> and <span class="math inline">\(K_{\min} = 3\)</span> organically. Model 1b reorganizes replacement timing into <strong>7 active regional waves</strong>—concentrated in an early cluster (Yr 1–2) and a late cluster (Yr 4–5), with zero waves in Yr 3—unlocking $60.0M in bulk cash discounts:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 12%">
@@ -3735,7 +3738,7 @@ Figure 10: Paired trade-by-year CapEx spending comparing Model 1a against Model
 </tr>
 </tbody>
 </table>
-<p>The <code>Envelope Yr 2</code> and <code>Elevator Yr 5</code> waves illustrate why both thresholds matter: both already exceeded <span class="math inline">\(Q_{m,t}\)</span> under Model 1a (<code>$126M</code> and <code>$67.1M</code>), yet failed to qualify because only <code>1–2</code> campuses were active. Coordinating just <code>1–2</code> additional campuses into those years unlocked <code>$13.7M</code> in combined bulk discounts while keeping every campus ring-fenced.</p>
+<p>The Envelope Yr 2 and Elevator Yr 5 waves illustrate why both thresholds matter: both already exceeded <span class="math inline">\(Q_{m,t}\)</span> under Model 1a ($126M and $67.1M), yet failed to qualify because only 1–2 campuses were active. Coordinating just 1–2 additional campuses into those years unlocked $13.7M in combined bulk discounts while keeping every campus ring-fenced.</p>
 </section>
 <section id="campus-level-gains-and-individual-rationality-audit" class="level3" data-number="4.5.4">
 <h3 data-number="4.5.4" class="anchored" data-anchor-id="campus-level-gains-and-individual-rationality-audit"><span class="header-section-number">4.5.4</span> Campus-Level Gains and Individual Rationality Audit</h3>
@@ -3749,20 +3752,20 @@ Figure 11: Campus-level decomposition of Model 1a batching gains and Model 1b r
 </figcaption>
 </figure>
 </div>
-<p>Decomposing the combined <code>+$31.9M</code> gain over Model 0 (<code>+$13.8M</code> batching + <code>+$18.1M</code> coordination) confirms that benefits distribute cleanly across the network with zero cross-subsidies (<a href="#fig-m1-dividends" class="quarto-xref">Figure 11</a>):</p>
+<p>Decomposing the combined +$31.9M gain over Model 0 (+$13.8M batching + +$18.1M coordination) confirms that benefits distribute cleanly across the network with zero cross-subsidies (<a href="#fig-m1-dividends" class="quarto-xref">Figure 11</a>):</p>
 <ul>
-<li><strong>21 of 24 campuses strictly improve under Model 1b</strong> relative to their standalone Model 1a optimum, while the 3 inactive campuses (<code>Togus Annex</code>, <code>Boston West Roxbury</code>, <code>Syracuse</code>) remain at <code>$0.00M</code>.</li>
-<li><strong>Liquidity relief drives the largest dividend:</strong> <strong>Manhattan</strong> captures <code>+$8.17M</code> in Model 1b dividend—its <code>$23.4M</code> share of bulk discounts directly reduces emergency capital calls by <code>-$19.3M</code> and unlocks <code>+1</code> additional system replacement.</li>
-<li><strong>Active rescheduling unlocks sidelined assets:</strong> <strong>Hudson Valley Montrose</strong> shifts <code>13</code> replacement dates to align with regional waves and adds <code>+7</code> newly viable systems (<code>+$1.22M</code> dividend); <strong>Northport</strong> and <strong>ENRM Bedford</strong> each shift <code>5</code> systems and add <code>+5</code> (<code>+$1.05M</code> and <code>+$1.01M</code>); and <strong>Canandaigua</strong> re-enters capital activity (<code>0 -&gt; 1</code> system) once the <code>6%</code> discount tips a marginal replacement into positive NPV.</li>
+<li><strong>21 of 24 campuses strictly improve under Model 1b</strong> relative to their standalone Model 1a optimum, while the 3 inactive campuses (Togus Annex, Boston West Roxbury, Syracuse) remain at $0.00M.</li>
+<li><strong>Liquidity relief drives the largest dividend:</strong> <strong>Manhattan</strong> captures +$8.17M in Model 1b dividend—its $23.4M share of bulk discounts directly reduces emergency capital calls by -$19.3M and unlocks +1 additional system replacement.</li>
+<li><strong>Active rescheduling unlocks sidelined assets:</strong> <strong>Hudson Valley Montrose</strong> shifts 13 replacement dates to align with regional waves and adds +7 newly viable systems (+$1.22M dividend); <strong>Northport</strong> and <strong>ENRM Bedford</strong> each shift 5 systems and add +5 (+$1.05M and +$1.01M); and <strong>Canandaigua</strong> re-enters capital activity (0 <span class="math inline">\(\to\)</span> 1 system) once the 6% discount tips a marginal replacement into positive NPV.</li>
 </ul>
 </section>
 </section>
 </section>
-<section id="technical-details" class="level1" data-number="5">
+<section id="sec-tech-details" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Technical Details</h1>
-<p>Solving mixed-integer linear programs (MILPs) at portfolio scale is rarely a black-box exercise: two formulations with the exact same set of feasible integer decisions can differ by orders of magnitude in solver runtime. To understand <em>why</em> structural choices—such as RLT linearization, entity-floor cuts, and variable pruning in Model 1b—control branch-and-bound performance, we build up the core geometry and mechanics of MILP from its continuous foundation.</p>
-<section id="the-general-linear-program-and-its-polyhedron" class="level2" data-number="5.1">
-<h2 data-number="5.1" class="anchored" data-anchor-id="the-general-linear-program-and-its-polyhedron"><span class="header-section-number">5.1</span> 1. The General Linear Program and Its Polyhedron</h2>
+<p>Solving mixed-integer linear programs (MILPs) at portfolio scale is rarely a black-box exercise: two formulations with the exact same set of feasible integer decisions can differ by orders of magnitude in solver runtime. To understand <em>why</em> structural choices—such as RLT linearization, entity-floor cuts, and variable pruning in Model 1b—control branch-and-bound performance, we build up the core geometry and mechanics of MILP from its continuous foundation. <em>(Notational note: generic mathematical-programming symbols <span class="math inline">\(x \in \mathbb{R}^n\)</span>, <span class="math inline">\(A \in \mathbb{R}^{m \times n}\)</span>, <span class="math inline">\(b \in \mathbb{R}^m\)</span>, <span class="math inline">\(c \in \mathbb{R}^n\)</span>, and <span class="math inline">\(s \in \mathbb{R}^m_+\)</span> are used throughout this section in their standard textbook roles, distinct from the portfolio-specific variables <span class="math inline">\(b_{e,t}\)</span>, <span class="math inline">\(s_{e,t}\)</span>, and trade index <span class="math inline">\(m \in \mathcal{M}\)</span> used in Models 0–1b.)</em></p>
+<section id="sec-lp-polyhedron" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="sec-lp-polyhedron"><span class="header-section-number">5.1</span> The General Linear Program and Its Polyhedron</h2>
 <section id="canonical-inequality-form" class="level3" data-number="5.1.1">
 <h3 data-number="5.1.1" class="anchored" data-anchor-id="canonical-inequality-form"><span class="header-section-number">5.1.1</span> Canonical Inequality Form</h3>
 <p>Any finite-dimensional linear program (LP) can be written in <strong>polyhedral (inequality) form</strong>:</p>
@@ -3818,9 +3821,9 @@ Figure 11: Campus-level decomposition of Model 1a batching gains and Model 1b r
 <p>In the continuous LP relaxations of Models 0, 1a, and 1b (solved via <code>lp_only = TRUE</code>), the solver therefore only needs to locate an optimal vertex of a pointed polyhedron <span class="math inline">\(P\)</span>. The entire difficulty of MILP begins when those vertices have fractional coordinates—and the entire art of MILP formulation is reshaping <span class="math inline">\(P\)</span> so its optimal vertices become integral.</p>
 </section>
 </section>
-<section id="linear-programming-duality-farkas-lemma-and-kkt-conditions" class="level2" data-number="5.2">
-<h2 data-number="5.2" class="anchored" data-anchor-id="linear-programming-duality-farkas-lemma-and-kkt-conditions"><span class="header-section-number">5.2</span> 2. Linear Programming Duality, Farkas’ Lemma, and KKT Conditions</h2>
-<p>Every lower bound, infeasibility certificate, variable-fixing rule, and decomposition cut in an MILP solver rests on LP duality. Starting from the inequality form of Section 1,</p>
+<section id="sec-lp-duality" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="sec-lp-duality"><span class="header-section-number">5.2</span> Linear Programming Duality, Farkas’ Lemma, and KKT Conditions</h2>
+<p>Every lower bound, infeasibility certificate, variable-fixing rule, and decomposition cut in an MILP solver rests on LP duality. Starting from the inequality form of <a href="#sec-lp-polyhedron" class="quarto-xref">Section 5.1</a>,</p>
 <p><span class="math display">\[
 (\mathrm{LP}) \qquad z_{\mathrm{LP}}^* \;=\; \min_{x \in \mathbb{R}^n} \; c^\top x \qquad \text{subject to} \qquad A x \le b,
 \]</span></p>
@@ -3924,12 +3927,12 @@ c + A^\top \lambda^* &amp;= 0 &amp;&amp; \text{(Stationarity)} \\
 <li><strong>Certified Global Lower Bounds:</strong> By weak duality, <em>any</em> dual-feasible vector <span class="math inline">\(\lambda\)</span> of the LP relaxation—even before an LP finishes solving—yields a provable bound <span class="math inline">\(-b^\top \lambda \le z_{\mathrm{LP}}^* \le z_{\mathrm{MILP}}^*\)</span>. In HiGHS, this is the <code>BestBound</code> (<code>mip_dual_bound</code>) used to prune search-tree nodes and certify the optimality gap.</li>
 <li><strong>Reduced-Cost Variable Fixing:</strong> Suppose an LP relaxation has optimal value <span class="math inline">\(z_{\mathrm{LP}}^*\)</span> and a binary variable <span class="math inline">\(x_j \in \{0,1\}\)</span> sits at <span class="math inline">\(x_j^* = 0\)</span> with positive reduced cost <span class="math inline">\(\bar{c}_j &gt; 0\)</span>. By duality, forcing <span class="math inline">\(x_j = 1\)</span> raises the relaxed objective by at least <span class="math inline">\(\bar{c}_j\)</span>. Whenever <span class="math inline">\(z_{\mathrm{LP}}^* + \bar{c}_j &gt; U\)</span> (where <span class="math inline">\(U\)</span> is any known feasible integer objective), <span class="math inline">\(x_j\)</span> can be permanently fixed to <span class="math inline">\(0\)</span>—a dual-based generalization of the provable pruning that eliminated 55.1% of Model 1b’s binary variables.</li>
 <li><strong>Benders Cuts from Farkas Rays and Dual Optima:</strong> When a problem separates into complicating integer decisions <span class="math inline">\(z\)</span> (such as Model 1b’s 20 regional bundle triggers <span class="math inline">\(z_{m,t}\)</span>) and subproblem variables, holding <span class="math inline">\(z\)</span> fixed turns the subproblem into an LP (or decoupled sub-MIPs). If the subproblem is infeasible, Farkas’ Lemma returns a ray <span class="math inline">\(\lambda \ge 0\)</span> that generates a linear <strong>feasibility cut</strong> excluding that <span class="math inline">\(z\)</span>; if feasible, the dual optimum <span class="math inline">\(\lambda^*\)</span> generates a linear <strong>optimality cut</strong> bounding the subproblem value from below.</li>
-<li><strong>Lagrangian Decomposition of Block-Angular Models:</strong> Dualizing only the 20 regional volume and participation rows in Model 1b with multipliers <span class="math inline">\(\mu \ge 0\)</span> while <em>keeping</em> integrality inside each campus decouples the portfolio into 24 independent single-campus MILPs. By weak duality, the resulting Lagrangian dual <span class="math inline">\(\max_{\mu \ge 0} L(\mu)\)</span> is guaranteed to sit between the monolithic LP relaxation and the true MILP optimum (<span class="math inline">\(z_{\mathrm{LP}}^* \le z_{\mathrm{LD}}^* \le z_{\mathrm{MILP}}^*\)</span>)—often closing most of the integrality gap before branching even begins.</li>
+<li><strong>Lagrangian Decomposition of Block-Angular Models:</strong> Dualizing only the 20 regional volume and participation rows in Model 1b with multipliers <span class="math inline">\(\mu \ge 0\)</span> while <em>keeping</em> integrality inside each campus decouples the portfolio into 24 independent single-campus MILPs. By weak duality, the resulting Lagrangian dual <span class="math inline">\(\max_{\mu \ge 0} g(\mu)\)</span> is guaranteed to sit between the monolithic LP relaxation and the true MILP optimum (<span class="math inline">\(z_{\mathrm{LP}}^* \le z_{\mathrm{LD}}^* \le z_{\mathrm{MILP}}^*\)</span>)—often closing most of the integrality gap before branching even begins.</li>
 </ol>
 </section>
 </section>
-<section id="from-lp-to-milp-formulations-convex-hulls-and-total-unimodularity" class="level2" data-number="5.3">
-<h2 data-number="5.3" class="anchored" data-anchor-id="from-lp-to-milp-formulations-convex-hulls-and-total-unimodularity"><span class="header-section-number">5.3</span> 3. From LP to MILP: Formulations, Convex Hulls, and Total Unimodularity</h2>
+<section id="sec-lp-to-milp" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="sec-lp-to-milp"><span class="header-section-number">5.3</span> From LP to MILP: Formulations, Convex Hulls, and Total Unimodularity</h2>
 <p>In continuous linear and nonlinear optimization, the feasible region is fixed and the craft lies in designing an algorithm to traverse it. In mixed-integer linear programming (MILP), the craft shifts upstream: the discrete feasible set <span class="math inline">\(S\)</span> is fixed, yet infinitely many different polyhedra enclose it—and the tightness of that enclosing polyhedron governs solver performance far more than any algorithmic parameter.</p>
 <section id="formulations-and-tightness" class="level3" data-number="5.3.1">
 <h3 data-number="5.3.1" class="anchored" data-anchor-id="formulations-and-tightness"><span class="header-section-number">5.3.1</span> Formulations and Tightness</h3>
@@ -3981,7 +3984,7 @@ P_{\mathrm{disagg}} &amp;= \left\{ (x, y) \in [0,1]^{k+1} : x_{i,t} \le y_{e,m,t
 <div id="thm-rationality" class="theorem">
 <p><span class="theorem-title"><strong>Theorem 4 (Meyer, 1974)</strong></span> Let <span class="math inline">\(P = \{ x \in \mathbb{R}^n : Ax \le b \}\)</span> be defined by <strong>rational</strong> data <span class="math inline">\(A \in \mathbb{Q}^{m \times n}\)</span> and <span class="math inline">\(b \in \mathbb{Q}^m\)</span>, and let <span class="math inline">\(S = P \cap (\mathbb{Z}^p \times \mathbb{R}^{n-p})\)</span>. Then <span class="math inline">\(\operatorname{conv}(S)\)</span> is a <strong>rational polyhedron</strong>. Moreover, if <span class="math inline">\(S \neq \emptyset\)</span> and <span class="math inline">\(c^\top x\)</span> is bounded below on <span class="math inline">\(S\)</span>, the MILP attains its minimum at a vertex of <span class="math inline">\(\operatorname{conv}(S)\)</span> (which lies in <span class="math inline">\(S\)</span>).</p>
 </div>
-<p>Meyer’s Theorem implies that every rational MILP is mathematically equivalent to a finite linear program over <span class="math inline">\(\operatorname{conv}(S) = \{ x \in \mathbb{R}^n : \tilde{A}x \le \tilde{b} \}\)</span>. The barrier is purely combinatorial: for <span class="math inline">\(\mathcal{NP}\)</span>-hard problems (including multi-period capital budgeting with knapsacks and fixed charges), describing <span class="math inline">\(\operatorname{conv}(S)\)</span> in the original space <span class="math inline">\(\mathbb{R}^n\)</span> typically requires exponentially many inequalities. Practical MILP theory therefore aims not to write down all of <span class="math inline">\(\operatorname{conv}(S)\)</span> up front, but to approximate it tightly <em>around the optimal face</em>—using either cutting planes in <span class="math inline">\(\mathbb{R}^n\)</span> or lifted formulations in a higher-dimensional space (Section 4).</p>
+<p>Meyer’s Theorem implies that every rational MILP is mathematically equivalent to a finite linear program over <span class="math inline">\(\operatorname{conv}(S) = \{ x \in \mathbb{R}^n : \tilde{A}x \le \tilde{b} \}\)</span>. The barrier is purely combinatorial: for <span class="math inline">\(\mathcal{NP}\)</span>-hard problems (including multi-period capital budgeting with knapsacks and fixed charges), describing <span class="math inline">\(\operatorname{conv}(S)\)</span> in the original space <span class="math inline">\(\mathbb{R}^n\)</span> typically requires exponentially many inequalities. Practical MILP theory therefore aims not to write down all of <span class="math inline">\(\operatorname{conv}(S)\)</span> up front, but to approximate it tightly <em>around the optimal face</em>—using either cutting planes in <span class="math inline">\(\mathbb{R}^n\)</span> or lifted formulations in a higher-dimensional space (<a href="#sec-valid-inequalities" class="quarto-xref">Section 5.4</a>).</p>
 </section>
 <section id="integral-polyhedra-and-total-unimodularity" class="level3" data-number="5.3.3">
 <h3 data-number="5.3.3" class="anchored" data-anchor-id="integral-polyhedra-and-total-unimodularity"><span class="header-section-number">5.3.3</span> Integral Polyhedra and Total Unimodularity</h3>
@@ -4005,7 +4008,7 @@ B^{-1} \;=\; \frac{1}{\det(B)} \operatorname{adj}(B) \;\in\; \mathbb{Z}^{m \time
 <h4 data-number="5.3.3.1" class="anchored" data-anchor-id="why-models-0-1a-and-1b-break-total-unimodularity"><span class="header-section-number">5.3.3.1</span> Why Models 0, 1a, and 1b Break Total Unimodularity</h4>
 <p>Canonical TU families include node–arc incidence matrices of directed networks (every column has at most one <span class="math inline">\(+1\)</span> and one <span class="math inline">\(-1\)</span>) and matrices with the consecutive-ones property. In our capital budgeting hierarchy, isolated constraint blocks—such as the at-most-once and deadline rows <span class="math inline">\(\sum_{t \le \bar{t}_i} x_{i,t} \le 1\)</span>—are clean and integral on their own. However, three structural features push Models 0, 1a, and 1b far outside the TU regime:</p>
 <ol type="1">
-<li><strong>Non-unit CapEx weights <span class="math inline">\(C_{i,t}\)</span> (Knapsack Structure):</strong> Both the ring-fenced reserve balances and the regional volume thresholds <span class="math inline">\(\sum_i C_{i,t} w_{i,t} \ge Q_{m,t} z_{m,t}\)</span> carry heterogeneous dollar coefficients rather than <span class="math inline">\(\{-1, 0, +1\}\)</span>. Fractional knapsack vertices appear immediately—accounting for the <code>$14.4M</code> root LP gap already present in decoupled Model 1a.</li>
+<li><strong>Non-unit CapEx weights <span class="math inline">\(C_{i,t}\)</span> (Knapsack Structure):</strong> Both the ring-fenced reserve balances and the regional volume thresholds <span class="math inline">\(\sum_i C_{i,t} w_{i,t} \ge Q_{m,t} z_{m,t}\)</span> carry heterogeneous dollar coefficients rather than <span class="math inline">\(\{-1, 0, +1\}\)</span>. Fractional knapsack vertices appear immediately—producing a $14.41M root LP gap even inside decoupled Model 1a.</li>
 <li><strong>Non-unit Participation Threshold (<span class="math inline">\(K_{\min} = 3\)</span>):</strong> The multi-campus row <span class="math inline">\(\sum_{e} y_{e,m,t} - K_{\min} z_{m,t} \ge 0\)</span> introduces a <span class="math inline">\(-3\)</span> entry, allowing fractional vertices such as <span class="math inline">\(z_{m,t} = 1/3\)</span> or <span class="math inline">\(2/3\)</span> when only one or two campuses are active.</li>
 <li><strong>Continuous–Binary Financial Coupling:</strong> Compound reserve interest <span class="math inline">\((1 + r_s)\)</span> and bulk discount fractions <span class="math inline">\(d_m \in (0,1)\)</span> couple continuous reserve trajectories <span class="math inline">\(s_{e,t}\)</span> and emergency calls <span class="math inline">\(b_{e,t}\)</span> to binary replacement and bundling decisions.</li>
 </ol>
@@ -4013,8 +4016,8 @@ B^{-1} \;=\; \frac{1}{\det(B)} \operatorname{adj}(B) \;\in\; \mathbb{Z}^{m \time
 </section>
 </section>
 </section>
-<section id="valid-inequalities-facets-cutting-planes-and-lifted-formulations" class="level2" data-number="5.4">
-<h2 data-number="5.4" class="anchored" data-anchor-id="valid-inequalities-facets-cutting-planes-and-lifted-formulations"><span class="header-section-number">5.4</span> 4. Valid Inequalities, Facets, Cutting Planes, and Lifted Formulations</h2>
+<section id="sec-valid-inequalities" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="sec-valid-inequalities"><span class="header-section-number">5.4</span> Valid Inequalities, Facets, Cutting Planes, and Lifted Formulations</h2>
 <p>Because Models 0, 1a, and 1b are not totally unimodular, the natural LP relaxation <span class="math inline">\(P\)</span> strictly contains <span class="math inline">\(\operatorname{conv}(S)\)</span>. Strengthening a formulation means adding linear inequalities—either directly in the original variable space <span class="math inline">\(\mathbb{R}^n\)</span> or in a higher-dimensional lifted space—that slice away fractional vertices of <span class="math inline">\(P\)</span> without removing a single point of <span class="math inline">\(S\)</span>.</p>
 <section id="valid-inequalities-faces-and-facets" class="level3" data-number="5.4.1">
 <h3 data-number="5.4.1" class="anchored" data-anchor-id="valid-inequalities-faces-and-facets"><span class="header-section-number">5.4.1</span> Valid Inequalities, Faces, and Facets</h3>
@@ -4032,7 +4035,7 @@ F \;=\; \{ x \in Q : \pi^\top x = \pi_0 \},
 <div id="thm-minimal-description" class="theorem">
 <p><span class="theorem-title"><strong>Theorem 6 (Minimal Complete Description)</strong></span> Let <span class="math inline">\(Q = \operatorname{conv}(S) \subseteq \mathbb{R}^n\)</span> be a full-dimensional rational polyhedron. Every facet of <span class="math inline">\(Q\)</span> is defined by a valid inequality that is unique up to positive scalar multiplication, and the collection of all facet-defining inequalities (one per facet) forms the unique minimal complete linear description of <span class="math inline">\(\operatorname{conv}(S)\)</span>.</p>
 </div>
-<p>In practical modeling, facet-defining inequalities are the gold standard: they cannot be dominated by any other valid inequality or implied by any combination of others. For instance, on the single-cell fixed-charge set <span class="math inline">\(S_{e,m,t} = \{ (x, y) \in \{0,1\}^{k+1} : x_i \le y \;\forall i \}\)</span> from Section 3, each disaggregated inequality <span class="math inline">\(x_i \le y\)</span> is satisfied tightly by <span class="math inline">\(k+1\)</span> affinely independent binary points (<span class="math inline">\(y = x_i = 0\)</span> with <span class="math inline">\(x_j = 0\)</span>, plus <span class="math inline">\(y = x_i = 1\)</span> with arbitrary <span class="math inline">\(x_j \in \{0,1\}\)</span> for <span class="math inline">\(j \neq i\)</span>)—proving it is facet-defining for <span class="math inline">\(\operatorname{conv}(S_{e,m,t})\)</span>. The aggregate inequality <span class="math inline">\(\sum_i x_i \le k\,y\)</span> is tight only at <span class="math inline">\((0,\dots,0,0)\)</span> and <span class="math inline">\((1,\dots,1,1)\)</span> (dimension <span class="math inline">\(1 &lt; k\)</span>), so it is strictly dominated whenever <span class="math inline">\(k \ge 2\)</span>.</p>
+<p>In practical modeling, facet-defining inequalities are the gold standard: they cannot be dominated by any other valid inequality or implied by any combination of others. For instance, on the single-cell fixed-charge set <span class="math inline">\(S_{e,m,t} = \{ (x, y) \in \{0,1\}^{k+1} : x_i \le y \;\forall i \}\)</span> from <a href="#sec-lp-to-milp" class="quarto-xref">Section 5.3</a>, each disaggregated inequality <span class="math inline">\(x_i \le y\)</span> is satisfied tightly by <span class="math inline">\(k+1\)</span> affinely independent binary points (<span class="math inline">\(y = x_i = 0\)</span> with <span class="math inline">\(x_j = 0\)</span>, plus <span class="math inline">\(y = x_i = 1\)</span> with arbitrary <span class="math inline">\(x_j \in \{0,1\}\)</span> for <span class="math inline">\(j \neq i\)</span>)—proving it is facet-defining for <span class="math inline">\(\operatorname{conv}(S_{e,m,t})\)</span>. The aggregate inequality <span class="math inline">\(\sum_i x_i \le k\,y\)</span> is tight only at <span class="math inline">\((0,\dots,0,0)\)</span> and <span class="math inline">\((1,\dots,1,1)\)</span> (dimension <span class="math inline">\(1 &lt; k\)</span>), so it is strictly dominated whenever <span class="math inline">\(k \ge 2\)</span>.</p>
 </section>
 <section id="the-separation-problem-and-cutting-planes" class="level3" data-number="5.4.2">
 <h3 data-number="5.4.2" class="anchored" data-anchor-id="the-separation-problem-and-cutting-planes"><span class="header-section-number">5.4.2</span> The Separation Problem and Cutting Planes</h3>
@@ -4099,7 +4102,7 @@ x_i + \sum_{j \in N_{\mathbb{Z}}} \bar{a}_{ij} x_j + \sum_{k \in N_{\mathbb{R}}}
 <p><span class="math display">\[
 \operatorname{proj}_x(Q) \;=\; \{ x \in \mathbb{R}^n : \exists w \in \mathbb{R}^q \text{ such that } (x, w) \in Q \},
 \]</span></p>
-<p>satisfies <span class="math inline">\(\operatorname{conv}(S) \subseteq \operatorname{proj}_x(Q) \subsetneq P\)</span>. By Farkas’ Lemma (Section 2), if <span class="math inline">\(Q = \{ (x, w) : A x + G w \le b \}\)</span>, then <span class="math inline">\(x \in \operatorname{proj}_x(Q)\)</span> if and only if <span class="math inline">\(u^\top (Ax - b) \le 0\)</span> for every extreme ray <span class="math inline">\(u \ge 0\)</span> of the <strong>projection cone</strong> <span class="math inline">\(\{ u \ge 0 : G^\top u = 0 \}\)</span>. A polynomial number of inequalities in the lifted space <span class="math inline">\((x, w)\)</span> can therefore project down to exponentially many facets in <span class="math inline">\(x\)</span>-space.</p>
+<p>satisfies <span class="math inline">\(\operatorname{conv}(S) \subseteq \operatorname{proj}_x(Q) \subsetneq P\)</span>. By Farkas’ Lemma (<a href="#sec-lp-duality" class="quarto-xref">Section 5.2</a>), if <span class="math inline">\(Q = \{ (x, w) : A x + G w \le b \}\)</span>, then <span class="math inline">\(x \in \operatorname{proj}_x(Q)\)</span> if and only if <span class="math inline">\(u^\top (Ax - b) \le 0\)</span> for every extreme ray <span class="math inline">\(u \ge 0\)</span> of the <strong>projection cone</strong> <span class="math inline">\(\{ u \ge 0 : G^\top u = 0 \}\)</span>. A polynomial number of inequalities in the lifted space <span class="math inline">\((x, w)\)</span> can therefore project down to exponentially many facets in <span class="math inline">\(x\)</span>-space.</p>
 <section id="mccormick-envelope-for-binary-products" class="level4" data-number="5.4.3.1">
 <h4 data-number="5.4.3.1" class="anchored" data-anchor-id="mccormick-envelope-for-binary-products"><span class="header-section-number">5.4.3.1</span> McCormick Envelope for Binary Products</h4>
 <p>The simplest lifted object is the linearization of a bilinear product <span class="math inline">\(w = x z\)</span> of two binary variables <span class="math inline">\(x, z \in \{0, 1\}\)</span>. Multiplying the bound factors <span class="math inline">\(x \ge 0\)</span>, <span class="math inline">\(1 - x \ge 0\)</span>, <span class="math inline">\(z \ge 0\)</span>, and <span class="math inline">\(1 - z \ge 0\)</span> pairwise and substituting <span class="math inline">\(w \leftarrow x z\)</span> yields the four <strong>McCormick inequalities</strong>:</p>
@@ -4119,9 +4122,9 @@ x(1 - z) \ge 0        &amp;\implies w \le x, \\
 <p>Model 1b uses RLT twice to tighten the regional procurement triggers without changing a single integer solution:</p>
 <ol type="1">
 <li><strong>Volume Threshold Linearization (<span class="math inline">\(w_{i,t} = x_{i,t} z_{m,t}\)</span>):</strong> Rather than linking the volume threshold directly to <span class="math inline">\(x_{i,t}\)</span> (<span class="math inline">\(\sum_{i \in I_m} C_{i,t} x_{i,t} \ge Q_{m,t} z_{m,t}\)</span>), multiplying by <span class="math inline">\(z_{m,t}\)</span> and linearizing yields <span class="math inline">\(\sum_{i \in I_m} C_{i,t} w_{i,t} \ge Q_{m,t} z_{m,t}\)</span>. Because <span class="math inline">\(w_{i,t} \le x_{i,t}\)</span>, this dominates the naive row whenever <span class="math inline">\(z_{m,t} \in (0, 1)\)</span>. Moreover, because <span class="math inline">\(\delta_{i,t} &gt; 0\)</span> makes larger <span class="math inline">\(w_{i,t}\)</span> strictly preferable in both the objective and the reserve balance, the lower McCormick bound <span class="math inline">\(w_{i,t} \ge x_{i,t} + z_{m,t} - 1\)</span> is automatically satisfied at optimality and can be omitted—removing <span class="math inline">\(N \times T\)</span> rows with zero loss of exactness.</li>
-<li><strong>Participation Threshold Linearization (<span class="math inline">\(u_{e,m,t} = y_{e,m,t} z_{m,t}\)</span>):</strong> Multiplying the mobilization linking rows (<span class="math inline">\(x_{i,t} \le y_{e,m,t}\)</span> and <span class="math inline">\(y_{e,m,t} \le \sum_{i \in I_{e,m}} x_{i,t}\)</span>) and the multi-campus threshold (<span class="math inline">\(\sum_{e \in \mathcal{E}_m} y_{e,m,t} \ge K_{\min,m}\)</span>) by <span class="math inline">\(z_{m,t}\)</span> yields the lifted system: <span class="math display">\[
-w_{i,t} \le u_{e,m,t}, \qquad u_{e,m,t} \le y_{e,m,t}, \qquad u_{e,m,t} \le z_{m,t}, \qquad u_{e,m,t} \le \sum_{i \in I_{e,m}} w_{i,t}, \qquad \sum_{e \in \mathcal{E}_m} u_{e,m,t} \ge K_{\min,m} z_{m,t}.
-\]</span> The polyhedral payoff is immediate. Suppose in a given trade-year only two campuses are active (<span class="math inline">\(y_{e_1,m,t} = y_{e_2,m,t} = 1\)</span>, and <span class="math inline">\(y_{e,m,t} = 0\)</span> for all other <span class="math inline">\(e\)</span>) while <span class="math inline">\(K_{\min,m} = 3\)</span>. Under the naive row <span class="math inline">\(\sum_e y_{e,m,t} \ge 3 z_{m,t}\)</span>, the LP relaxation can set <span class="math inline">\(z_{m,t} = 2/3\)</span> and collect two-thirds of the bulk discount illegally. Under the RLT system, <span class="math inline">\(u_{e,m,t} \le y_{e,m,t} = 0\)</span> for all inactive campuses and <span class="math inline">\(u_{e,m,t} \le z_{m,t}\)</span> for the two active campuses, forcing <span class="math display">\[
+<li><strong>Participation Threshold Linearization (<span class="math inline">\(u_{e,m,t} = y_{e,m,t} z_{m,t}\)</span>):</strong> Multiplying the mobilization linking rows (<span class="math inline">\(x_{i,t} \le y_{e(i),m(i),t}\)</span> and <span class="math inline">\(y_{e,m,t} \le \sum_{i \in I_{e,m}} x_{i,t}\)</span>) and the multi-campus threshold (<span class="math inline">\(\sum_{e \in \mathcal{E}_m} y_{e,m,t} \ge K_{\min}\)</span>) by <span class="math inline">\(z_{m,t}\)</span> yields the lifted system: <span class="math display">\[
+w_{i,t} \le u_{e(i),m(i),t} \;\; (\forall i \in I), \qquad u_{e,m,t} \le y_{e,m,t}, \qquad u_{e,m,t} \le z_{m,t}, \qquad u_{e,m,t} \le \sum_{i \in I_{e,m}} w_{i,t}, \qquad \sum_{e \in \mathcal{E}_m} u_{e,m,t} \ge K_{\min} z_{m,t}.
+\]</span> The polyhedral payoff is immediate. Suppose in a given trade-year only two campuses are active (<span class="math inline">\(y_{e_1,m,t} = y_{e_2,m,t} = 1\)</span>, and <span class="math inline">\(y_{e,m,t} = 0\)</span> for all other <span class="math inline">\(e\)</span>) while <span class="math inline">\(K_{\min} = 3\)</span>. Under the naive row <span class="math inline">\(\sum_e y_{e,m,t} \ge 3 z_{m,t}\)</span>, the LP relaxation can set <span class="math inline">\(z_{m,t} = 2/3\)</span> and collect two-thirds of the bulk discount illegally. Under the RLT system, <span class="math inline">\(u_{e,m,t} \le y_{e,m,t} = 0\)</span> for all inactive campuses and <span class="math inline">\(u_{e,m,t} \le z_{m,t}\)</span> for the two active campuses, forcing <span class="math display">\[
 3 z_{m,t} \;\le\; \sum_{e \in \mathcal{E}_m} u_{e,m,t} \;\le\; 2 z_{m,t} \quad \Longrightarrow \quad z_{m,t} \;=\; 0
 \]</span> directly in the LP relaxation.</li>
 </ol>
@@ -4129,12 +4132,12 @@ w_{i,t} \le u_{e,m,t}, \qquad u_{e,m,t} \le y_{e,m,t}, \qquad u_{e,m,t} \le z_{m
 </section>
 <section id="problem-specific-value-function-cuts" class="level3" data-number="5.4.4">
 <h3 data-number="5.4.4" class="anchored" data-anchor-id="problem-specific-value-function-cuts"><span class="header-section-number">5.4.4</span> Problem-Specific Value-Function Cuts</h3>
-<p>Finally, valid inequalities need not come solely from algebraic rounding or RLT products; they can also inject exact integer information from tractable subproblems. In Model 1b, solving each campus <span class="math inline">\(e\)</span> independently as a small MILP under zero discounts (<span class="math inline">\(J_e^{\mathrm{solo}}\)</span>) and unconditional discounts (<span class="math inline">\(J_e^{\mathrm{all\text{-}disc}}\)</span>) generates the 24-row <strong>Dominated Entity-Floor</strong> and <strong>Solo-Anchor</strong> inequalities. Each row is a valid linear inequality for the full coupled integer hull <span class="math inline">\(\operatorname{conv}(S)\)</span> that simultaneously captures the combined effect of thousands of single-campus knapsack and mobilization cuts—jumping the root LP bound of Model 1b from <code>-$71.505M</code> to <code>-$54.878M</code> in under two seconds before branch-and-bound even starts.</p>
-<p>Even with tight cuts and lifted variables, however, a gap typically remains between the sharpened LP relaxation and the integer optimum. Closing that last stretch—and exploiting the block-angular structure of the 24 campuses—is the domain of <strong>branch-and-cut</strong> and <strong>decomposition</strong>, developed in Section 5.</p>
+<p>Finally, valid inequalities need not come solely from algebraic rounding or RLT products; they can also inject exact integer information from tractable subproblems. In Model 1b, solving each campus <span class="math inline">\(e\)</span> independently as a small MILP under unconditional regional discounts (<span class="math inline">\(J_e^{\mathrm{all\text{-}disc}}\)</span>) generates the 24-row <strong>Dominated Entity-Floor</strong> inequalities. Each row is a valid linear inequality for the full coupled integer hull <span class="math inline">\(\operatorname{conv}(S)\)</span> that simultaneously captures the combined effect of thousands of single-campus knapsack and mobilization cuts—jumping the root LP bound of Model 1b from -$71.505M to -$54.878M in under two seconds before branch-and-bound even starts.</p>
+<p>Even with tight cuts and lifted variables, however, a gap typically remains between the sharpened LP relaxation and the integer optimum. Closing that last stretch—and exploiting the block-angular structure of the 24 campuses—is the domain of <strong>branch-and-cut</strong> and <strong>decomposition</strong>, developed in <a href="#sec-branch-and-cut" class="quarto-xref">Section 5.5</a>.</p>
 </section>
 </section>
-<section id="branch-and-cut-mechanics-and-decomposition-for-block-angular-milps" class="level2" data-number="5.5">
-<h2 data-number="5.5" class="anchored" data-anchor-id="branch-and-cut-mechanics-and-decomposition-for-block-angular-milps"><span class="header-section-number">5.5</span> 5. Branch-and-Cut Mechanics and Decomposition for Block-Angular MILPs</h2>
+<section id="sec-branch-and-cut" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="sec-branch-and-cut"><span class="header-section-number">5.5</span> Branch-and-Cut Mechanics and Decomposition for Block-Angular MILPs</h2>
 <p>Even after sharpening a formulation with RLT lifting, valid inequalities, and presolve reductions, a positive integrality gap <span class="math inline">\(z_{\mathrm{LP}}^* &lt; z_{\mathrm{MILP}}^*\)</span> typically remains. Closing that final stretch relies on two complementary engines: <strong>branch-and-cut</strong> (the general-purpose search framework inside solvers like HiGHS) and <strong>structural decomposition</strong> (exploiting block-angular sparsity so the solver never treats a loosely coupled portfolio as an opaque monolith).</p>
 <section id="branch-and-bound-and-branch-and-cut" class="level3" data-number="5.5.1">
 <h3 data-number="5.5.1" class="anchored" data-anchor-id="branch-and-bound-and-branch-and-cut"><span class="header-section-number">5.5.1</span> Branch-and-Bound and Branch-and-Cut</h3>
@@ -4160,10 +4163,10 @@ S^{(k, +)} \;=\; S^{(k)} \cap \{ x : x_j \ge \lceil x_j^{(k)} \rceil \}.
 <section id="why-branching-order-dominates-runtime" class="level4" data-number="5.5.1.1">
 <h4 data-number="5.5.1.1" class="anchored" data-anchor-id="why-branching-order-dominates-runtime"><span class="header-section-number">5.5.1.1</span> Why Branching Order Dominates Runtime</h4>
 <p>In principle, any fractional variable <span class="math inline">\(x_j\)</span> is a valid branching candidate; in practice, the choice of <span class="math inline">\(j\)</span> controls whether the tree explores 50 nodes or <span class="math inline">\(10^7\)</span> nodes. Modern solvers select <span class="math inline">\(j\)</span> using <strong>strong branching</strong> and <strong>pseudocost (reliability) branching</strong>: for a set of candidate fractional variables, the solver temporarily solves (or runs a limited number of dual-Simplex pivots on) both child LPs to measure the actual bound improvements <span class="math inline">\(\Delta_j^-\)</span> and <span class="math inline">\(\Delta_j^+\)</span>, then branches on the variable maximizing a combined score such as <span class="math inline">\(\max(\Delta_j^-, \epsilon) \cdot \max(\Delta_j^+, \epsilon)\)</span>.</p>
-<p>This mechanic explains the bottleneck observed in the Model 1b HiGHS log:</p>
+<p>This mechanic explains both the initial bottleneck and the warm-start breakthrough observed in our Model 1b HiGHS traces:</p>
 <ul>
-<li><strong>Flat branching sensitivity on <span class="math inline">\(x_{i,t}\)</span>:</strong> Model 1b contains over 2,600 surviving system binaries <span class="math inline">\(x_{i,t}\)</span>, many of which are near-substitutes within a campus or trade-year. Testing hundreds of <span class="math inline">\(x_{i,t}\)</span> candidates consumed <strong>70.2%</strong> (<code>151,714 / 216,041</code>) of all LP iterations in strong branching while advancing only 111 nodes in 60 seconds.</li>
-<li><strong>High leverage on <span class="math inline">\(z_{m,t}\)</span>:</strong> By contrast, the 20 regional bundle triggers <span class="math inline">\(z_{m,t}\)</span> sit at the top of the dependency hierarchy. Fixing <span class="math inline">\(z_{m,t} = 0\)</span> immediately forces <span class="math inline">\(w_{i,t} = 0\)</span> and <span class="math inline">\(u_{e,m,t} = 0\)</span> across all 24 campuses for that trade-year; fixing <span class="math inline">\(z_{m,t} = 1\)</span> activates the full regional volume and participation constraints. Branching on a few high-impact structural decisions shrinks the search tree exponentially faster than branching on low-level system schedules.</li>
+<li><strong>Flat branching sensitivity on <span class="math inline">\(x_{i,t}\)</span>:</strong> Model 1b retains nearly 2,700 surviving system binaries <span class="math inline">\(x_{i,t}\)</span> after presolve, many of which are near-substitutes within a campus or trade-year. Running cold without a strong incumbent, strong branching consumed <strong>40.6%</strong> (235,472 / 580,406) of all LP iterations—spending 38.2 s on Nodes 1–3 alone and stalling at a 1.41% gap after 120 s.</li>
+<li><strong>High leverage on <span class="math inline">\(z_{m,t}\)</span> and root warm-starting:</strong> By contrast, the 20 regional bundle triggers <span class="math inline">\(z_{m,t}\)</span> sit at the top of the dependency hierarchy. Fixing <span class="math inline">\(z_{m,t} = 0\)</span> forces <span class="math inline">\(w_{i,t} = 0\)</span> and <span class="math inline">\(u_{e,m,t} = 0\)</span> across all 24 campuses for that trade-year; fixing <span class="math inline">\(z_{m,t} = 1\)</span> activates the regional thresholds. Polishing a scouted wave schedule <span class="math inline">\(z\)</span> and injecting it as an initial incumbent at <span class="math inline">\(t = 0\)</span> lifted root reduced-cost fixing nearly tenfold (from 0.8% to 6.8% of binaries eliminated at the root restart) and certified global optimality to 0.0099% in <strong>95.6 s</strong> across 1,163 nodes.</li>
 </ul>
 </section>
 </section>
@@ -4179,8 +4182,8 @@ S^{(k, +)} \;=\; S^{(k)} \cap \{ x : x_j \ge \lceil x_j^{(k)} \rceil \}.
 </ol>
 <p>Crucially, <strong>conditioned on any fixed wave vector <span class="math inline">\(\bar{z} \in \{0,1\}^{MT}\)</span></strong>, the bilinear terms vanish (<span class="math inline">\(w_{i,t} = \bar{z}_{m(i),t}\, x_{i,t}\)</span> and <span class="math inline">\(u_{e,m,t} = \bar{z}_{m,t}\, y_{e,m,t}\)</span>), leaving a pure block-angular MILP with 24 independent campus blocks coupled by at most <span class="math inline">\(2 \sum_{m,t} \bar{z}_{m,t}\)</span> active regional threshold rows (typically 12–16 rows). Three classical decomposition paradigms exploit exactly this geometry.</p>
 </section>
-<section id="lagrangian-relaxation-dual-decomposition" class="level3" data-number="5.5.3">
-<h3 data-number="5.5.3" class="anchored" data-anchor-id="lagrangian-relaxation-dual-decomposition"><span class="header-section-number">5.5.3</span> 1. Lagrangian Relaxation (Dual Decomposition)</h3>
+<section id="sec-lagrangian" class="level3" data-number="5.5.3">
+<h3 data-number="5.5.3" class="anchored" data-anchor-id="sec-lagrangian"><span class="header-section-number">5.5.3</span> Lagrangian Relaxation (Dual Decomposition)</h3>
 <p>Consider a block-angular MILP with independent feasible blocks <span class="math inline">\(v_e \in S_e\)</span> coupled by linear linking constraints <span class="math inline">\(\sum_{e \in \mathcal{E}} D_e v_e \ge h\)</span>:</p>
 <p><span class="math display">\[
 z_{\mathrm{MILP}}^* \;=\; \min \left\{ \sum_{e \in \mathcal{E}} c_e^\top v_e \;:\; \sum_{e \in \mathcal{E}} D_e v_e \ge h, \;\; v_e \in S_e \;\;\forall e \in \mathcal{E} \right\}.
@@ -4188,37 +4191,137 @@ z_{\mathrm{MILP}}^* \;=\; \min \left\{ \sum_{e \in \mathcal{E}} c_e^\top v_e \;:
 <p><em>(In Model 1b, this exact form holds directly for any fixed <span class="math inline">\(\bar{z}\)</span>, or for free <span class="math inline">\(z\)</span> via variable splitting—giving each campus a local copy <span class="math inline">\(z^{(e)}\)</span> and adding consensus constraints <span class="math inline">\(z^{(e)} = z\)</span>.)</em></p>
 <p>Introducing nonnegative multipliers <span class="math inline">\(\mu \in \mathbb{R}^q_+\)</span> on the linking constraints and moving them into the objective yields the <strong>Lagrangian dual function</strong>:</p>
 <p><span class="math display">\[
-L(\mu) \;=\; \mu^\top h \;+\; \sum_{e \in \mathcal{E}} \min_{v_e \in S_e} \left( c_e - D_e^\top \mu \right)^\top v_e.
+g(\mu) \;=\; \mu^\top h \;+\; \sum_{e \in \mathcal{E}} \min_{v_e \in S_e} \left( c_e - D_e^\top \mu \right)^\top v_e.
 \]</span></p>
-<p>Two properties make <span class="math inline">\(L(\mu)\)</span> extraordinarily powerful:</p>
+<p>Two properties make <span class="math inline">\(g(\mu)\)</span> extraordinarily powerful:</p>
 <ul>
-<li><strong>Complete Decoupling:</strong> Evaluating <span class="math inline">\(L(\mu)\)</span> splits into <span class="math inline">\(|\mathcal{E}|\)</span> completely independent single-campus MILPs—retaining every campus’s exact integrality, mobilization fees, and ring-fenced reserves—which solve in well under a second total across all 24 VA campuses.</li>
-<li><strong>Tightness Beyond the LP Relaxation:</strong> Because <span class="math inline">\(L(\mu)\)</span> is a pointwise infimum of affine functions of <span class="math inline">\(\mu\)</span>, it is concave and piecewise linear, and weak duality guarantees <span class="math inline">\(L(\mu) \le z_{\mathrm{MILP}}^*\)</span> for every <span class="math inline">\(\mu \ge 0\)</span>. Maximizing <span class="math inline">\(L(\mu)\)</span> (via subgradient ascent, bundle methods, or cutting planes) solves the <strong>Lagrangian dual</strong> <span class="math inline">\(z_{\mathrm{LD}}^* = \max_{\mu \ge 0} L(\mu)\)</span>, whose exact polyhedral value is characterized by Geoffrion’s Theorem.</li>
+<li><strong>Complete Decoupling:</strong> Evaluating <span class="math inline">\(g(\mu)\)</span> splits into <span class="math inline">\(|\mathcal{E}|\)</span> completely independent single-campus MILPs—retaining every campus’s exact integrality, mobilization fees, and ring-fenced reserves—which solve in well under a second total across all 24 VA campuses.</li>
+<li><strong>Tightness Beyond the LP Relaxation:</strong> Because <span class="math inline">\(g(\mu)\)</span> is a pointwise infimum of affine functions of <span class="math inline">\(\mu\)</span>, it is concave and piecewise linear, and weak duality guarantees <span class="math inline">\(g(\mu) \le z_{\mathrm{MILP}}^*\)</span> for every <span class="math inline">\(\mu \ge 0\)</span>. Maximizing <span class="math inline">\(g(\mu)\)</span> (via subgradient ascent, bundle methods, or cutting planes) solves the <strong>Lagrangian dual</strong> <span class="math inline">\(z_{\mathrm{LD}}^* = \max_{\mu \ge 0} g(\mu)\)</span>, whose exact polyhedral value is characterized by Geoffrion’s Theorem.</li>
 </ul>
 <div id="thm-geoffrion" class="theorem">
 <p><span class="theorem-title"><strong>Theorem 7 (Geoffrion, 1974)</strong></span> Assume each <span class="math inline">\(S_e = P_e \cap (\mathbb{Z}^{p_e} \times \mathbb{R}^{n_e - p_e})\)</span> is defined by rational data and is bounded (or satisfies standard recession conditions). Then the optimal value of the Lagrangian dual equals the optimal value of the linear program obtained by replacing each subproblem with its <strong>exact convex hull</strong>:</p>
 <p><span class="math display">\[
-z_{\mathrm{LD}}^* \;=\; \max_{\mu \ge 0} L(\mu) \;=\; \min \left\{ \sum_{e \in \mathcal{E}} c_e^\top v_e \;:\; \sum_{e \in \mathcal{E}} D_e v_e \ge h, \;\; v_e \in \operatorname{conv}(S_e) \;\;\forall e \in \mathcal{E} \right\}.
+z_{\mathrm{LD}}^* \;=\; \max_{\mu \ge 0} g(\mu) \;=\; \min \left\{ \sum_{e \in \mathcal{E}} c_e^\top v_e \;:\; \sum_{e \in \mathcal{E}} D_e v_e \ge h, \;\; v_e \in \operatorname{conv}(S_e) \;\;\forall e \in \mathcal{E} \right\}.
 \]</span></p>
 </div>
 <div class="proof">
-<p><span class="proof-title"><em>Proof</em>. </span><em>(Sketch.)</em> Because linear minimization over <span class="math inline">\(S_e\)</span> and over <span class="math inline">\(\operatorname{conv}(S_e)\)</span> coincide, <span class="math inline">\(L(\mu) = \mu^\top h + \sum_e \min_{v_e \in \operatorname{conv}(S_e)} (c_e - D_e^\top \mu)^\top v_e\)</span>. By Meyer’s Theorem (Section 3), each <span class="math inline">\(\operatorname{conv}(S_e)\)</span> is a rational polyhedron, so the right-hand side is an LP over <span class="math inline">\(\prod_e \operatorname{conv}(S_e)\)</span> intersected with <span class="math inline">\(\sum_e D_e v_e \ge h\)</span>. Applying LP strong duality (Section 2) to the linking constraints yields equality with <span class="math inline">\(\max_{\mu \ge 0} L(\mu)\)</span>.</p>
+<p><span class="proof-title"><em>Proof</em>. </span><em>(Sketch.)</em> Because linear minimization over <span class="math inline">\(S_e\)</span> and over <span class="math inline">\(\operatorname{conv}(S_e)\)</span> coincide, <span class="math inline">\(g(\mu) = \mu^\top h + \sum_e \min_{v_e \in \operatorname{conv}(S_e)} (c_e - D_e^\top \mu)^\top v_e\)</span>. By Meyer’s Theorem (<a href="#sec-lp-to-milp" class="quarto-xref">Section 5.3</a>), each <span class="math inline">\(\operatorname{conv}(S_e)\)</span> is a rational polyhedron, so the right-hand side is an LP over <span class="math inline">\(\prod_e \operatorname{conv}(S_e)\)</span> intersected with <span class="math inline">\(\sum_e D_e v_e \ge h\)</span>. Applying LP strong duality (<a href="#sec-lp-duality" class="quarto-xref">Section 5.2</a>) to the linking constraints yields equality with <span class="math inline">\(\max_{\mu \ge 0} g(\mu)\)</span>.</p>
 </div>
 <p>Geoffrion’s Theorem pinpoints exactly when Lagrangian relaxation beats the monolithic LP relaxation:</p>
 <p><span class="math display">\[
 z_{\mathrm{LP}}^* \;\le\; z_{\mathrm{LD}}^* \;\le\; z_{\mathrm{MILP}}^*.
 \]</span></p>
-<p>If every subproblem <span class="math inline">\(P_e\)</span> has the <strong>integrality property</strong> (<span class="math inline">\(P_e = \operatorname{conv}(S_e)\)</span>, e.g., totally unimodular blocks), then <span class="math inline">\(z_{\mathrm{LD}}^* = z_{\mathrm{LP}}^*\)</span> and Lagrangian relaxation adds no bound strength. When the blocks lack the integrality property—as in Model 1</p>
+<p>If every subproblem <span class="math inline">\(P_e\)</span> has the <strong>integrality property</strong> (<span class="math inline">\(P_e = \operatorname{conv}(S_e)\)</span>, e.g., totally unimodular blocks), then <span class="math inline">\(z_{\mathrm{LD}}^* = z_{\mathrm{LP}}^*\)</span> and Lagrangian relaxation adds no bound strength. When the blocks lack the integrality property—as in Model 1b, where each campus feasible set <span class="math inline">\(S_e\)</span> embeds a multi-period knapsack with fixed mobilization charges—<span class="math inline">\(z_{\mathrm{LD}}^*\)</span> can strictly tighten the monolithic LP bound (<span class="math inline">\(z_{\mathrm{LP}}^* &lt; z_{\mathrm{LD}}^*\)</span>) without ever writing down the facets of <span class="math inline">\(\operatorname{conv}(S_e)\)</span> explicitly.</p>
+<p>The practical limitation of Lagrangian relaxation is <strong>primal recovery</strong>: even at an optimal multiplier <span class="math inline">\(\mu^*\)</span>, the decoupled campus schedules <span class="math inline">\(v_e^*(\mu^*) \in S_e\)</span> need not satisfy the relaxed regional thresholds <span class="math inline">\(\sum_{e \in \mathcal{E}} D_e v_e \ge h\)</span> simultaneously. Obtaining a certified integer optimum therefore requires pairing <span class="math inline">\(g(\mu)\)</span> with a primal repair heuristic or embedding the dual bound inside branch-and-bound.</p>
+</section>
+<section id="sec-dantzig-wolfe" class="level3" data-number="5.5.4">
+<h3 data-number="5.5.4" class="anchored" data-anchor-id="sec-dantzig-wolfe"><span class="header-section-number">5.5.4</span> Dantzig–Wolfe Decomposition and Branch-and-Price</h3>
+<p><strong>Dantzig–Wolfe decomposition</strong> is the primal (inner-approximation) counterpart of Lagrangian relaxation: instead of dualizing the linking constraints directly, it reformulates the problem over the convex hulls <span class="math inline">\(\operatorname{conv}(S_e)\)</span> using their extreme points.</p>
+<p>Assume each campus block <span class="math inline">\(S_e\)</span> is bounded (for example, by imposing a finite operational cap <span class="math inline">\(b_{e,t} \le B_e^{\max}\)</span> on emergency calls). By the Minkowski–Weyl theorem, <span class="math inline">\(\operatorname{conv}(S_e)\)</span> is a polytope generated by its finite set of extreme points <span class="math inline">\(\{ v_e^{(k)} : k \in \mathcal{K}_e \} \subseteq S_e\)</span>—each representing a complete, integer-feasible 5-year capital schedule for campus <span class="math inline">\(e\)</span>. Every point <span class="math inline">\(v_e \in \operatorname{conv}(S_e)\)</span> can therefore be written as a convex combination</p>
+<p><span class="math display">\[
+v_e \;=\; \sum_{k \in \mathcal{K}_e} \lambda_{e,k} v_e^{(k)}, \qquad \sum_{k \in \mathcal{K}_e} \lambda_{e,k} \;=\; 1, \qquad \lambda_{e,k} \;\ge\; 0.
+\]</span></p>
+<p>Substituting this representation into the block-angular problem yields the <strong>Dantzig–Wolfe Master Problem (MP)</strong>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+z_{\mathrm{DW}}^* \;=\; \min_{\lambda \ge 0} \quad &amp; \sum_{e \in \mathcal{E}} \sum_{k \in \mathcal{K}_e} \left(c_e^\top v_e^{(k)}\right) \lambda_{e,k} \\
+\text{subject to} \quad &amp; \sum_{e \in \mathcal{E}} \sum_{k \in \mathcal{K}_e} \left(D_e v_e^{(k)}\right) \lambda_{e,k} \;\ge\; h &amp;&amp; (\text{dual } \mu \in \mathbb{R}^q_+) \\
+&amp; \sum_{k \in \mathcal{K}_e} \lambda_{e,k} \;=\; 1 \qquad \forall e \in \mathcal{E} &amp;&amp; (\text{dual } \pi_e \in \mathbb{R}).
+\end{aligned}
+\]</span></p>
+<p>Because <span class="math inline">\(|\mathcal{K}_e|\)</span> grows exponentially with the number of systems on campus <span class="math inline">\(e\)</span>, the Master Problem is never enumerated in full. Instead, it is solved iteratively by <strong>column generation</strong>:</p>
+<ol type="1">
+<li><strong>Restricted Master Problem (RMP):</strong> Solve the LP above over a small active subset of candidate schedules <span class="math inline">\(\bar{\mathcal{K}}_e \subset \mathcal{K}_e\)</span> to obtain dual prices <span class="math inline">\((\mu, \pi)\)</span>—where <span class="math inline">\(\mu \ge 0\)</span> prices the regional volume and participation thresholds and <span class="math inline">\(\pi_e \in \mathbb{R}\)</span> is the convexity dual for campus <span class="math inline">\(e\)</span>.</li>
+<li><strong>Pricing Subproblems:</strong> For each campus <span class="math inline">\(e \in \mathcal{E}\)</span>, search for a missing schedule <span class="math inline">\(v_e \in S_e\)</span> with negative reduced cost by solving the single-campus MILP <span class="math display">\[
+\bar{c}_e^* \;=\; \min_{v_e \in S_e} \left( c_e - D_e^\top \mu \right)^\top v_e - \pi_e.
+\]</span></li>
+<li><strong>Optimality or Column Addition:</strong> If <span class="math inline">\(\bar{c}_e^* \ge 0\)</span> for every <span class="math inline">\(e \in \mathcal{E}\)</span>, KKT optimality (<a href="#sec-lp-duality" class="quarto-xref">Section 5.2</a>) certifies that no omitted schedule can improve the master LP, so the current RMP optimum solves the full MP. Otherwise, append each optimal schedule <span class="math inline">\(v_e^*\)</span> with <span class="math inline">\(\bar{c}_e^* &lt; 0\)</span> to <span class="math inline">\(\bar{\mathcal{K}}_e\)</span> and re-solve the RMP.</li>
+</ol>
+<p>Notice that the pricing objective <span class="math inline">\((c_e - D_e^\top \mu)^\top v_e\)</span> is identical to the Lagrangian subproblem in <a href="#sec-lagrangian" class="quarto-xref">Section 5.5.3</a>; by Geoffrion’s Theorem and LP strong duality, column generation converges to the exact same dual bound, <span class="math inline">\(z_{\mathrm{DW}}^* = z_{\mathrm{LD}}^* \ge z_{\mathrm{LP}}^*\)</span>, while automatically producing a primal convex combination of campus schedules. If the optimal weights <span class="math inline">\(\lambda_{e,k}^*\)</span> are fractional (blending two schedules on campus <span class="math inline">\(e\)</span>), embedding column generation inside branch-and-bound yields <strong>Branch-and-Price</strong>—branching on original structural variables (<span class="math inline">\(z_{m,t}\)</span> or <span class="math inline">\(x_{i,t}\)</span>) rather than on <span class="math inline">\(\lambda_{e,k}\)</span> so that branching restrictions pass cleanly into the single-campus pricing subproblems.</p>
+</section>
+<section id="sec-benders" class="level3" data-number="5.5.5">
+<h3 data-number="5.5.5" class="anchored" data-anchor-id="sec-benders"><span class="header-section-number">5.5.5</span> Benders Decomposition (Primal Partitioning)</h3>
+<p>Whereas Lagrangian relaxation and Dantzig–Wolfe decompose <strong>complicating constraints</strong>, <strong>Benders decomposition</strong> decomposes <strong>complicating variables</strong>. Consider a partitioned optimization problem whose first-stage decisions <span class="math inline">\(z \in Z\)</span> couple second-stage continuous recourse variables <span class="math inline">\(v \in \mathbb{R}^n_+\)</span>:</p>
+<p><span class="math display">\[
+z_{\mathrm{MILP}}^* \;=\; \min_{z \in Z} \left\{ f^\top z + \Phi(z) \right\}, \qquad \Phi(z) \;=\; \min_{v \ge 0} \left\{ c^\top v \;:\; W v \ge r - H z \right\}.
+\]</span></p>
+<p>Assume the dual polyhedron <span class="math inline">\(P_D = \{ u \in \mathbb{R}^m_+ : W^\top u \le c \}\)</span> is nonempty (so the subproblem is never unbounded below for any <span class="math inline">\(z\)</span>, which holds in our capital models because lifecycle costs and emergency penalties are bounded below). By Minkowski–Weyl, <span class="math inline">\(P_D\)</span> is generated by finitely many extreme points <span class="math inline">\(\{ u^{(p)} : p \in \mathcal{P} \}\)</span> and extreme rays <span class="math inline">\(\{ w^{(q)} : q \in \mathcal{Q} \}\)</span> of its recession cone <span class="math inline">\(\{ w \in \mathbb{R}^m_+ : W^\top w \le 0 \}\)</span>. Applying Farkas’ Lemma and LP strong duality (<a href="#sec-lp-duality" class="quarto-xref">Section 5.2</a>) to the subproblem yields two exact conditions:</p>
+<ul>
+<li><strong>Feasibility:</strong> The subproblem has a solution <span class="math inline">\(v \ge 0\)</span> if and only if <span class="math inline">\((r - H z)^\top w^{(q)} \le 0\)</span> for every extreme ray <span class="math inline">\(q \in \mathcal{Q}\)</span>.</li>
+<li><strong>Optimal value:</strong> Whenever feasible, <span class="math inline">\(\Phi(z) = \max_{p \in \mathcal{P}} (r - H z)^\top u^{(p)}\)</span>.</li>
+</ul>
+<p>Introducing a single scalar epigraph variable <span class="math inline">\(\eta \in \mathbb{R}\)</span> to represent <span class="math inline">\(\Phi(z)\)</span> projects the continuous variables <span class="math inline">\(v\)</span> out completely, producing the <strong>Benders Master Problem</strong>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{z \in Z,\; \eta \in \mathbb{R}} \quad &amp; f^\top z + \eta \\
+\text{subject to} \quad &amp; (r - H z)^\top w^{(q)} \;\le\; 0 &amp;&amp; \forall q \in \mathcal{Q} &amp;&amp; \text{(Feasibility cuts)} \\
+&amp; \eta \;\ge\; (r - H z)^\top u^{(p)} &amp;&amp; \forall p \in \mathcal{P} &amp;&amp; \text{(Optimality cuts).}
+\end{aligned}
+\]</span></p>
+<p>Rather than enumerating <span class="math inline">\(\mathcal{P}\)</span> and <span class="math inline">\(\mathcal{Q}\)</span> up front, Benders solves a relaxed master problem containing only a small subset of cuts, evaluates the LP subproblem at the candidate master solution <span class="math inline">\(\hat{z}\)</span>, and feeds back either a violated <strong>Farkas feasibility cut</strong> (if the subproblem is infeasible) or a violated <strong>dual optimality cut</strong> (if <span class="math inline">\(\hat{\eta} &lt; \Phi(\hat{z})\)</span>)—terminating with global optimality once <span class="math inline">\(\hat{\eta} \ge \Phi(\hat{z})\)</span>.</p>
+<p><strong>Scope limitation for Model 1b—and relevance for Models 2–3:</strong> Classical Benders relies on LP duality in the subproblem, which requires <span class="math inline">\(v\)</span> to be continuous. In Model 1b, fixing the 20 regional wave variables <span class="math inline">\(z_{m,t}\)</span> leaves binary campus decisions <span class="math inline">\((x_e, y_e)\)</span> inside the subproblem; dualizing only the subproblem’s LP relaxation produces cuts no stronger than the monolithic LP bound, so exact partitioning over <span class="math inline">\(z\)</span> requires <strong>Logic-Based Benders Decomposition (LBBD)</strong> or combinatorial no-good cuts. By contrast, when extending to two-stage robust or stochastic recourse (Models 2–3), second-stage reserve adjustments and emergency capital calls <span class="math inline">\((s_{e,t}, b_{e,t})\)</span> are purely continuous—putting classical Benders cuts directly in play.</p>
+</section>
+<section id="choosing-the-right-engine-for-model-1b" class="level3" data-number="5.5.6">
+<h3 data-number="5.5.6" class="anchored" data-anchor-id="choosing-the-right-engine-for-model-1b"><span class="header-section-number">5.5.6</span> Choosing the Right Engine for Model 1b</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 23%">
+<col style="width: 19%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Exploits</th>
+<th style="text-align: center;">Root Dual Bound</th>
+<th style="text-align: left;">Engineering Overhead</th>
+<th style="text-align: left;">Role in This Framework</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Tightened Branch-and-Cut</strong> (RLT + Entity-Floor + Warm Start)</td>
+<td style="text-align: left;">Lifted polyhedron + 24 exact single-campus floors</td>
+<td style="text-align: center;">Tightened LP (<span class="math inline">\(-\$54.88\text{M}\)</span>)</td>
+<td style="text-align: left;">Low (standard MILP solver)</td>
+<td style="text-align: left;"><strong>Primary engine for Model 1b:</strong> certifies <span class="math inline">\(0.01\%\)</span> global optimality in <span class="math inline">\(95.6\,\text{s}\)</span> (Fair) and <span class="math inline">\(148.5\,\text{s}\)</span> (Unfair).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Lagrangian Relaxation</strong></td>
+<td style="text-align: left;">24 independent campus blocks <span class="math inline">\(S_e\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(z_{\mathrm{LD}}^* \ge z_{\mathrm{LP}}^*\)</span></td>
+<td style="text-align: left;">Medium (subgradient/bundle loop + repair)</td>
+<td style="text-align: left;">Fast dual-bound certification and shadow pricing for regional thresholds at larger <span class="math inline">\(|\mathcal{E}|\)</span>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Dantzig–Wolfe / Branch-and-Price</strong></td>
+<td style="text-align: left;">Convex hulls <span class="math inline">\(\operatorname{conv}(S_e)\)</span> via schedule columns</td>
+<td style="text-align: center;"><span class="math inline">\(z_{\mathrm{DW}}^* = z_{\mathrm{LD}}^*\)</span></td>
+<td style="text-align: left;">High (custom pricing + branching rules)</td>
+<td style="text-align: left;">Natural exact scaling path when portfolio size reaches hundreds of campuses.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Benders / Logic-Based Benders</strong></td>
+<td style="text-align: left;">Small complicating master vector <span class="math inline">\(z\)</span></td>
+<td style="text-align: center;">LP-based (classical) or exact (LBBD)</td>
+<td style="text-align: left;">Medium–High (delayed cut callbacks)</td>
+<td style="text-align: left;">Exact framework for continuous recourse under cost/market shocks (Models 2–3).</td>
+</tr>
+</tbody>
+</table>
+<p>Notice the direct bridge between the theory above and our empirical implementation of Model 1b: the 24-row <strong>Dominated Entity-Floor</strong> cuts act as a lightweight, zero-iteration outer-approximation surrogate for the campus-level convexification <span class="math inline">\(\operatorname{conv}(S_e)\)</span> achieved by Dantzig–Wolfe. Combined with lifted RLT (<span class="math inline">\(w_{i,t}, u_{e,m,t}\)</span>), provable domain pruning, and a polished fixed-<span class="math inline">\(z\)</span> warm start, standard branch-and-cut captures the practical benefits of decomposition on the 24-campus VA portfolio without the implementation complexity of custom branch-and-price—while the three decomposition paradigms above provide the exact mathematical foundation for scaling to larger portfolios and multi-scenario extensions.</p>
 </section>
 </section>
 </section>
-<section id="tracing-the-solver-on-model-0" class="level1" data-number="6">
+<section id="sec-m0-trace" class="level1" data-number="6">
 <h1 data-number="6"><span class="header-section-number">6</span> Tracing the Solver on Model 0</h1>
 <p>To see the machinery of <strong>Technical Details</strong> operate in concrete numbers, we trace how a modern MILP solver (HiGHS) solves a small single-campus, single-period slice of <strong>Model 0</strong>—retaining its three core ingredients: binary replacement choices <span class="math inline">\(x_i \in \{0,1\}\)</span>, heterogeneous CapEx weights <span class="math inline">\(C_i\)</span>, and continuous cash-balance coupling through leftover reserves <span class="math inline">\(s \ge 0\)</span> and penalized emergency calls <span class="math inline">\(b \ge 0\)</span>.</p>
 <section id="a-hand-verifiable-model-0-instance" class="level2" data-number="6.1">
-<h2 data-number="6.1" class="anchored" data-anchor-id="a-hand-verifiable-model-0-instance"><span class="header-section-number">6.1</span> 1. A Hand-Verifiable Model 0 Instance</h2>
+<h2 data-number="6.1" class="anchored" data-anchor-id="a-hand-verifiable-model-0-instance"><span class="header-section-number">6.1</span> A Hand-Verifiable Model 0 Instance</h2>
 <div id="exm-model0-trace" class="theorem example">
-<p><span class="theorem-title"><strong>Example 2 (Four-System Single-Campus Model 0 Slice)</strong></span> A campus begins the year with available reserve budget <span class="math inline">\(B = 10\)</span> (in <code>$1M</code> units) and evaluates four non-critical candidate systems <span class="math inline">\(i \in \{1, 2, 3, 4\}\)</span>. Replacing system <span class="math inline">\(i\)</span> (<span class="math inline">\(x_i = 1\)</span>) costs CapEx <span class="math inline">\(C_i\)</span> and yields net lifecycle value <span class="math inline">\(v_i\)</span>; any shortfall above the <code>$10M</code> budget is covered by an emergency capital call <span class="math inline">\(b \ge 0\)</span> penalized at <span class="math inline">\(\rho = 2.0\)</span> per dollar, while unused budget remains in reserve <span class="math inline">\(s \ge 0\)</span>:</p>
+<p><span class="theorem-title"><strong>Example 2 (Four-System Single-Campus Model 0 Slice)</strong></span> A campus begins the year with available reserve budget <span class="math inline">\(B = 10\)</span> (in $1M units) and evaluates four non-critical candidate systems <span class="math inline">\(i \in \{1, 2, 3, 4\}\)</span>. Replacing system <span class="math inline">\(i\)</span> (<span class="math inline">\(x_i = 1\)</span>) costs CapEx <span class="math inline">\(C_i\)</span> and yields net lifecycle value <span class="math inline">\(v_i\)</span>; any shortfall above the $10M budget is covered by an emergency capital call <span class="math inline">\(b \ge 0\)</span> penalized at <span class="math inline">\(c_b = 2.0\)</span> per dollar, while unused budget remains in reserve <span class="math inline">\(s \ge 0\)</span>:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -4264,27 +4367,27 @@ z_{\mathrm{LP}}^* \;\le\; z_{\mathrm{LD}}^* \;\le\; z_{\mathrm{MILP}}^*.
 <p>Minimizing total net cost (negative value saved plus emergency call penalty) gives the mixed-integer linear program:</p>
 <p><span class="math display">\[\begin{aligned} z_{\mathrm{MILP}}^* \;=\; \min_{x, s, b} \quad &amp; -10 x_1 - 9 x_2 - 6 x_3 - 2 x_4 + 2 b \\ \text{subject to} \quad &amp; 6 x_1 + 6 x_2 + 5 x_3 + 4 x_4 + s - b \;=\; 10, \\ &amp; x_1, x_2, x_3, x_4 \in \{0, 1\}, \qquad s \ge 0, \quad b \ge 0. \end{aligned}\]</span></p>
 </div>
-<p>Because every <span class="math inline">\(v_i / C_i &lt; 2.0 = \rho\)</span>, borrowing continuously in an LP relaxation can never pay for itself. Yet as we will see, the discrete jump in an integer solution makes a small emergency call optimal—producing a genuine integrality gap between <span class="math inline">\(P\)</span> and <span class="math inline">\(\operatorname{conv}(S)\)</span>.</p>
+<p>Because every <span class="math inline">\(v_i / C_i &lt; 2.0 = c_b\)</span>, borrowing continuously in an LP relaxation can never pay for itself. Yet as we will see, the discrete jump in an integer solution makes a small emergency call optimal—producing a genuine integrality gap between <span class="math inline">\(P\)</span> and <span class="math inline">\(\operatorname{conv}(S)\)</span>.</p>
 </section>
 <section id="stage-by-stage-solver-trace" class="level2" data-number="6.2">
-<h2 data-number="6.2" class="anchored" data-anchor-id="stage-by-stage-solver-trace"><span class="header-section-number">6.2</span> 2. Stage-by-Stage Solver Trace</h2>
+<h2 data-number="6.2" class="anchored" data-anchor-id="stage-by-stage-solver-trace"><span class="header-section-number">6.2</span> Stage-by-Stage Solver Trace</h2>
 <section id="stage-1-presolve" class="level3" data-number="6.2.1">
 <h3 data-number="6.2.1" class="anchored" data-anchor-id="stage-1-presolve"><span class="header-section-number">6.2.1</span> Stage 1: Presolve</h3>
 <p>Before solving any LP, HiGHS scans the matrix for trivial reductions: fixed bounds, redundant rows, dominated columns, and coefficient tightening. Here:</p>
 <ul>
-<li>All four variables satisfy <span class="math inline">\(0 \le x_i \le 1\)</span>, so the polyhedron <span class="math inline">\(P \subseteq \mathbb{R}^6\)</span> contains <span class="math inline">\(-I\)</span> and is automatically <strong>pointed</strong> (Section 1).</li>
+<li>All four variables satisfy <span class="math inline">\(0 \le x_i \le 1\)</span>, so the polyhedron <span class="math inline">\(P \subseteq \mathbb{R}^6\)</span> contains <span class="math inline">\(-I\)</span> and is automatically <strong>pointed</strong> (<a href="#sec-lp-polyhedron" class="quarto-xref">Section 5.1</a>).</li>
 <li>No system violates a hard deadline or exceeds an impossible budget (since <span class="math inline">\(b \ge 0\)</span> guarantees feasibility for every binary vector <span class="math inline">\(x \in \{0,1\}^4\)</span>).</li>
 <li>No variable is fixed yet; the presolved model retains 4 binaries, 2 continuous variables, and 1 structural row.</li>
 </ul>
 </section>
 <section id="stage-2-root-lp-relaxation-dual-shadow-prices-and-kkt-check" class="level3" data-number="6.2.2">
 <h3 data-number="6.2.2" class="anchored" data-anchor-id="stage-2-root-lp-relaxation-dual-shadow-prices-and-kkt-check"><span class="header-section-number">6.2.2</span> Stage 2: Root LP Relaxation, Dual Shadow Prices, and KKT Check</h3>
-<p>Dropping integrality (<span class="math inline">\(x_i \in [0, 1]\)</span>) gives the root relaxation <span class="math inline">\((\mathrm{LP})\)</span>. Ranking systems by <span class="math inline">\(v_i / C_i\)</span> fills the <code>$10M</code> budget with <span class="math inline">\(x_1 = 1\)</span> (cost <span class="math inline">\(6\)</span>) and two-thirds of system 2 (<span class="math inline">\(x_2 = 4/6 = 2/3\)</span>), leaving <span class="math inline">\(x_3 = x_4 = s = b = 0\)</span>:</p>
+<p>Dropping integrality (<span class="math inline">\(x_i \in [0, 1]\)</span>) gives the root relaxation <span class="math inline">\((\mathrm{LP})\)</span>. Ranking systems by <span class="math inline">\(v_i / C_i\)</span> fills the $10M budget with <span class="math inline">\(x_1 = 1\)</span> (cost <span class="math inline">\(6\)</span>) and two-thirds of system 2 (<span class="math inline">\(x_2 = 4/6 = 2/3\)</span>), leaving <span class="math inline">\(x_3 = x_4 = s = b = 0\)</span>:</p>
 <p><span class="math display">\[x_{\mathrm{LP}}^* \;=\; \left(1,\, \tfrac{2}{3},\, 0,\, 0\right), \qquad s^* = 0, \qquad b^* = 0, \qquad z_{\mathrm{LP}}^* \;=\; -10(1) - 9\left(\tfrac{2}{3}\right) \;=\; -16.\]</span></p>
-<p>This point illustrates Sections 1–3 directly:</p>
+<p>This point illustrates <a href="#sec-lp-polyhedron" class="quarto-xref">Section 5.1</a> through <a href="#sec-lp-to-milp" class="quarto-xref">Section 5.3</a> directly:</p>
 <ol type="1">
-<li><strong>Non-degenerate fractional vertex (Section 1):</strong> Exactly <span class="math inline">\(n = 6\)</span> linearly independent constraints are active at <span class="math inline">\((x_{\mathrm{LP}}^*, s^*, b^*)\)</span>—the cash balance plus <span class="math inline">\(x_1 = 1\)</span>, <span class="math inline">\(x_3 = 0\)</span>, <span class="math inline">\(x_4 = 0\)</span>, <span class="math inline">\(s = 0\)</span>, and <span class="math inline">\(b = 0\)</span>—giving <span class="math inline">\(\operatorname{rank}(A_{I(x^*)}) = 6\)</span>. The non-unit CapEx weights <span class="math inline">\((6, 6, 5, 4)\)</span> break total unimodularity (Section 3), placing the optimal vertex off the integer lattice.</li>
-<li><strong>Exact KKT and Dual Shadow Price (Section 2):</strong> Writing the cash balance as <span class="math inline">\(6 x_1 + 6 x_2 + 5 x_3 + 4 x_4 - b \le 10\)</span> with dual multiplier <span class="math inline">\(\lambda_B \ge 0\)</span> (and bound multipliers <span class="math inline">\(\mu_i^+, \mu_i^-, \mu_b^- \ge 0\)</span>), complementary slackness at the interior basic variable <span class="math inline">\(x_2^* = 2/3 \in (0, 1)\)</span> forces <span class="math inline">\(\mu_2^+ = \mu_2^- = 0\)</span>. Stationarity for <span class="math inline">\(x_2\)</span> pins down the <strong>shadow price of capital</strong>: <span class="math display">\[-9 + 6 \lambda_B^* = 0 \quad \Longrightarrow \quad \lambda_B^* = 1.5.\]</span> The remaining dual multipliers (reduced costs) follow immediately from stationarity:
+<li><strong>Non-degenerate fractional vertex (<a href="#sec-lp-polyhedron" class="quarto-xref">Section 5.1</a>):</strong> Exactly <span class="math inline">\(n = 6\)</span> linearly independent constraints are active at <span class="math inline">\((x_{\mathrm{LP}}^*, s^*, b^*)\)</span>—the cash balance plus <span class="math inline">\(x_1 = 1\)</span>, <span class="math inline">\(x_3 = 0\)</span>, <span class="math inline">\(x_4 = 0\)</span>, <span class="math inline">\(s = 0\)</span>, and <span class="math inline">\(b = 0\)</span>—giving <span class="math inline">\(\operatorname{rank}(A_{I(x^*)}) = 6\)</span>. The non-unit CapEx weights <span class="math inline">\((6, 6, 5, 4)\)</span> break total unimodularity (<a href="#sec-lp-to-milp" class="quarto-xref">Section 5.3</a>), placing the optimal vertex off the integer lattice.</li>
+<li><strong>Exact KKT and Dual Shadow Price (<a href="#sec-lp-duality" class="quarto-xref">Section 5.2</a>):</strong> Writing the cash balance as <span class="math inline">\(6 x_1 + 6 x_2 + 5 x_3 + 4 x_4 - b \le 10\)</span> with dual multiplier <span class="math inline">\(\lambda_B \ge 0\)</span> (and bound multipliers <span class="math inline">\(\mu_i^+, \mu_i^-, \mu_b^- \ge 0\)</span>), complementary slackness at the interior basic variable <span class="math inline">\(x_2^* = 2/3 \in (0, 1)\)</span> forces <span class="math inline">\(\mu_2^+ = \mu_2^- = 0\)</span>. Stationarity for <span class="math inline">\(x_2\)</span> pins down the <strong>shadow price of capital</strong>: <span class="math display">\[-9 + 6 \lambda_B^* = 0 \quad \Longrightarrow \quad \lambda_B^* = 1.5.\]</span> The remaining dual multipliers (reduced costs) follow immediately from stationarity:
 <ul>
 <li><span class="math inline">\(\mu_1^+ = 10 - 6(1.5) = 1.0\)</span> (variable <span class="math inline">\(x_1\)</span> sits at its upper bound <span class="math inline">\(1\)</span>),</li>
 <li><span class="math inline">\(\mu_3^- = -6 + 5(1.5) = 1.5\)</span> (<span class="math inline">\(x_3 = 0\)</span>),</li>
@@ -4300,10 +4403,10 @@ Evaluating <span class="math inline">\((\mathrm{DLP})\)</span> yields <span clas
 <h3 data-number="6.2.3" class="anchored" data-anchor-id="stage-3-primal-heuristics-and-reduced-cost-variable-fixing"><span class="header-section-number">6.2.3</span> Stage 3: Primal Heuristics and Reduced-Cost Variable Fixing</h3>
 <p>Even before branching, HiGHS runs fast primal heuristics (such as rounding the fractional root solution) to establish an upper bound <span class="math inline">\(U\)</span>:</p>
 <ul>
-<li><strong>Rounding down</strong> <span class="math inline">\(x_2 \to 0\)</span> leaves <code>$4M</code> of unused reserve, which fits system 4: <span class="math inline">\(x = (1, 0, 0, 1)\)</span>, <span class="math inline">\(b = 0\)</span>, giving <span class="math inline">\(U = -12\)</span>.</li>
+<li><strong>Rounding down</strong> <span class="math inline">\(x_2 \to 0\)</span> leaves $4M of unused reserve, which fits system 4: <span class="math inline">\(x = (1, 0, 0, 1)\)</span>, <span class="math inline">\(b = 0\)</span>, giving <span class="math inline">\(U = -12\)</span>.</li>
 <li><strong>Rounding up</strong> <span class="math inline">\(x_2 \to 1\)</span> requires borrowing <span class="math inline">\(b = 2\)</span>: <span class="math inline">\(x = (1, 1, 0, 0)\)</span>, <span class="math inline">\(b = 2\)</span>, giving <span class="math inline">\(U = -10 - 9 + 2(2) = -15\)</span>.</li>
 </ul>
-<p>Notice what LP duality (Section 2) immediately unlocks once any incumbent <span class="math inline">\(U\)</span> is known. Using the reduced costs <span class="math inline">\(\bar{c}_j\)</span> from the objective row above, forcing a nonbasic variable <span class="math inline">\(x_j = 0\)</span> up to <span class="math inline">\(1\)</span> raises the relaxed objective to at least <span class="math inline">\(z_{\mathrm{LP}}^* + \bar{c}_j\)</span>:</p>
+<p>Notice what LP duality (<a href="#sec-lp-duality" class="quarto-xref">Section 5.2</a>) immediately unlocks once any incumbent <span class="math inline">\(U\)</span> is known. Using the reduced costs <span class="math inline">\(\bar{c}_j\)</span> from the objective row above, forcing a nonbasic variable <span class="math inline">\(x_j = 0\)</span> up to <span class="math inline">\(1\)</span> raises the relaxed objective to at least <span class="math inline">\(z_{\mathrm{LP}}^* + \bar{c}_j\)</span>:</p>
 <ul>
 <li>Even with a modest incumbent <span class="math inline">\(U = -14\)</span> (e.g., <span class="math inline">\((1, 0, 1, 0)\)</span> with <span class="math inline">\(b = 1\)</span>), <span class="math inline">\(z_{\mathrm{LP}}^* + \bar{c}_4 = -16 + 4.0 = -12 &gt; -14\)</span>, so <strong>reduced-cost fixing permanently eliminates <span class="math inline">\(x_4 = 0\)</span> at the root node</strong>.</li>
 <li>Once <span class="math inline">\(U = -15\)</span> is discovered, <span class="math inline">\(z_{\mathrm{LP}}^* + \bar{c}_3 = -16 + 1.5 = -14.5 &gt; -15\)</span>, <strong>permanently fixing <span class="math inline">\(x_3 = 0\)</span> as well</strong>.</li>
@@ -4312,9 +4415,9 @@ Evaluating <span class="math inline">\((\mathrm{DLP})\)</span> yields <span clas
 </section>
 <section id="stage-4-root-cutting-plane-gmi-cut-and-one-dual-simplex-pivot" class="level3" data-number="6.2.4">
 <h3 data-number="6.2.4" class="anchored" data-anchor-id="stage-4-root-cutting-plane-gmi-cut-and-one-dual-simplex-pivot"><span class="header-section-number">6.2.4</span> Stage 4: Root Cutting Plane (GMI Cut) and One Dual-Simplex Pivot</h3>
-<p>Rather than branching immediately on <span class="math inline">\(x_2 = 2/3\)</span>, a branch-and-cut solver reads a <strong>Gomory Mixed-Integer (GMI) cut</strong> (Section 4) straight off the fractional Simplex row:</p>
+<p>Rather than branching immediately on <span class="math inline">\(x_2 = 2/3\)</span>, a branch-and-cut solver reads a <strong>Gomory Mixed-Integer (GMI) cut</strong> (<a href="#sec-valid-inequalities" class="quarto-xref">Section 5.4</a>) straight off the fractional Simplex row:</p>
 <p><span class="math display">\[x_2 - \tilde{x}_1 + \tfrac{5}{6} x_3 + \tfrac{2}{3} x_4 + \tfrac{1}{6} s - \tfrac{1}{6} b \;=\; \tfrac{2}{3}.\]</span></p>
-<p>Here the basic integer variable <span class="math inline">\(x_2\)</span> has fractional part <span class="math inline">\(f_0 = 2/3\)</span> (<span class="math inline">\(1 - f_0 = 1/3\)</span>). Evaluating each nonbasic column using the GMI formula from Section 4:</p>
+<p>Here the basic integer variable <span class="math inline">\(x_2\)</span> has fractional part <span class="math inline">\(f_0 = 2/3\)</span> (<span class="math inline">\(1 - f_0 = 1/3\)</span>). Evaluating each nonbasic column using the GMI formula from <a href="#sec-valid-inequalities" class="quarto-xref">Section 5.4</a>:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 17%">
@@ -4392,7 +4495,7 @@ Evaluating <span class="math inline">\((\mathrm{DLP})\)</span> yields <span clas
 </section>
 <section id="stage-5-comparison-against-pure-branch-and-bound-cuts-disabled" class="level3" data-number="6.2.5">
 <h3 data-number="6.2.5" class="anchored" data-anchor-id="stage-5-comparison-against-pure-branch-and-bound-cuts-disabled"><span class="header-section-number">6.2.5</span> Stage 5: Comparison Against Pure Branch-and-Bound (Cuts Disabled)</h3>
-<p>To see why root cuts matter so dramatically on larger instances, trace what happens on the exact same problem if cuts and heuristics are switched off and the solver relies solely on branching (Section 5):</p>
+<p>To see why root cuts matter so dramatically on larger instances, trace what happens on the exact same problem if cuts and heuristics are switched off and the solver relies solely on branching (<a href="#sec-branch-and-cut" class="quarto-xref">Section 5.5</a>):</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 22%">
@@ -4459,8 +4562,8 @@ Evaluating <span class="math inline">\((\mathrm{DLP})\)</span> yields <span clas
 </section>
 </section>
 <section id="reading-a-live-highs-trace-on-full-model-0" class="level2" data-number="6.3">
-<h2 data-number="6.3" class="anchored" data-anchor-id="reading-a-live-highs-trace-on-full-model-0"><span class="header-section-number">6.3</span> 3. Reading a Live HiGHS Trace on Full Model 0</h2>
-<p>When you run a full multi-year Model 0 campus or portfolio instance in R with solver logging enabled (<code>control = list(output_flag = TRUE, log_to_console = TRUE)</code>), HiGHS prints each of the five stages above in sequence. Every column in its progress table maps directly to a concept from Sections 1–5:</p>
+<h2 data-number="6.3" class="anchored" data-anchor-id="reading-a-live-highs-trace-on-full-model-0"><span class="header-section-number">6.3</span> Reading a Live HiGHS Trace on Full Model 0</h2>
+<p>When you run a full multi-year Model 0 campus or portfolio instance in R with solver logging enabled (<code>control = highs_control(output_flag = TRUE, log_to_console = TRUE)</code>), HiGHS prints each of the five stages above in sequence. Every column in its progress table maps directly to a concept from <a href="#sec-lp-polyhedron" class="quarto-xref">Section 5.1</a> through <a href="#sec-branch-and-cut" class="quarto-xref">Section 5.5</a>:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -4478,32 +4581,32 @@ Evaluating <span class="math inline">\((\mathrm{DLP})\)</span> yields <span clas
 <tr class="odd">
 <td style="text-align: left;"><code>Presolving model</code> (rows/cols removed)</td>
 <td style="text-align: left;">Bound propagation, clique/probing reductions, zero-slack fixing</td>
-<td style="text-align: left;">Tightening <span class="math inline">\(P\)</span> without removing points of <span class="math inline">\(S\)</span> (Section 3)</td>
+<td style="text-align: left;">Tightening <span class="math inline">\(P\)</span> without removing points of <span class="math inline">\(S\)</span> (<a href="#sec-lp-to-milp" class="quarto-xref">Section 5.3</a>)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>Solving root node LP relaxation</code></td>
 <td style="text-align: left;">Dual Simplex finds an optimal vertex of presolved <span class="math inline">\(P\)</span></td>
-<td style="text-align: left;">Vertex Optimality &amp; KKT conditions (Sections 1–2)</td>
+<td style="text-align: left;">Vertex Optimality &amp; KKT conditions (<a href="#sec-lp-polyhedron" class="quarto-xref">Section 5.1</a> and <a href="#sec-lp-duality" class="quarto-xref">Section 5.2</a>)</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><code>Symmetry</code> / <code>Cuts</code> / <code>Pool</code> lines</td>
+<td style="text-align: left;"><code>Cuts</code> / <code>InLp</code> / <code>Confl.</code> lines</td>
 <td style="text-align: left;">Separating GMI, MIR, knapsack cover, and clique cuts at Node 0</td>
-<td style="text-align: left;">Separation problem &amp; MIR Lemma (Section 4)</td>
+<td style="text-align: left;">Separation problem &amp; MIR Lemma (<a href="#sec-valid-inequalities" class="quarto-xref">Section 5.4</a>)</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><code>Nodes</code> / <code>OpenNodes</code></td>
+<td style="text-align: left;"><code>Proc.</code> / <code>InQueue</code></td>
 <td style="text-align: left;">Active leaves <span class="math inline">\(\mathcal{L}\)</span> remaining in the branch-and-cut tree</td>
-<td style="text-align: left;">Branching disjunctions <span class="math inline">\(S^{(k,-)}, S^{(k,+)}\)</span> (Section 5)</td>
+<td style="text-align: left;">Branching disjunctions <span class="math inline">\(S^{(k,-)}, S^{(k,+)}\)</span> (<a href="#sec-branch-and-cut" class="quarto-xref">Section 5.5</a>)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>BestBound</code> (<span class="math inline">\(L\)</span>)</td>
 <td style="text-align: left;">Minimum LP relaxation bound across all open leaves <span class="math inline">\(\mathcal{L}\)</span></td>
-<td style="text-align: left;">Dual lower bound via LP weak duality (Sections 2 &amp; 5)</td>
+<td style="text-align: left;">Dual lower bound via LP weak duality (<a href="#sec-lp-duality" class="quarto-xref">Section 5.2</a> and <a href="#sec-branch-and-cut" class="quarto-xref">Section 5.5</a>)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>BestSol</code> (<span class="math inline">\(U\)</span>)</td>
 <td style="text-align: left;">Best integer-feasible schedule found by heuristics or integral nodes</td>
-<td style="text-align: left;">Primal upper bound <span class="math inline">\(c^\top \hat{x}\)</span> (Section 5)</td>
+<td style="text-align: left;">Primal upper bound <span class="math inline">\(c^\top \hat{x}\)</span> (<a href="#sec-branch-and-cut" class="quarto-xref">Section 5.5</a>)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>Gap</code></td>
@@ -4511,7 +4614,7 @@ Evaluating <span class="math inline">\((\mathrm{DLP})\)</span> yields <span clas
 <td style="text-align: left;">Optimality certificate; terminates when <span class="math inline">\(\le \varepsilon_{\mathrm{gap}}\)</span></td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><code>LP Iterations</code></td>
+<td style="text-align: left;"><code>LP Iters</code></td>
 <td style="text-align: left;">Cumulative Simplex pivots across root, cuts, strong branching, and nodes</td>
 <td style="text-align: left;">Dual-Simplex re-optimization after each cut or branch</td>
 </tr>
@@ -4619,7 +4722,7 @@ Solving report
   Primal bound      -4887092.11999
   Dual bound        -4887092.11999
   Gap               0% (tolerance: 0.0001%)
-  P-D integral      0.10733298557
+  P-D integral      0.108541262597
   Solution status   feasible
                     -4887092.11999 (objective)
                     0 (bound viol.)
@@ -4648,14 +4751,14 @@ Solving report
 </section>
 </section>
 <section id="annotated-highs-trace-brooklyn-campus-1630a40" class="level2" data-number="6.4">
-<h2 data-number="6.4" class="anchored" data-anchor-id="annotated-highs-trace-brooklyn-campus-1630a40"><span class="header-section-number">6.4</span> 4. Annotated HiGHS Trace: Brooklyn Campus (<code>1630A40</code>)</h2>
-<p>Running the snippet above on the VA Northeast portfolio selects <strong>Brooklyn (<code>1630A40</code>, 5 buildings, 20 systems)</strong>—the single campus with the largest Model 0 integrality gap (<code>2.92%</code> of total lifecycle cost, or <code>121.14%</code> of <span class="math inline">\(|z_{\mathrm{MILP}}^*|\)</span>):</p>
+<h2 data-number="6.4" class="anchored" data-anchor-id="annotated-highs-trace-brooklyn-campus-1630a40"><span class="header-section-number">6.4</span> Annotated HiGHS Trace: Brooklyn Campus (<code>1630A40</code>)</h2>
+<p>Running the snippet above on the VA Northeast portfolio selects <strong>Brooklyn (<code>1630A40</code>, 5 buildings, 20 systems)</strong>—the single campus with the largest Model 0 integrality gap (2.92% of total lifecycle cost, or 121.14% of <span class="math inline">\(|z_{\mathrm{MILP}}^*|\)</span>):</p>
 <ul>
-<li><strong>Raw LP relaxation (<span class="math inline">\(z_{\mathrm{LP}}^*\)</span>):</strong> <code>-$10.807M</code> (<code>-10,807,497.78</code>)</li>
-<li><strong>MILP optimum (<span class="math inline">\(z_{\mathrm{MILP}}^*\)</span>):</strong> <code>-$4.887M</code> (<code>-4,887,092.12</code>)</li>
-<li><strong>Wall-clock time:</strong> <code>0.09s</code> (<code>1</code> processed node, <code>121</code> total LP iterations)</li>
+<li><strong>Raw LP relaxation (<span class="math inline">\(z_{\mathrm{LP}}^*\)</span>):</strong> -$10.807M (-10,807,497.78)</li>
+<li><strong>MILP optimum (<span class="math inline">\(z_{\mathrm{MILP}}^*\)</span>):</strong> -$4.887M (-4,887,092.12)</li>
+<li><strong>Wall-clock time:</strong> 0.09s (1 processed node, 121 total LP iterations)</li>
 </ul>
-<p>The raw HiGHS trace reveals why a 25-row campus exhibits a <code>$5.92M</code> relaxation gap and how the solver closes it completely at the root:</p>
+<p>The raw HiGHS trace reveals why a 25-row campus exhibits a $5.92M relaxation gap and how the solver closes it completely at the root:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -4673,7 +4776,7 @@ Solving report
 <tr class="odd">
 <td style="text-align: left;"><strong>Matrix &amp; scaling diagnostics</strong></td>
 <td style="text-align: left;"><code>25 rows, 110 cols, 214 nnz</code> (<code>100</code> bin, <code>10</code> cont); <code>Matrix [1, 2e+08]</code>, <code>RHS [1, 5e+07]</code></td>
-<td style="text-align: left;">Exact Model 0 layout for <span class="math inline">\(N = 20, T = 5\)</span>. The <code>$200M</code> CapEx entry against a <code>$50M</code> reserve RHS breaks total unimodularity (Section 3): the LP can buy a <em>fraction</em> of an oversized system with zero emergency borrowing, driving the <code>$5.92M</code> gap. Scaling monetary inputs into <code>$1M</code> units reduces the dynamic range from <span class="math inline">\(2 \times 10^8\)</span> to <span class="math inline">\(200\)</span> and removes the scaling warnings.</td>
+<td style="text-align: left;">Exact Model 0 layout for <span class="math inline">\(N = 20, T = 5\)</span>. The $200M CapEx entry against a $50M reserve RHS breaks total unimodularity (<a href="#sec-lp-to-milp" class="quarto-xref">Section 5.3</a>): the LP can buy a <em>fraction</em> of an oversized system with zero emergency borrowing, driving the $5.92M gap. Scaling monetary inputs into $1M units reduces the dynamic range from <span class="math inline">\(2 \times 10^8\)</span> to <span class="math inline">\(200\)</span> and removes the scaling warnings.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Initial Presolve</strong></td>
@@ -4683,7 +4786,7 @@ Solving report
 <tr class="odd">
 <td style="text-align: left;"><strong>Root LP relaxation</strong></td>
 <td style="text-align: left;"><code>LpIters = 8</code>; <code>BestBound</code>: <code>-20.198M -&gt; -10.807M</code></td>
-<td style="text-align: left;">Before Simplex runs (<code>LpIters = 0</code>), <code>-20.198M</code> is a trivial variable-bound lower bound. Eight dual-Simplex pivots find the optimal fractional vertex of <span class="math inline">\(P\)</span> (Sections 1–2), matching <span class="math inline">\(z_{\mathrm{LP}}^*\)</span> exactly.</td>
+<td style="text-align: left;">Before Simplex runs (<code>LpIters = 0</code>), <code>-20.198M</code> is a trivial variable-bound lower bound. Eight dual-Simplex pivots find the optimal fractional vertex of <span class="math inline">\(P\)</span> (<a href="#sec-lp-polyhedron" class="quarto-xref">Section 5.1</a> and <a href="#sec-lp-duality" class="quarto-xref">Section 5.2</a>), matching <span class="math inline">\(z_{\mathrm{LP}}^*\)</span> exactly.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>First incumbent (<code>R</code>)</strong></td>
@@ -4693,17 +4796,17 @@ Solving report
 <tr class="odd">
 <td style="text-align: left;"><strong>In-root restart</strong></td>
 <td style="text-align: left;"><code>25.3% inactive integer columns</code>; <code>25x97 -&gt; 20x75</code> (<code>65</code> bin)</td>
-<td style="text-align: left;">Combining the root dual reduced costs with <span class="math inline">\(U = -\$4.757\text{M}\)</span> proves <span class="math inline">\(22 / 87 = 25.3\%\)</span> of surviving binaries cannot enter any optimal solution (Section 2, reduced-cost fixing). Removing 22 columns and 5 now-trivial rows triggers a restart so presolve can re-tighten the smaller model.</td>
+<td style="text-align: left;">Combining the root dual reduced costs with <span class="math inline">\(U = -\$4.757\text{M}\)</span> proves <span class="math inline">\(22 / 87 = 25.3\%\)</span> of surviving binaries cannot enter any optimal solution (<a href="#sec-lp-duality" class="quarto-xref">Section 5.2</a>, reduced-cost fixing). Removing 22 columns and 5 now-trivial rows triggers a restart so presolve can re-tighten the smaller model.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Root heuristics (<code>R</code>, <code>C</code>, <code>L</code>)</strong></td>
 <td style="text-align: left;"><code>BestSol</code>: <code>-4.770M -&gt; -4.783M -&gt; -4.887M</code> (<code>79</code> heuristic LP iters, <code>0.08s</code> across <code>23</code> sub-MIPs)</td>
-<td style="text-align: left;">Randomized rounding (<code>R</code>), central rounding (<code>C</code>), and a sub-MIP local search (<code>L</code>) locate the exact global optimum <code>-$4.887M</code> before branching begins.</td>
+<td style="text-align: left;">Randomized rounding (<code>R</code>), central rounding (<code>C</code>), and a sub-MIP local search (<code>L</code>) locate the exact global optimum -$4.887M before branching begins.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Root closure (<code>Nodes = 1</code>)</strong></td>
 <td style="text-align: left;"><code>BestBound</code>: <code>-10.807M -&gt; -4.887M</code> (<code>Gap = 0.00%</code>); <code>28</code> strong br. iters, <code>2</code> cuts, <code>3</code> conflicts</td>
-<td style="text-align: left;">Strong branching probes the high-leverage fractional binaries: forcing an oversized CapEx system to <span class="math inline">\(x_{i,t} = 1\)</span> pushes the child LP bound above <span class="math inline">\(U = -\$4.887\text{M}\)</span>, immediately fixing <span class="math inline">\(x_{i,t} = 0\)</span> and generating conflict clauses (Section 5). Propagation collapses the entire <code>$5.92M</code> dual gap at Node 1.</td>
+<td style="text-align: left;">Strong branching probes the high-leverage fractional binaries: forcing an oversized CapEx system to <span class="math inline">\(x_{i,t} = 1\)</span> pushes the child LP bound above <span class="math inline">\(U = -\$4.887\text{M}\)</span>, immediately fixing <span class="math inline">\(x_{i,t} = 0\)</span> and generating conflict clauses (<a href="#sec-branch-and-cut" class="quarto-xref">Section 5.5</a>). Propagation collapses the entire $5.92M dual gap at Node 1.</td>
 </tr>
 </tbody>
 </table>
