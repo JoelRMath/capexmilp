@@ -1,0 +1,318 @@
+/*-- scss:defaults --*/
+$presentation-heading-color: #0073e6 !default;
+$link-color: #0073e6 !default;
+
+/*-- scss:rules --*/
+// --- 1. Global Body Font Size ---
+.reveal {
+  font-size: 30px !important;
+}
+
+// --- 2. Header Sizes ---
+.reveal h1 {
+  font-size: 1.8em;
+}
+
+.reveal h2 {
+  font-size: 1.5em;
+}
+
+.reveal h3 {
+  font-size: 1.0em;
+}
+
+// --- 3. Title Slide Formatting (Centered by Reveal.js default) ---
+#title-slide .title {
+  color: #0073e6 !important;
+  font-size: 2.1em !important;
+}
+
+#title-slide .subtitle {
+  color: #3170ED !important;
+  font-size: 1.35em !important;
+  margin-top: 0.6em;
+}
+
+// --- 4. Shared Helpers (from SupplyOrg style.scss) ---
+.bullet-desc {
+  font-size: 0.85em;
+  color: #444444;
+}
+
+.accent-blue {
+  color: $presentation-heading-color !important;
+}
+
+.slide-subtitle {
+  display: block;
+  color: #3170ED;
+  font-size: 1.05em;
+  font-weight: 600;
+  margin-top: -0.35em;
+  margin-bottom: 0.6em;
+}
+
+.compact-list ul {
+  font-size: 0.84em;
+  line-height: 1.35;
+}
+
+.compact-list li {
+  margin-bottom: 0.35em;
+}
+
+.ideas-bar {
+  margin-top: 0.55em;
+  padding: 0.35em 0.8em;
+  background-color: #F8FAFC;
+  border-left: 4px solid #0073e6;
+  border-radius: 4px;
+  font-size: 0.82em;
+  color: #334155;
+}
+
+.ideas-bar p {
+  margin: 0;
+}
+
+.closing-mantra {
+  margin-top: 0.9em;
+  padding: 0.65em 1em;
+  background-color: #EFF6FF;
+  border: 2px solid #0073e6;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 0.92em;
+  line-height: 1.45;
+  color: #1E293B;
+}
+
+.closing-mantra p {
+  margin: 0;
+  font-size: 1em;
+  line-height: inherit;
+}
+
+// --- 5. Figure Scaling & Split-Figure Layout ---
+// Recalibrated for 30px root on default 1050x700 Reveal.js canvas
+.reveal .cell-output-display,
+.reveal .cell-output-display p,
+.reveal .cell-output-display figure {
+  text-align: center !important;
+  margin: 4px auto !important;
+}
+
+.reveal .slides section .r-stretch,
+.reveal .slides section .cell-output-display img,
+.reveal .slides section .quarto-figure img,
+.reveal .slides section figure img {
+  display: block !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.split-fig {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 20px;
+  align-items: center;
+  margin-top: 0.35em;
+}
+
+.split-fig .split-chart p {
+  margin: 0 !important;
+}
+
+.split-fig .split-chart img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 460px !important;
+  margin: 0 auto !important;
+}
+
+// Clean container (vertical border lives on each fragment so it grows step-by-step)
+.reveal .callout-side {
+  padding: 0;
+  color: #334155;
+}
+
+.reveal .callout-side .incremental {
+  margin: 0;
+  padding: 0;
+}
+
+.reveal .callout-side ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reveal .callout-side li {
+  font-size: 0.68em;
+  line-height: 1.33;
+  margin: 0;
+  padding: 0 0 0 16px;
+  border-left: 4px solid #0073e6;
+}
+
+.reveal .callout-side li + li {
+  padding-top: 14px;
+}
+
+.reveal .callout-side li p {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.33;
+}
+
+.reveal .callout-side p {
+  font-size: 0.68em;
+  line-height: 1.33;
+  margin: 0 0 0.5em 0;
+}
+
+.reveal .callout-side .ops-note {
+  position: relative;
+  margin-top: 14px;
+  padding: 10px 14px 10px 16px;
+  background-color: #EFF6FF;
+  border-left: 4px solid #0073e6;
+  border-radius: 0 4px 4px 0;
+  font-size: 0.64em;
+  line-height: 1.31;
+  color: #1E293B;
+}
+
+// Seamless vertical bar bridging the 14px gap above .ops-note
+.reveal .callout-side .ops-note::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -14.5px;
+  width: 4px;
+  height: 15px;
+  background-color: #0073e6;
+}
+
+.reveal .callout-side .ops-note p {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.31;
+}
+
+// --- 6. Inline Method Tooltips ---
+.reveal .method-tip {
+  border-bottom: 1.5px dotted #0073e6;
+  cursor: help;
+  position: relative;
+}
+
+.reveal .method-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 125%;
+  right: 0;
+  width: max-content;
+  max-width: 240px;
+  white-space: normal;
+  background-color: #fff3bf;
+  color: #1E3A8A;
+  border: 1px solid #e5c878;
+  font-size: 0.85em;
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 5px 10px;
+  border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(30, 41, 59, 0.14);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 100;
+}
+
+.reveal .method-tip:hover::after,
+.reveal .method-tip:focus::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+// --- 7. Slide 13: Closing 2x2 Takeaway Grid ---
+.reveal .takeaway-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 20px;
+  margin-top: 0.25em;
+}
+
+.reveal .takeaway-card {
+  background-color: #F8FAFC;
+  border-left: 4px solid #0073e6;
+  border-radius: 4px;
+  padding: 0.55em 0.8em;
+  font-size: 0.72em;
+  line-height: 1.35;
+  color: #334155;
+}
+
+.reveal .takeaway-card p {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.35;
+}
+
+.reveal .takeaway-card.accent-purple { border-left-color: #9333EA; }
+.reveal .takeaway-card.accent-green  { border-left-color: #16A34A; }
+.reveal .takeaway-card.accent-amber  { border-left-color: #D97706; }
+
+.reveal .closing-mantra.closing-compact {
+  margin-top: 0.65em;
+  padding: 0.55em 0.95em;
+  font-size: 0.74em;
+  line-height: 1.38;
+}
+
+// --- 8. Vertically Center Content Under Slide Header ---
+.reveal .slides > section.level2:not(#title-slide):not([data-background-image]):not([hidden]):not([style*="display: none"]):not([style*="display:none"]) {
+  display: flex !important;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  padding-bottom: 1.1em; // Keeps centered content clear of the slide number
+}
+
+.reveal .slides > section.level2:not(#title-slide):not([data-background-image]) > h2 {
+  flex-shrink: 0;
+  margin-bottom: 0.4em; // Minimum gap on tall slides when auto-margin shrinks to 0
+}
+
+// Keep optional .slide-subtitle tucked under h2; center everything below it as one block
+.reveal .slides > section.level2:not(#title-slide):not([data-background-image]) > h2 + *:not(:has(.slide-subtitle)),
+.reveal .slides > section.level2:not(#title-slide):not([data-background-image]) > p:has(.slide-subtitle) + * {
+  margin-top: auto !important;
+}
+
+.reveal .slides > section.level2:not(#title-slide):not([data-background-image]) > :last-child {
+  margin-bottom: auto !important;
+}
+
+// --- Footer: Author & Dynamic Date ---
+.reveal .deck-footer {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--r-main-font);
+  font-size: 0.55em; // ~13.5px at 30px root
+  color: #64748B;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 20;
+}
+
+// Hide on title slide (and optionally on full-bleed photo slides like Deck 0 Slide 2)
+.reveal:has(#title-slide.present) .deck-footer,
+.reveal:has(section.present[data-background-image]) .deck-footer {
+  display: none;
+}

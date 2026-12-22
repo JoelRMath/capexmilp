@@ -1,0 +1,1042 @@
+---
+title: "Optimizing Multi-Year Capital Plans Across Property Portfolios"
+subtitle: "Example: Coordinating Replacements, Bulk Contracts, and Overrun Buffers Across 24 Campuses."
+author: "Joël R. Pradines, Ph.D."
+date: today
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    slide-number: true
+    transition: slide
+    embed-resources: true
+    link-external-newwindow: true
+    include-after-body: footer-date.html
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(here)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(scales)
+library(patchwork)
+
+res_m0    <- readRDS(here("data", "processed", "model0_va_results.rds"))
+bench_m0  <- readRDS(here("data", "processed", "model0_heuristics_benchmark.rds"))
+res_m1    <- readRDS(here("data", "processed", "model1_va_results.rds"))
+cert_m2   <- readRDS(here("data", "processed", "model2_eps05_certified.rds"))
+stress_m2 <- readRDS(here("data", "processed", "model2_stress_test.rds"))
+
+inst   <- cert_m2$inst2_05
+m1b    <- res_m1$m1b_fair
+m2b    <- cert_m2$m2b_05_opt 
+m2b_7w <- cert_m2$m2b_pol_m1b7
+
+eids   <- as.character(inst$entities$entity_id)
+labels <- res_m1$campus_m1$label[match(eids, res_m1$campus_m1$entity_id)]
+trades <- inst$m1_params$trades
+T_yr   <- as.integer(inst$params$T_years)
+R      <- 1.0 + inst$params$r_s
+tr_i   <- as.character(inst$systems[[inst$m1_params$trade_col]])
+e_of_i <- as.character(inst$systems$entity_id)
+d_of_i <- as.numeric(inst$m1_params$d_vec[tr_i])
+C_mat  <- inst$C_mat[, seq_len(T_yr), drop = FALSE]
+
+m1a_objs <- vapply(eids, \(id) res_m1$m1a_sols[[id]]$obj_milp, numeric(1)) 
+solo_05  <- cert_m2$solo_05[eids]
+
+# Portfolio headline scalars for inline callouts
+div_1b_M <- (sum(m1a_objs) - m1b$obj_milp) / 1e6 
+div_2b_M <- (sum(solo_05)  - m2b$obj_milp) / 1e6
+por_2b_M <- (m2b$obj_milp  - m1b$obj_milp) / 1e6
+adapt_k  <- (m2b_7w$obj_milp - m2b$obj_milp) / 1e3
+
+# Shared clean slide theme
+theme_slide <- function(base_size = 13) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title          = element_text(face = "bold", color = "#041e49", size = rel(1.12)),
+      plot.subtitle       = element_text(color = "#4b5563", size = rel(0.86), margin = margin(b = 8)),
+      plot.title.position = "plot",
+      axis.title          = element_text(face = "bold", color = "#374151", size = rel(0.92)),
+      axis.text           = element_text(color = "#374151"),
+      strip.text          = element_text(face = "bold", color = "#041e49", hjust = 0),
+      strip.background    = element_rect(fill = "#f3f4f6", color = NA),
+      panel.grid.minor    = element_blank(),
+      legend.position     = "top",
+      legend.title        = element_blank()
+    )
+}
+```
+
+## Managing Capital Across Multi-Owner Property Portfolios
+
+[How constrained optimization turns fragmented building upkeep into a coordinated 5-year playbook.]{.slide-subtitle}
+
+::: {.compact-list .incremental}
+- **The Management Reality:** A single firm often manages hundreds of buildings grouped into distinct **campuses**, where each campus belongs to a separate **financial entity (owner)** with its own reserve account and property management team.
+- **Why Spreadsheets Fall Short:** Decisions interact across years, trades, and campuses—replacing aging systems too late inflates repair bills, splitting work across visits wastes setup fees, and tight reserves leave zero cushion for cost overruns.
+- **What Constrained Optimization Delivers:** A [mathematical decision engine]{.method-tip data-tip="Mixed-Integer Linear Programming (MILP) with budgeted robust optimization." tabindex="0"} that searches millions of replacement calendars simultaneously to recommend **which systems to replace**, **in which year**, and **where campuses should align contracts**—strictly respecting every owner's cash limits.
+:::
+
+::: {.ideas-bar .fragment}
+[**Goal of This Prototype:**]{.accent-blue} Demonstrate how this progressive optimization workflow—from single-campus pacing to regional bulk buying and cost-overrun stress testing—operates end-to-end on real portfolio data.
+:::
+
+## Six Operational Ground Rules Behind the Model
+
+:::: {.takeaway-grid}
+
+::: {.takeaway-card .fragment}
+**1. Exclusive Ownership & Ring-Fenced Reserves** <br>
+Every building belongs to one financial entity with its own PM team and [ring-fenced reserve]{.method-tip data-tip="Financially isolated by entity: cash in one owner's reserve account cannot pay for another owner's buildings." tabindex="0"}—cash never transfers across owners.
+:::
+
+::: {.takeaway-card .accent-green .fragment}
+**2. Advisory Role (Zero Cross-Subsidies)** <br>
+The firm advises owners: quantifying gains vs. worst-first habits, capturing bulk discounts with no owner harmed, and re-optimizing fast if discretionary work is deferred. Life-safety deadlines stay mandatory.
+:::
+
+::: {.takeaway-card .fragment}
+**3. Four Independent Major Systems** <br>
+Each building tracks **Roof, HVAC, Envelope**, and (where present) **Elevators**. Systems incur rising repairs as they age and replace at most once per window *(cross-system physical links excluded here)*.
+:::
+
+::: {.takeaway-card .accent-amber .fragment}
+**4. Separate OpEx and CapEx Accounting** <br>
+Routine servicing and reactive repairs (**OpEx**) hit operating budgets; full replacements (**CapEx**) draw from reserves. Both drive total lifecycle cost, while only CapEx draws down cash reserves.
+:::
+
+::: {.takeaway-card .accent-purple .fragment}
+**5. Discrete Annual Budget Cycles** <br>
+Replacements fund at the start of each fiscal year and complete within that year, while reactive repair bills settle at year-end *(multi-year phased payouts excluded from this prototype)*.
+:::
+
+::: {.takeaway-card .accent-green .fragment}
+**6. Pre-Tax, Nominal Lifecycle Scope** <br>
+All cash flows are nominal, pre-tax dollars minimizing total discounted economic cost (CapEx, repairs, and emergency penalties, net of Year-5 remaining asset value). Rent, vacancy, and tax shields sit outside scope.
+:::
+
+::::
+
+## Concrete Example: 24-Campus Public Portfolio (FY 2025)
+
+::::: {.split-fig}
+:::: {.split-chart .fragment}
+```{r}
+#| label: slide-04-dataset
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 5.1
+#| dpi: 200
+
+sys_df <- tibble(
+  entity_id = e_of_i,
+  capex_y1  = C_mat[, 1],
+  is_crit   = !is.na(inst$systems$t_bar),
+  npv_pos   = apply(inst$coeffs$c_tilde[, seq_len(T_yr), drop = FALSE], 1, min) < 0
+) |>
+  mutate(
+    bucket = case_when(
+      is_crit ~ "Mandatory Deadlines",
+      npv_pos ~ "Proactive Upgrades",
+      TRUE    ~ "Healthy / Defer"
+    )
+  )
+
+ent_df <- tibble(
+  entity_id = eids,
+  label     = labels,
+  res_5yr_M = (inst$entities$s0 + rowSums(inst$B_mat[, seq_len(T_yr), drop = FALSE]) - inst$entities$S_min) / 1e6
+)
+
+camp_need <- sys_df |>
+  filter(bucket != "Healthy / Defer") |>
+  group_by(entity_id, bucket) |>
+  summarise(need_M = sum(capex_y1) / 1e6, .groups = "drop") |>
+  tidyr::complete(
+    entity_id = eids,
+    bucket    = c("Mandatory Deadlines", "Proactive Upgrades"),
+    fill      = list(need_M = 0)
+  ) |>
+  left_join(ent_df, by = "entity_id")
+
+top10_ids <- camp_need |>
+  group_by(entity_id) |>
+  summarise(tot_need_M = sum(need_M), .groups = "drop") |>
+  slice_max(tot_need_M, n = 10) |>
+  arrange(tot_need_M) |>
+  pull(entity_id)
+
+plot_s2 <- camp_need |>
+  filter(entity_id %in% top10_ids) |>
+  mutate(
+    label  = factor(label, levels = labels[match(top10_ids, eids)]),
+    bucket = factor(bucket, levels = c("Proactive Upgrades", "Mandatory Deadlines"))
+  )
+
+res_pts <- ent_df |>
+  filter(entity_id %in% top10_ids) |>
+  mutate(label = factor(label, levels = labels[match(top10_ids, eids)]))
+
+ggplot(plot_s2, aes(x = need_M, y = label, fill = bucket)) +
+  geom_col(width = 0.66, alpha = 0.92) +
+  geom_point(
+    data = res_pts,
+    aes(x = res_5yr_M, y = label, shape = "5-Yr Available Reserve Cash"),
+    inherit.aes = FALSE,
+    size = 3.3, color = "#041e49", fill = "#facc15", stroke = 0.9
+  ) +
+  scale_fill_manual(values = c(
+    "Mandatory Deadlines" = "#dc2626",
+    "Proactive Upgrades"  = "#2780e3"
+  )) +
+  scale_shape_manual(values = c("5-Yr Available Reserve Cash" = 23)) +
+  scale_x_continuous(labels = label_dollar(suffix = "M"), expand = expansion(mult = c(0.01, 0.08))) +
+  guides(
+    fill  = guide_legend(order = 1, reverse = TRUE),
+    shape = guide_legend(order = 2)
+  ) +
+  labs(
+    title    = "Public Benchmark: Capital Needs vs. Reserves (Top 10 Campuses)",
+    subtitle = "FY 2025 GSA FRPP VA Northeast slice (320 buildings, 1,108 systems). Bar past diamond = cash shortfall.",
+    x        = "5-Year Capital Value ($M, Year-1 Dollars)",
+    y        = NULL
+  ) +
+  theme_slide(base_size = 11.4) +
+  theme(
+    legend.position    = "top",
+    legend.text        = element_text(size = 9.0),
+    panel.grid.major.y = element_blank(),
+    axis.text.y        = element_text(face = "bold", size = 9.4, color = "#041e49")
+  )
+```
+::::
+
+:::: {.callout-side}
+::: incremental
+- **Real Public Testbed:** To test the framework at realistic scale, we calibrate it on empirical building attributes from the **FY 2025 GSA Federal Real Property Profile** (VA Northeast: **24 campuses, 320 buildings, 1,108 systems**).
+- **Realistic Portfolio Mix:** Each campus is treated as a separate financial entity—spanning cash-rich sites, aging multi-building complexes, and compliance-strained hospitals where mandatory deadlines outstrip reserves.
+:::
+
+::: {.ops-note .fragment}
+[**A Reusable Blueprint:**]{.accent-blue} The next slides walk through four progressive layers of optimization on this dataset—showing how the same engine adapts to any multi-campus real-estate portfolio.
+:::
+::::
+:::::
+
+## Why Multi-Year Pacing Beats Year-by-Year Rules
+
+::::: {.split-fig}
+:::: {.split-chart .fragment}
+```{r}
+#| label: slide-03-heuristics
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 4.9
+#| dpi: 200
+
+sc <- bench_m0$policy_scorecard |>
+  mutate(
+    short_name = c(
+      "Compliance-Only",
+      "1. Worst-First\n(Replace Oldest)",
+      "2. Year-by-Year ROI\n(Reserve Cash Only)",
+      "3. Year-by-Year ROI\n(+ Emergency Bridge)",
+      "4. Multi-Year Plan\n(Optimized Pacing)"
+    )
+  )
+
+plot_s3 <- sc |>
+  slice(-1) |>
+  mutate(
+    short_name = factor(short_name, levels = short_name),
+    bar_fill   = case_when(
+      row_number() == 1 ~ "#94a3b8",
+      row_number() == 2 ~ "#60a5fa",
+      row_number() == 3 ~ "#2563eb",
+      TRUE              ~ "#0f766e"
+    ),
+    lbl = sprintf("+$%.1fM\n(CapEx: $%sM)", Savings_M, comma(round(CapEx_M, 0)))
+  )
+
+sg_save  <- sc$Savings_M[3]
+sgb_save <- sc$Savings_M[4]
+opt_save <- sc$Savings_M[5]
+edge_sg  <- opt_save - sg_save
+edge_sgb <- opt_save - sgb_save
+
+ggplot(plot_s3, aes(x = Savings_M, y = short_name, fill = bar_fill)) +
+  geom_col(width = 0.60, alpha = 0.95) +
+  geom_text(
+    aes(label = lbl),
+    hjust = -0.08, size = 3.2, fontface = "bold", color = "#041e49", lineheight = 1.12
+  ) +
+  scale_fill_identity() +
+  scale_x_continuous(
+    labels = label_dollar(prefix = "+$", suffix = "M"),
+    expand = expansion(mult = c(0.01, 0.30))
+  ) +
+  labs(
+    title    = "5-Year Net Lifecycle Savings vs. Compliance-Only Baseline",
+    subtitle = "Each campus planned independently (before contractor setup fees or bulk discounts).",
+    x        = "Portfolio Lifecycle Savings ($M)",
+    y        = NULL
+  ) +
+  theme_slide(base_size = 11.4) +
+  theme(
+    legend.position    = "none",
+    panel.grid.major.y = element_blank(),
+    axis.text.y        = element_text(face = "bold", size = 9.8, color = "#041e49")
+  )
+```
+::::
+
+:::: {.callout-side}
+::: incremental
+- **Replacing Oldest Wastes Capital:** A status-quo "Worst-First" rule spends **$1.56B** in CapEx to capture less than half of the available lifecycle savings.
+- **Looking Ahead Matters:** Year-by-year ROI screening captures most of the gain, yet still leaves **+$`r sprintf("%.1f", edge_sg)`M** on the table (**+$`r sprintf("%.1f", edge_sgb)`M** even with bridge loans) because it cannot pause to save cash for a lumpy roof or upcoming deadline.
+:::
+
+::: {.ops-note .fragment}
+[**Multi-Year Baseline:**]{.accent-blue} Planning all five years together delivers **+$`r sprintf("%.1f", opt_save)`M** in net lifecycle savings while keeping every campus's reserve account strictly ring-fenced.
+:::
+::::
+:::::
+
+## Cutting Repeat Contractor Setup Fees by 62%
+
+::::: {.split-fig}
+:::: {.split-chart .fragment}
+```{r}
+#| label: slide-04-batching
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 5.0
+#| dpi: 200
+
+cm1 <- res_m1$campus_m1
+tot_v0   <- sum(cm1$m0_visits)
+tot_v1a  <- sum(cm1$m1a_visits)
+pct_drop <- round(100 * (tot_v0 - tot_v1a) / tot_v0)
+tot_bg_M <- sum(cm1$batch_gain_k) / 1e3
+
+top_batch <- cm1 |>
+  mutate(v_drop = m0_visits - m1a_visits) |>
+  filter(v_drop > 0) |>
+  arrange(desc(v_drop), desc(batch_gain_k)) |>
+  slice_head(n = 10) |>
+  arrange(v_drop, batch_gain_k) |>
+  mutate(
+    label   = factor(label, levels = label),
+    sav_lbl = ifelse(
+      batch_gain_k >= 1000,
+      sprintf("+$%.2fM", batch_gain_k / 1000),
+      sprintf("+$%.0fk", batch_gain_k)
+    )
+  )
+
+ggplot(top_batch, aes(y = label)) +
+  geom_segment(
+    aes(x = m0_visits, xend = m1a_visits, yend = label),
+    color = "#94a3b8", linewidth = 1.4,
+    arrow = arrow(length = unit(0.18, "cm"), type = "closed")
+  ) +
+  geom_point(aes(x = m0_visits, color = "Unbatched Plan (138 visits total)"), size = 3.8) +
+  geom_point(aes(x = m1a_visits, color = "Batched Campus Plan (52 visits total)"), size = 3.8) +
+  geom_text(
+    aes(x = pmax(m0_visits, m1a_visits) + 0.55, label = sav_lbl),
+    hjust = 0, size = 3.1, fontface = "bold", color = "#0f766e"
+  ) +
+  scale_color_manual(values = c(
+    "Unbatched Plan (138 visits total)"    = "#94a3b8",
+    "Batched Campus Plan (52 visits total)" = "#0073e6"
+  )) +
+  scale_x_continuous(breaks = seq(0, 14, by = 2), expand = expansion(mult = c(0.04, 0.22))) +
+  labs(
+    title    = "5-Year Contractor Site Visits: Unbatched vs. Batched (Top 10 Campuses)",
+    subtitle = "Each trade visit carries a $150k–$250k setup fee (cranes, staging, permits). Green = net campus savings.",
+    x        = "Contractor Trade-Year Visits Over 5 Years",
+    y        = NULL
+  ) +
+  theme_slide(base_size = 11.4) +
+  theme(
+    legend.position    = "top",
+    legend.text        = element_text(size = 9.0),
+    panel.grid.major.y = element_blank(),
+    axis.text.y        = element_text(face = "bold", size = 9.4, color = "#041e49")
+  )
+```
+::::
+
+:::: {.callout-side}
+::: incremental
+- **Hidden Setup Friction:** Evaluating the unbatched multi-year plan under real mobilization fees ($150k–$250k per visit) exposes **$30.2M** in contractor overhead across **`r tot_v0`** visits.
+- **Batching Same-Trade Work:** Grouping roofs, HVAC units, or elevators on the same campus into shared visits cuts site mobilizations by **`r pct_drop`%** (`r tot_v0` $\to$ `r tot_v1a` visits) and filters out low-margin standalone jobs.
+:::
+
+::: {.ops-note .fragment}
+[**Solo Benchmark:**]{.accent-blue} On-campus batching alone recovers **+$`r sprintf("%.1f", tot_bg_M)`M** in net lifecycle savings—establishing each campus's standalone benchmark before any regional coordination begins.
+:::
+::::
+:::::
+
+## Regional Bulk Buying Without Cross-Subsidies
+
+::::: {.split-fig}
+:::: {.split-chart .fragment}
+```{r}
+#| label: slide-05-waves-m1b
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 4.9
+#| dpi: 200
+
+cal_rows <- list()
+for (m in trades) {
+  ii <- which(tr_i == m)
+  for (t in seq_len(T_yr)) {
+    x_on    <- m1b$x_mat[ii, t] > 0.5
+    spend_M <- sum(C_mat[ii, t] * m1b$x_mat[ii, t]) / 1e6
+    disc_M  <- sum(C_mat[ii, t] * d_of_i[ii] * m1b$w_mat[ii, t]) / 1e6
+    n_camp  <- length(unique(e_of_i[ii][x_on]))
+    z_on    <- as.integer(m1b$z_mat[m, t]) == 1L
+    cal_rows[[length(cal_rows) + 1L]] <- tibble(
+      trade   = m,
+      year    = factor(paste0("Year ", t), levels = paste0("Year ", seq_len(T_yr))),
+      spend_M = spend_M,
+      disc_M  = disc_M,
+      n_camp  = n_camp,
+      z_on    = z_on,
+      status  = case_when(
+        z_on           ~ "Active Bulk Wave (-6%)",
+        spend_M >= 0.5 ~ "Minor Solo Work (0% disc.)",
+        TRUE           ~ "No Activity"
+      ),
+      tile_lbl = case_when(
+        z_on           ~ sprintf("$%.0fM\n%d campuses\n(-$%.1fM)", spend_M, n_camp, disc_M),
+        spend_M >= 0.5 ~ sprintf("$%.0fM\n%d %s", spend_M, n_camp, ifelse(n_camp == 1L, "site", "sites")),
+        TRUE           ~ "—"
+      ),
+      txt_col = case_when(
+        z_on           ~ "#ffffff",
+        spend_M >= 0.5 ~ "#334155",
+        TRUE           ~ "#cbd5e1"
+      )
+    )
+  }
+}
+
+cal_df <- bind_rows(cal_rows) |>
+  mutate(
+    trade  = factor(trade, levels = rev(c("HVAC", "Envelope", "Roof", "Elevator"))),
+    status = factor(status, levels = c("Active Bulk Wave (-6%)", "Minor Solo Work (0% disc.)", "No Activity"))
+  )
+
+tot_disc_1b <- sum(cal_df$disc_M)
+
+ggplot(cal_df, aes(x = year, y = trade, fill = status)) +
+  geom_tile(color = "white", linewidth = 2.2) +
+  geom_text(aes(label = tile_lbl, color = txt_col), size = 3.1, fontface = "bold", lineheight = 1.15) +
+  scale_fill_manual(values = c(
+    "Active Bulk Wave (-6%)"     = "#0073e6",
+    "Minor Solo Work (0% disc.)" = "#e2e8f0",
+    "No Activity"                = "#f8fafc"
+  )) +
+  scale_color_identity() +
+  labs(
+    title    = "5-Year Regional Procurement Calendar (7 Bulk-Discount Waves)",
+    subtitle = sprintf("Blue tiles clear both volume and >=3-campus gates, unlocking $%.1fM in bulk cash discounts.", tot_disc_1b),
+    x        = NULL,
+    y        = NULL
+  ) +
+  theme_slide(base_size = 11.4) +
+  theme(
+    legend.position = "top",
+    legend.text     = element_text(size = 9.0),
+    panel.grid      = element_blank(),
+    axis.text.x     = element_text(face = "bold", size = 10.2, color = "#041e49"),
+    axis.text.y     = element_text(face = "bold", size = 10.4, color = "#041e49")
+  )
+```
+::::
+
+:::: {.callout-side}
+::: incremental
+- **Synchronizing Dates, Not Budgets:** When at least **3 campuses** align the same trade in the same year above the volume threshold, every participating campus earns a **6% bulk discount**.
+- **Seven Coordinated Waves:** Shifting replacement timing turns 1 organic wave into **7 regional waves**—unlocking **$`r sprintf("%.1f", tot_disc_1b)`M** in bulk cash discounts and lifting total portfolio savings to **+$73.5M**.
+:::
+
+::: {.ops-note .fragment}
+[**Zero Cross-Subsidies:**]{.accent-blue} Regional coordination adds **+$`r sprintf("%.1f", div_1b_M)`M** over siloed campus plans—**21 campuses gain, 3 stay unchanged, and zero are harmed** ([Price of Fairness = $0]{.method-tip data-tip="Dropping the no-harm safeguard yields the exact same $73.5M portfolio optimum." tabindex="0"}).
+:::
+::::
+:::::
+
+## What Do We Actually Do? One Campus Playbook
+
+::::: {.split-fig}
+:::: {.split-chart .fragment}
+```{r}
+#| label: slide-06-playbook
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 5.2
+#| dpi: 200
+
+st_id  <- "1630A50"
+ii_st  <- which(e_of_i == st_id)
+sys_st <- inst$systems[ii_st, , drop = FALSE]
+
+# Extract St. Albans work orders from certified robust Model 2b
+wo_rows <- list()
+for (k in seq_along(ii_st)) {
+  i0    <- ii_st[k]
+  t_hit <- which(m2b$x_mat[i0, ] > 0.5)
+  if (length(t_hit) == 0L) next
+  tr      <- as.character(sys_st$trade[k])
+  in_wave <- m2b$w_mat[i0, t_hit] > 0.5
+  gross_M <- C_mat[i0, t_hit] / 1e6
+  disc_M  <- ifelse(in_wave, gross_M * d_of_i[i0], 0)
+  wo_rows[[length(wo_rows) + 1L]] <- tibble(
+    year    = t_hit,
+    trade   = tr,
+    in_wave = in_wave,
+    gross_M = gross_M,
+    disc_M  = disc_M
+  )
+}
+wo_df <- bind_rows(wo_rows)
+
+st_tot_disc <- sum(wo_df$disc_M)
+st_div_M    <- (solo_05[st_id] - m2b$entity_objs[st_id]) / 1e6
+
+yr_spend <- wo_df |>
+  mutate(
+    contract = ifelse(in_wave, "Regional Bulk Wave (-6%)", "Solo Contract (0% disc.)")
+  ) |>
+  group_by(year, contract) |>
+  summarise(spend_M = sum(gross_M), .groups = "drop") |>
+  tidyr::complete(
+    year     = seq_len(T_yr),
+    contract = c("Regional Bulk Wave (-6%)", "Solo Contract (0% disc.)"),
+    fill     = list(spend_M = 0)
+  ) |>
+  mutate(
+    year_lbl = factor(paste0("Year ", year), levels = paste0("Year ", seq_len(T_yr))),
+    contract = factor(contract, levels = c("Solo Contract (0% disc.)", "Regional Bulk Wave (-6%)"))
+  )
+
+yr_totals <- yr_spend |>
+  group_by(year, year_lbl) |>
+  summarise(tot_M = sum(spend_M), .groups = "drop") |>
+  mutate(
+    note = c(
+      sprintf("$%.1fM\n2 HVAC + 2 Elev (-6%%)\n+ 1 Env (Yr-1 due)", tot_M[1]),
+      sprintf("$%.1fM\n3 Roofs + 1 Env\n(-6%% waves)", tot_M[2]),
+      "Pause\n(Rebuild cash)",
+      "Pause\n(Rebuild cash)",
+      sprintf("$%.1fM\n1 Proactive HVAC\n(solo)", tot_M[5])
+    ),
+    y_pos = ifelse(tot_M > 0, tot_M + 1.4, 2.2)
+  )
+
+p_wo <- ggplot(yr_spend, aes(x = year_lbl, y = spend_M, fill = contract)) +
+  geom_col(width = 0.56, alpha = 0.94) +
+  geom_text(
+    data = yr_totals,
+    aes(x = year_lbl, y = y_pos, label = note),
+    inherit.aes = FALSE,
+    vjust = 0, size = 2.75, fontface = "bold", color = "#041e49", lineheight = 1.12
+  ) +
+  scale_fill_manual(values = c(
+    "Regional Bulk Wave (-6%)" = "#0f766e",
+    "Solo Contract (0% disc.)" = "#94a3b8"
+  )) +
+  scale_y_continuous(labels = label_dollar(suffix = "M"), expand = expansion(mult = c(0, 0.36))) +
+  guides(fill = guide_legend(reverse = TRUE)) +
+  labs(
+    title    = "St. Albans ECC (10 Buildings): 5-Year Prescriptive Action Plan",
+    subtitle = sprintf("10 work orders across 6 contractor visits; $%.2fM cash bulk discounts earned.", st_tot_disc),
+    x        = NULL,
+    y        = "CapEx ($M)"
+  ) +
+  theme_slide(base_size = 10.6) +
+  theme(
+    legend.position = "top",
+    legend.text     = element_text(size = 8.8),
+    legend.margin   = margin(0, 0, -4, 0),
+    axis.text.x     = element_text(face = "bold", size = 9.4, color = "#041e49"),
+    plot.margin     = margin(3, 6, 2, 6)
+  )
+
+# Bottom panel: Reserve cash trajectory vs. mandatory floor and protected overrun buffer
+s_min_st <- R * inst$entities$S_min[match(st_id, eids)] / 1e6
+res_st <- tibble(
+  year_lbl  = factor(paste0("Year ", seq_len(T_yr)), levels = paste0("Year ", seq_len(T_yr))),
+  year_num  = seq_len(T_yr),
+  reserve_M = as.numeric(m2b$s_mat[st_id, seq_len(T_yr)]) / 1e6,
+  floor_M   = rep(s_min_st, T_yr),
+  prot_M    = s_min_st + as.numeric(m2b$wc_overrun_mat[st_id, seq_len(T_yr)]) / 1e6
+)
+
+p_cash <- ggplot(res_st, aes(x = year_num)) +
+  geom_ribbon(aes(ymin = floor_M, ymax = prot_M, fill = "Reserved +20% Overrun Buffer"), alpha = 0.28) +
+  geom_line(aes(y = floor_M, color = "Mandatory Cash Floor"), linetype = "dashed", linewidth = 0.7) +
+  geom_line(aes(y = reserve_M, color = "Planned Ending Reserve Cash"), linewidth = 1.15) +
+  geom_point(aes(y = reserve_M, color = "Planned Ending Reserve Cash"), size = 2.6) +
+  annotate(
+    "text", x = 3.5, y = max(res_st$reserve_M) * 0.90,
+    label = "Cash builds in Yrs 3–4\nto fund Yr-5 HVAC",
+    size = 2.8, fontface = "italic", color = "#041e49", lineheight = 1.12
+  ) +
+  scale_fill_manual(values = c("Reserved +20% Overrun Buffer" = "#f59e0b")) +
+  scale_color_manual(values = c(
+    "Planned Ending Reserve Cash" = "#0073e6",
+    "Mandatory Cash Floor"        = "#dc2626"
+  )) +
+  scale_x_continuous(breaks = seq_len(T_yr), labels = paste0("Year ", seq_len(T_yr))) +
+  scale_y_continuous(labels = label_dollar(suffix = "M"), expand = expansion(mult = c(0.05, 0.14))) +
+  labs(
+    title = "Reserve Cash & Safety Buffer Trajectory",
+    x     = NULL,
+    y     = "Reserve ($M)"
+  ) +
+  theme_slide(base_size = 10.6) +
+  theme(
+    legend.position = "top",
+    legend.text     = element_text(size = 8.4),
+    legend.margin   = margin(0, 0, -4, 0),
+    axis.text.x     = element_text(face = "bold", size = 9.4, color = "#041e49"),
+    plot.margin     = margin(4, 6, 3, 6)
+  )
+
+patchwork::wrap_plots(p_wo, p_cash, ncol = 1, heights = c(1.28, 1.0))
+```
+::::
+
+:::: {.callout-side}
+::: incremental
+- **Years 1–2 (Deadlines + Bulk Waves):** Pulls 2 Year-2 elevators and 1 Year-2 HVAC into **Year 1** to catch `-6%` regional waves; runs 1 urgent Year-1 facade solo; batches 3 roofs + 1 facade in **Year 2** waves.
+- **Years 3–5 (Pause & Proactive Upgrade):** Holds zero spending in **Years 3–4** so reserve deposits accumulate cash—funding a **$29M** proactive HVAC upgrade in **Year 5** without breaching the overrun cushion.
+:::
+
+::: {.ops-note .fragment}
+[**Prescriptive Output:**]{.accent-blue} Every campus manager gets a concrete work-order calendar—here capturing **+$`r sprintf("%.2f", st_div_M)`M** in net regional dividend while staying immunized against cost overruns.
+:::
+::::
+:::::
+
+## The Hidden Trap: Nominal Plans Leave Zero Cushion
+
+::::: {.split-fig}
+:::: {.split-chart .fragment}
+```{r}
+#| label: slide-07-nominal-trap
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 5.0
+#| dpi: 200
+
+r2_tbl <- stress_m2$campus_by_regime[["2. BS-Symmetric (Uniform +/-20%)"]]
+r2_sum <- stress_m2$stress_summary |>
+  filter(regime == "2. BS-Symmetric (Uniform +/-20%)")
+
+top_fragile <- r2_tbl |>
+  filter(m1b_breach > 0) |>
+  arrange(desc(m1b_breach), desc(m1b_p95_M)) |>
+  slice_head(n = 10) |>
+  arrange(m1b_breach) |>
+  mutate(
+    label = factor(label, levels = label),
+    lbl   = sprintf("%.0f%%  (P95: $%.1fM)", m1b_breach, m1b_p95_M)
+  )
+
+ggplot(top_fragile, aes(x = m1b_breach, y = label)) +
+  geom_col(fill = "#dc2626", width = 0.64, alpha = 0.90) +
+  geom_text(
+    aes(label = lbl),
+    hjust = -0.06, size = 3.0, fontface = "bold", color = "#7f1d1d"
+  ) +
+  annotate(
+    "label",
+    x = 58, y = 2.0,
+    label = "Certified Robust Plan\n0.0% breaches on ALL 24 campuses\n(10,000 simulated scenarios)",
+    fill = "#f0fdfa", color = "#0f766e", fontface = "bold", size = 3.2, lineheight = 1.18,
+    label.padding = unit(0.45, "lines")
+  ) +
+  scale_x_continuous(
+    limits = c(0, 102),
+    breaks = seq(0, 80, by = 20),
+    labels = \(x) paste0(x, "%")
+  ) +
+  labs(
+    title    = "Campus Cash-Floor Breach Rate Under Routine ±20% Cost Swings",
+    subtitle = "Nominal regional plan (red bars) vs. robust plan (0% breaches). Even zero-mean bid variance breaks tight reserves.",
+    x        = "Share of Scenarios Breaching Reserve Floor (%)",
+    y        = NULL
+  ) +
+  theme_slide(base_size = 11.4) +
+  theme(
+    legend.position    = "none",
+    panel.grid.major.y = element_blank(),
+    axis.text.y        = element_text(face = "bold", size = 9.3, color = "#041e49")
+  )
+```
+::::
+
+:::: {.callout-side}
+::: incremental
+- **Optimized to a Razor's Edge:** To minimize borrowing fees, a purely nominal plan spends cash right down to each campus's mandatory reserve floor—leaving **$0 cushion** for bid surprises or change orders.
+- **100% Portfolio Failure Rate:** Under routine, zero-mean **$\pm 20\%$** project cost swings (no inflation bias), the nominal plan breaks at least one campus reserve floor in **100% of 10,000 scenarios** (averaging **5.2 campuses** hit and **$54.4M** P95 emergency borrowing).
+:::
+
+::: {.ops-note .fragment}
+[**The Design Fix:**]{.accent-blue} Build an explicit [overrun safety buffer]{.method-tip data-tip="Bertsimas-Sim budgeted uncertainty calibrated to <=5% breach risk at +20% cost swings." tabindex="0"} into each campus's reserve plan so routine cost variance produces **zero** surprise cash calls.
+:::
+::::
+:::::
+
+## Hardening the Plan: Uncertainty Reshapes the Calendar
+
+::::: {.split-fig}
+:::: {.split-chart .fragment}
+```{r}
+#| label: slide-08-waves-m2b
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 4.9
+#| dpi: 200
+
+cal2_rows <- list()
+for (m in trades) {
+  ii <- which(tr_i == m)
+  for (t in seq_len(T_yr)) {
+    x_on    <- m2b$x_mat[ii, t] > 0.5
+    spend_M <- sum(C_mat[ii, t] * m2b$x_mat[ii, t]) / 1e6
+    disc_M  <- sum(C_mat[ii, t] * d_of_i[ii] * m2b$w_mat[ii, t]) / 1e6
+    n_camp  <- length(unique(e_of_i[ii][x_on]))
+    z1_on   <- as.integer(m1b$z_mat[m, t]) == 1L
+    z2_on   <- as.integer(m2b$z_mat[m, t]) == 1L
+
+    status <- case_when(
+      z2_on & !z1_on ~ "Shifted Wave (Pulled Yr 4 -> Yr 3)",
+      z2_on &  z1_on ~ "Retained Bulk Wave (-6%)",
+      !z2_on & z1_on ~ "Dropped Nominal Wave",
+      spend_M >= 0.5 ~ "Minor Solo Work (0% disc.)",
+      TRUE           ~ "No Activity"
+    )
+    tile_lbl <- case_when(
+      z2_on & !z1_on ~ sprintf("$%.0fM | %dc\nPULLED FROM\nYEAR 4", spend_M, n_camp),
+      z2_on &  z1_on ~ sprintf("$%.0fM\n%d campuses\n(-$%.1fM)", spend_M, n_camp, disc_M),
+      !z2_on & z1_on ~ ifelse(
+        spend_M >= 0.5,
+        sprintf("Dropped Wave\n($%.0fM solo)", spend_M),
+        "Dropped Wave\n(was M1b)"
+      ),
+      spend_M >= 0.5 ~ sprintf("$%.0fM\n%d %s", spend_M, n_camp, ifelse(n_camp == 1L, "site", "sites")),
+      TRUE           ~ "—"
+    )
+    txt_col <- case_when(
+      z2_on          ~ "#ffffff",
+      !z2_on & z1_on ~ "#b91c1c",
+      spend_M >= 0.5 ~ "#334155",
+      TRUE           ~ "#cbd5e1"
+    )
+
+    cal2_rows[[length(cal2_rows) + 1L]] <- tibble(
+      trade = m, year = factor(paste0("Year ", t), levels = paste0("Year ", seq_len(T_yr))),
+      spend_M = spend_M, disc_M = disc_M, status = status,
+      tile_lbl = tile_lbl, txt_col = txt_col, is_dropped = (!z2_on & z1_on)
+    )
+  }
+}
+
+cal2_df <- bind_rows(cal2_rows) |>
+  mutate(
+    trade  = factor(trade, levels = rev(c("HVAC", "Envelope", "Roof", "Elevator"))),
+    status = factor(status, levels = c(
+      "Retained Bulk Wave (-6%)",
+      "Shifted Wave (Pulled Yr 4 -> Yr 3)",
+      "Dropped Nominal Wave",
+      "Minor Solo Work (0% disc.)",
+      "No Activity"
+    ))
+  )
+
+ggplot(cal2_df, aes(x = year, y = trade, fill = status)) +
+  geom_tile(color = "white", linewidth = 2.2) +
+  geom_tile(
+    data = filter(cal2_df, is_dropped),
+    fill = NA, color = "#dc2626", linetype = "dashed", linewidth = 0.9
+  ) +
+  geom_text(aes(label = tile_lbl, color = txt_col), size = 2.95, fontface = "bold", lineheight = 1.14) +
+  scale_fill_manual(values = c(
+    "Retained Bulk Wave (-6%)"           = "#0f766e",
+    "Shifted Wave (Pulled Yr 4 -> Yr 3)" = "#0073e6",
+    "Dropped Nominal Wave"               = "#fef2f2",
+    "Minor Solo Work (0% disc.)"         = "#e2e8f0",
+    "No Activity"                        = "#f8fafc"
+  )) +
+  scale_color_identity() +
+  guides(fill = guide_legend(nrow = 2)) +
+  labs(
+    title    = "Certified Robust Procurement Calendar (7 Waves -> 6 Waves)",
+    subtitle = "Re-optimizing regional dates under +20% overrun protection reshapes HVAC and Elevator timing.",
+    x        = NULL,
+    y        = NULL
+  ) +
+  theme_slide(base_size = 11.2) +
+  theme(
+    legend.position = "top",
+    legend.text     = element_text(size = 8.4),
+    panel.grid      = element_blank(),
+    axis.text.x     = element_text(face = "bold", size = 10.2, color = "#041e49"),
+    axis.text.y     = element_text(face = "bold", size = 10.4, color = "#041e49")
+  )
+```
+::::
+
+:::: {.callout-side}
+::: incremental
+- **Coordination Survives Robustness:** Hardening all 24 campuses against `+20%` overruns costs **+$`r sprintf("%.2f", por_2b_M)`M** in net PV ([Price of Robustness]{.method-tip data-tip="Additional PV cost vs. nominal Model 1b to pre-fund overrun buffers and adjust scope." tabindex="0"}), yet preserves **98.5%** of the regional coordination dividend (**+$`r sprintf("%.2f", div_2b_M)`M** vs. siloed robust plans).
+- **Two Smart Calendar Shifts:** Pulling the second **HVAC** wave forward (**Yr 4 $\to$ Yr 3**) avoids a year of inflation compounding the overrun buffer; dropping **Elevator Yr 5** avoids tying up late-horizon liquidity—saving an extra **$`r sprintf("%.0f", adapt_k)`k** over freezing the nominal waves.
+:::
+
+::: {.ops-note .fragment}
+[**Verified Across All 24 Campuses:**]{.accent-blue} Every single campus remains strictly better off than going solo (zero cross-subsidies) while meeting the $\le 5\%$ overrun risk target across all 120 campus-year checkpoints.
+:::
+::::
+:::::
+
+## Stress-Testing When Bad Things Happen
+
+::::: {.split-fig}
+:::: {.split-chart .fragment}
+```{r}
+#| label: slide-09-stress-test
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 5.0
+#| dpi: 200
+
+regime_map <- c(
+  "1. BS-Extreme (Rademacher +/-20%)"     = "1. Extreme\n(±20%)",
+  "2. BS-Symmetric (Uniform +/-20%)"      = "2. Routine\n(±20%)",
+  "3. Correlated Trade (rho=0.5, +/-20%)" = "3. Trade\nSpike",
+  "4. Right-Skewed Indep ([-5%, +35%])"   = "4. Overrun\nBias (+35%)",
+  "5. Systemic Crisis (rho=0.6, Skewed)"  = "5. Systemic\nCrisis"
+)
+
+st_df <- stress_m2$stress_summary |>
+  mutate(
+    reg_short = factor(regime_map[regime], levels = unname(regime_map)),
+    plan      = factor(
+      ifelse(grepl("1b", model), "Nominal Plan (Model 1b)", "Robust Plan (Model 2b)"),
+      levels = c("Nominal Plan (Model 1b)", "Robust Plan (Model 2b)")
+    )
+  )
+
+pal_st <- c(
+  "Nominal Plan (Model 1b)" = "#dc2626",
+  "Robust Plan (Model 2b)"  = "#0f766e"
+)
+
+p_prob <- ggplot(st_df, aes(x = reg_short, y = port_breach_pct, fill = plan)) +
+  geom_col(position = position_dodge(width = 0.72), width = 0.64) +
+  geom_text(
+    aes(label = sprintf("%.0f%%", port_breach_pct)),
+    position = position_dodge(width = 0.72),
+    vjust = -0.35, size = 2.8, fontface = "bold", color = "#041e49"
+  ) +
+  scale_fill_manual(values = pal_st) +
+  scale_y_continuous(limits = c(0, 118), breaks = c(0, 50, 100), labels = \(x) paste0(x, "%")) +
+  labs(title = "Portfolio Breach Probability (%)", x = NULL, y = NULL) +
+  theme_slide(base_size = 10.6) +
+  theme(
+    legend.position = "top",
+    legend.text     = element_text(size = 9.0),
+    axis.text.x     = element_blank(),
+    plot.margin     = margin(3, 6, 2, 6)
+  )
+
+p_cvar <- ggplot(st_df, aes(x = reg_short, y = cvar95_short_M, fill = plan)) +
+  geom_col(position = position_dodge(width = 0.72), width = 0.64) +
+  geom_text(
+    aes(label = ifelse(cvar95_short_M < 0.1, "$0", sprintf("$%.0fM", cvar95_short_M))),
+    position = position_dodge(width = 0.72),
+    vjust = -0.35, size = 2.8, fontface = "bold", color = "#041e49"
+  ) +
+  scale_fill_manual(values = pal_st) +
+  scale_y_continuous(labels = label_dollar(suffix = "M"), expand = expansion(mult = c(0, 0.22))) +
+  labs(
+    title = "Worst-5% Tail Unplanned Emergency Borrowing (CVaR95)",
+    x     = NULL,
+    y     = NULL
+  ) +
+  theme_slide(base_size = 10.6) +
+  theme(
+    legend.position = "none",
+    axis.text.x     = element_text(face = "bold", size = 9.0, color = "#041e49"),
+    plot.margin     = margin(4, 6, 3, 6)
+  )
+
+patchwork::wrap_plots(p_prob, p_cvar, ncol = 1, heights = c(1.0, 1.12))
+```
+::::
+
+:::: {.callout-side}
+::: incremental
+- **Tested Across 50,000 Scenarios:** Five progressively harsher shock regimes test what happens when assumptions break—from routine `±20%` bids up to a **systemic inflation crisis** (`+35%` skewed overruns correlated across the entire portfolio).
+- **Near-Zero Risk Inside ±20%:** Even when trades spike together (`Regime 3`), the robust plan holds portfolio breaches to **1.1%** and tail emergency borrowing to **$0.01M** (vs. **$91M** nominal).
+:::
+
+::: {.ops-note .fragment}
+[**Surviving a Systemic Crisis:**]{.accent-blue} When every assumption breaks at once (`Regime 5`), the robust plan still cuts affected campuses by **90%** (`9.1` $\to$ `0.9`) and slashes worst-case emergency borrowing by **85%** (`$169M` $\to$ `$25M`).
+:::
+::::
+:::::
+
+## Where the Insurance Pays Off (Campus Level)
+
+::::: {.split-fig}
+:::: {.split-chart .fragment}
+```{r}
+#| label: slide-10-campus-insurance
+#| echo: false
+#| warning: false
+#| fig-width: 8.2
+#| fig-height: 5.0
+#| dpi: 200
+
+r5 <- stress_m2$campus_by_regime[["5. Systemic Crisis (rho=0.6, Skewed)"]]
+por_df <- tibble(
+  entity_id = eids,
+  label     = labels,
+  PoR_M     = (m2b$entity_objs[eids] - m1b$entity_objs[eids]) / 1e6
+) |>
+  left_join(r5 |> select(entity_id, m1b_p95_M, m2b_p95_M), by = "entity_id") |>
+  mutate(tail_saved_M = m1b_p95_M - m2b_p95_M) |>
+  filter(m1b_p95_M >= 2.0 | abs(PoR_M) >= 0.25) |>
+  arrange(tail_saved_M) |>
+  mutate(label = factor(label, levels = label))
+
+fmt_m <- function(x) {
+  ifelse(
+    x < -0.005,
+    sprintf("-$%.2fM", abs(x)),
+    ifelse(abs(x) < 0.1 & abs(x) >= 0.005, sprintf("$%.2fM", abs(x)), sprintf("$%.1fM", abs(x)))
+  )
+}
+
+por_long <- por_df |>
+  select(label, PoR_M, tail_saved_M) |>
+  pivot_longer(cols = c(PoR_M, tail_saved_M), names_to = "series", values_to = "val_M") |>
+  mutate(
+    series = factor(
+      series,
+      levels = c("tail_saved_M", "PoR_M"),
+      labels = c("Crisis P95 Shortfall Eliminated ($M)", "PV Insurance Cost Paid ($M)")
+    ),
+    lbl = fmt_m(val_M)
+  )
+
+ggplot(por_long, aes(x = val_M, y = label, fill = series)) +
+  geom_col(position = position_dodge(width = 0.72), width = 0.64) +
+  geom_text(
+    aes(label = lbl),
+    position = position_dodge(width = 0.72),
+    hjust = -0.10, size = 2.9, fontface = "bold", color = "#041e49"
+  ) +
+  scale_fill_manual(values = c(
+    "Crisis P95 Shortfall Eliminated ($M)" = "#0f766e",
+    "PV Insurance Cost Paid ($M)"          = "#d97706"
+  )) +
+  scale_x_continuous(labels = label_dollar(suffix = "M"), expand = expansion(mult = c(0.02, 0.20))) +
+  labs(
+    title    = "Insurance Paid vs. Crisis Tail Risk Eliminated (Top 10 Campuses)",
+    subtitle = "PV Price of Robustness (amber) compared against P95 emergency shortfall avoided in Regime 5 (teal).",
+    x        = "Millions of Dollars ($M)",
+    y        = NULL
+  ) +
+  theme_slide(base_size = 11.2) +
+  theme(
+    legend.position    = "top",
+    legend.text        = element_text(size = 8.9),
+    panel.grid.major.y = element_blank(),
+    axis.text.y        = element_text(face = "bold", size = 9.2, color = "#041e49")
+  )
+```
+::::
+
+:::: {.callout-side}
+::: incremental
+- **Outsized Tail Leverage:** Four liquidity-tight campuses pay **88%** of the portfolio's insurance cost—led by **Manhattan** (`$9.4M` paid to eliminate **$64.7M** in crisis shortfall) and **Montrose** (`$1.8M` to eliminate **$17.3M**).
+- **Zero Burden on Healthy Sites:** **11 campuses pay $0.00M** because existing reserves already absorb `+20%` overruns—and **Boston Brockton** actually *saves* `$50k` under the shifted Year-3 HVAC wave.
+:::
+
+::: {.ops-note .fragment}
+[**Known Residual Boundary:**]{.accent-blue} In a portfolio-wide inflation crisis, high-project-count sites (**Northport 15%**, **Bath 14%**) feel correlation first—flagging exactly where management should watch market bids.
+:::
+::::
+:::::
+
+## Key Takeaways: From Reactive Repairs to Playbook
+
+:::: {.takeaway-grid}
+
+::: {.takeaway-card .fragment}
+**Actionable Work-Order Plans** <br>
+Rather than abstract budget caps, optimization outputs a concrete 5-year replacement calendar—telling each campus **which systems**, **which year**, and **which regional wave** to join.
+:::
+
+::: {.takeaway-card .accent-green .fragment}
+**Coordination Without Cross-Subsidies** <br>
+Batching contractor visits (**+$13.8M**) and synchronizing regional bulk waves (**+$17.8M–$18.1M**) work cleanly across strictly ring-fenced reserves—**zero owners subsidize another**.
+:::
+
+::: {.takeaway-card .accent-amber .fragment}
+**Cheap Insurance Against Bad Surprises** <br>
+Nominal plans live on a razor's edge (`94%–100%` breach rate). Pre-funding targeted overrun cushions cuts systemic-crisis tail emergency draws by **85%** (`$169M` $\to$ `$25M`) while keeping **98.5%** of bulk-buying gains.
+:::
+
+::: {.takeaway-card .accent-purple .fragment}
+**Fast Re-Optimization as Advisory Tool** <br>
+Because the management firm advises independent owners, the model can re-run immediately whenever an owner defers a discretionary project or market bids shift—updating every affected wave automatically.
+:::
+
+::::
+
+::: {.closing-mantra .closing-compact .fragment}
+[**Executive Bottom Line:**]{.accent-blue} Pairing multi-year reserve pacing with coordinated bulk procurement and targeted overrun buffers turns fragmented, reactive maintenance into a resilient, auditable 5-year capital playbook.
+:::
+
+## Appendix: Under the Hood (Optimization Architecture)
+
+::: {style="font-size: 0.64em; line-height: 1.35;"}
+All schedules in this deck were solved to **provable global optimality ($\le 0.01\%$ gap)** in open-source **HiGHS** (`R` + `Matrix` + `highs`) across 320 buildings, 1,108 systems, and 24 ring-fenced entities from the FY 2025 GSA FRPP VA Northeast dataset.
+
+| Stage | Formulation & Polyhedral Engineering | Presolved NNZ | Root Gap | Final Gap | Global Runtime |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| **Model 0** | 24 decoupled lifecycle MILPs (straight-line terminal salvage, no-arbitrage borrowing) | ~200 / site | 0.0%–2.9% | **0.000%** | **0.4 s** |
+| **Model 1a** | Disaggregated campus mobilization linking ($x_{i,t} \le y_{e,m,t}$) across 24 sites | ~350 / site | < 1.5% | **0.000%** | **1.9 s** |
+| **Model 1b** | Coupled regional bundling: lifted RLT ($w_{i,t}, u_{e,m,t}$), 24-row Entity-Floor cuts, provable variable pruning, polished warm start | 37,090 | 3.42% | **0.0099%** | **95.6 s** |
+| **Model 2b (v1 $\to$ v3)** | Naive Bertsimas–Sim dual (2,433–6,663 $q$-variables) stalled in B&B | 58.6k–81.6k | 8.2%–12.8% | 7.9%–12.8% | Stalled (120 s) |
+| **Model 2b (Certified)** | **Adversarial row generation (zero $p,q$ cols) + exact 2-nonzero Wave-Floor cuts ($j_e + \Delta_{e,m,t} z_{m,t} \ge J_e^{(-m,t)}$)** | **41,085** | **3.40%** | **0.0099%** | **399.5 s** |
+:::
+
+::: {.ideas-bar .fragment}
+**Full Mathematical Companion:** Complete MILP formulations, LP duality / RLT / cutting-plane derivations, annotated HiGHS solver traces, and sensitivity sweeps are documented in **`docs/capex_milp.html`**.
+:::

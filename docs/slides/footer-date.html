@@ -1,0 +1,12 @@
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const dateText = document.querySelector("#title-slide .date")?.textContent.trim();
+  const reveal = document.querySelector(".reveal");
+  if (!reveal || !dateText) return;
+
+  const footer = document.createElement("div");
+  footer.className = "deck-footer";
+  footer.textContent = `Joël R. Pradines · ${dateText}`;
+  reveal.appendChild(footer);
+});
+</script>
