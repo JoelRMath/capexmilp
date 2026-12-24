@@ -1,0 +1,19 @@
+---
+title: "Multi-Year Capital Expenditure Optimization"
+subtitle: "Progressive MILP & Budgeted Robust Optimization Across a 24-Campus Portfolio"
+author: "Joël R. Pradines, Ph.D."
+format:
+  html:
+    theme: [cosmo, styles.scss]
+    embed-resources: true
+    toc: false
+    link-external-newwindow: true
+---
+
+An open-source Operations Research prototype (Models 0–2, solved end-to-end with **HiGHS** in R) demonstrating how multi-year lifecycle timing, contractor batching, regional bulk-procurement waves, and Bertsimas–Sim overrun protection scale across **24 ring-fenced campuses** (320 buildings, 1,108 systems, FY 2025 GSA FRPP VA Northeast slice).
+
+### Deliverables
+
+* **[Executive Slide Deck (Reveal.js)](slides/capex_slides.html)** — 18-slide visual walkthrough from reactive compliance through certified robust planning and 50,000-scenario stress testing.
+* **[Full Technical Report](capex_milp.html)** — Complete mathematical formulations (Models 0, 1a/1b, 2a/2b), polyhedral tightening and cutting-plane theory, empirical audits, and an annotated HiGHS solver trace.
+* **[GitHub Repository](https://github.com/joelrmath/capexmilp)** — MIT-licensed R solver code, cached `.rds` results, and Quarto sources.
