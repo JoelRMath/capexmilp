@@ -32,16 +32,15 @@ The model rests on six operational and financial assumptions:
 
 ## Progressive Model Structure
 
-We build the optimization framework across four increasing and cumulative complexity levels, isolating one mechanism at a time:
+We build the optimization framework across three increasing and cumulative complexity levels, isolating one mechanism at a time:
 
 * **Model 0 (Deterministic Lifecycle Baseline):** Pure replacement timing and ring-fenced capital reserve dynamics, with no contractor mobilization fees or bulk discounts. Every entity $e \in \mathcal{E}$ solves independently.
 * **Model 1 (Mobilization & Regional Procurement Bundling):**
   * *Model 1a (Siloed Baseline):* Adds entity-level contractor mobilization fees while keeping each PM team independent, establishing every entity's standalone benchmark cost $J_e^{\text{solo}}$.
   * *Model 1b (Coordinated Regional Procurement):* Couples entities within shared geographic procurement zones via regional volume discounts and no-harm safeguards ($J_e \le J_e^{\text{solo}}$), using a [tight linear formulation]{.method-tip data-tip="Encodes bulk-discount rules without loose artificial upper bounds (RLT), keeping the optimization fast and exact across hundreds of buildings." tabindex="0"}.
-* **Model 2 (Project-Specific Cost Robustness):** Protects each entity's ring-fenced reserve against unexpected project-specific cost overruns using a [budgeted uncertainty set]{.method-tip data-tip="Budgeted Robust Optimization (Bertsimas-Sim)." tabindex="0"}.
 * **Model 2 (Budgeted Cost-Overrun Robustness):** Protects each entity's ring-fenced reserve against unexpected project-specific cost overruns using a [budgeted uncertainty set]{.method-tip data-tip="Budgeted Robust Optimization (Bertsimas-Sim): protects reserves against simultaneous cost overruns up to a calibrated budget Gamma_e while remaining a pure MILP." tabindex="0"} (`Model 2a` siloed vs. `Model 2b` coordinated regional waves).
 
-Finally, an **Out-of-Sample Monte Carlo Stress Test** subjects nominal Model 1b and certified robust Model 2b to 50,000 simulated shock scenarios across five regimes—progressively breaking Bertsimas–Sim's independence, symmetry, and box-bound assumptions—to measure empirical covenant-breach rates and tail emergency shortfalls. *(Extending the MILP directly to correlated trade-wide factor shocks—a natural Model 3—is noted as future work.)*
+Finally, an **Out-of-Sample Monte Carlo Stress Test** evaluates the Models 0–2 framework by subjecting nominal Model 1b and certified robust Model 2b to 50,000 simulated shock scenarios across five regimes—progressively breaking Bertsimas–Sim's independence, symmetry, and box-bound assumptions—to measure empirical covenant-breach rates and tail emergency shortfalls.
 
 ---
 
@@ -254,7 +253,7 @@ res_m0$campus_summary |>
 
 To quantify the value of multi-year optimization—and separate *better project ranking* from *multi-year cash planning*—we benchmark Model 0 against three progressively stronger **single-year rules**. Every strategy faces each campus's own ring-fenced reserves, mandatory deadlines, and accounting rules:
 
-1. **Worst-First (Age-Driven Status Quo):** Meets mandatory deadlines due in year $t$, then greedily replaces aging systems ($\ge 90\%$ of useful life) from oldest downward within available reserve cash (no voluntary emergency calls).
+1. **Worst-First (Age-Driven Status Quo):** Meets mandatory deadlines due in year $t$, then greedily replaces aging systems ($\ge 90%$ of useful life) from oldest downward within available reserve cash (no voluntary emergency calls).
 2. **Smart Greedy (Year-by-Year ROI):** Meets mandatory deadlines, then ranks remaining NPV-positive systems ($\tilde{c}_{i,t} < 0$) by lifecycle savings per CapEx dollar ($-\tilde{c}_{i,t} / C_{i,t}$) and packs them greedily into Year-$t$ cash headroom without looking ahead to future years.
 3. **Smart Greedy + Bridge:** Applies the same year-by-year ROI ranking, then permits immediate emergency borrowing in year $t$ whenever a remaining project's standalone savings exceed its 15% borrowing penalty.
 
@@ -554,26 +553,28 @@ Decomposing the combined +\$31.9M gain over Model 0 (+\$13.8M batching + +\$18.1
 
 Model 1b assumes every replacement project executes at its exact forecast cost $C_{i,t}$. In practice, capital projects routinely experience scope discoveries, bid surprises, and change orders—and because nominal optimization drives reserve slack to zero on liquidity-tight campuses to avoid paying the $15\%$ emergency-call penalty, even modest cost overruns can immediately breach the mandatory cash floor $S_{e,\min}$.
 
-Model 2 hardens each entity's ring-fenced reserve trajectory against project-specific CapEx overruns using [Bertsimas–Sim budgeted uncertainty]{.method-tip data-tip="Bertsimas & Sim (2004): protects each constraint against up to Gamma_e simultaneous worst-case deviations without losing MILP linearity, trading a controllable Price of Robustness for a provable upper bound on constraint-violation probability." tabindex="0"}. Mirroring Model 1, we solve two variants:
+Model 2 hardens each entity's ring-fenced reserve trajectory against project-specific CapEx overruns using [Bertsimas–Sim budgeted uncertainty]{.method-tip data-tip="Bertsimas & Sim (2004): protects each constraint against up to Gamma_e simultaneous worst-case deviations without losing MILP linearity, trading a controllable Price of Robustness for a provable upper bound on constraint-violation probability." tabindex="0"}. Mirroring Model 1, we formulate and solve two progressive variants:
 
-1. **Model 2a (Siloed Robust Baseline):** Hardens each campus's reserves independently under contractor mobilization fees, establishing every entity's robust standalone benchmark $J_e^{(2a)*}$.
-2. **Model 2b (Robust Regional Procurement Bundling):** Reintroduces multi-campus procurement waves ($z_{m,t}$) and the No-Harm safeguard ($J_e^{(2b)} \le J_e^{(2a)*}$), testing whether regional coordination survives—or adapts—when every campus must reserve cash against worst-case overruns.
+1. **Model 2a (Siloed Robust Mobilization):** Hardens each campus's reserves independently under contractor mobilization fees, establishing every entity's robust standalone benchmark $J_e^{(2a)*}$.
+2. **Model 2b (Robust Regional Procurement Bundling):** Reintroduces multi-campus procurement waves ($z_{m,t}$) and the No-Harm safeguard ($J_e^{(2b)} \le J_e^{(2a)*}$), testing whether regional coordination survives—and adapts—when every campus reserves cash against worst-case overruns.
 
 ## Uncertainty Set and Probability Calibration
 
-Suppose each replaceable system $i \in I_e$ has uncertain realized replacement cost $\tilde{C}_{i,t} = C_{i,t} + \xi_i \hat{C}_{i,t}$, where $\hat{C}_{i,t} = \sigma_{m(i)} C_{i,t}$ is the maximum one-sided cost-overrun half-width (calibrated at $\sigma_m = 20\%$ across all four trades) and $\xi_i \in [-1, 1]$ is a zero-mean, symmetrically distributed, independent project shock.
+Let $R \equiv 1 + r_s$ denote the annual reserve compounding factor. Suppose each replaceable system $i \in I_e$ has uncertain realized replacement cost $\tilde{C}_{i,t} = C_{i,t} + \xi_i \hat{C}_{i,t}$, where $\hat{C}_{i,t} = \sigma_{m(i)} C_{i,t}$ is the maximum one-sided cost-overrun half-width (calibrated at $\sigma_m = 20\%$ across all four trades) and $\xi_i \in [-1, 1]$ is a zero-mean, symmetrically distributed, independent project shock.
 
 Rather than assuming every project on a campus hits $+20\%$ simultaneously (an overly conservative box model), we restrict the adversarial overrun vector on campus $e \in \mathcal{E}$ to the **Bertsimas–Sim budgeted uncertainty set** with protection budget $\Gamma_e \in [0, |I_e|]$:
 
 $$\mathcal{U}_e(\Gamma_e) \;=\; \left\{ \boldsymbol{\xi}_e \in [0, 1]^{|I_e|} \;:\; \sum_{i \in I_e} \xi_i \;\le\; \Gamma_e \right\}.$$
 
-Because each system is replaced at most once ($\sum_{t=1}^{T} x_{i,t} \le 1$), system $i$'s cost shock $\xi_i$ is **per-system** rather than per-time-slot: if system $i$ is replaced in year $t \le \tau$ (discounted by $d_{m(i)}$ when $w_{i,t} = 1$), its compounded cash-flow overrun carried forward to the end of checkpoint year $\tau \in \mathcal{T}$ is
+Because each system is replaced at most once ($\sum_{t=1}^{T} x_{i,t} \le 1$), system $i$'s shock $\xi_i$ is **per-system** rather than per-time-slot. Let $I_{e,\tau} \subseteq I_e$ denote the subset of systems on campus $e$ eligible for replacement on or before checkpoint year $\tau \in \mathcal{T}$ with $\hat{C}_{i,t} > 0$. If system $i \in I_{e,\tau}$ is replaced in year $t \le \tau$, its compounded cash-flow overrun carried forward to the end of checkpoint year $\tau$ is
 
-$$\alpha_{i,\tau}(\mathbf{x}_i, \mathbf{w}_i) \;=\; \sum_{t=1}^{\tau} (1 + r_s)^{\tau + 1 - t} \, \hat{C}_{i,t} \left( x_{i,t} - d_{m(i)} w_{i,t} \right).$$
+$$\alpha_{i,\tau}^{(2a)}(\mathbf{x}_i) \;=\; \sum_{t=1}^{\tau} R^{\tau + 1 - t} \, \hat{C}_{i,t} \, x_{i,t} \qquad \text{(siloed Model 2a)},$$
 
-*(In siloed Model 2a, set $w_{i,t} \equiv 0$.)* Under any realization $\boldsymbol{\xi}_e \in \mathcal{U}_e(\Gamma_e)$, campus $e$'s cumulative compounded cash shortfall at checkpoint $\tau$ cannot exceed the worst-case overrun function
+$$\alpha_{i,\tau}^{(2b)}(\mathbf{x}_i, \mathbf{w}_i) \;=\; \sum_{t=1}^{\tau} R^{\tau + 1 - t} \, \hat{C}_{i,t} \left( x_{i,t} - d_{m(i)} w_{i,t} \right) \qquad \text{(bundled Model 2b)}.$$
 
-$$\Omega_{e,\tau}(\mathbf{x}_e, \mathbf{w}_e; \Gamma_e) \;=\; \max_{\boldsymbol{\xi}_e \in \mathcal{U}_e(\Gamma_e)} \sum_{i \in I_e} \alpha_{i,\tau}(\mathbf{x}_i, \mathbf{w}_i) \, \xi_i.$$
+Under any realization $\boldsymbol{\xi}_e \in \mathcal{U}_e(\Gamma_e)$, campus $e$'s cumulative compounded overrun at checkpoint $\tau$ cannot exceed the worst-case overrun function
+
+$$\Omega_{e,\tau}(\mathbf{x}_e, \mathbf{w}_e; \Gamma_e) \;=\; \max_{\boldsymbol{\xi}_e \in \mathcal{U}_e(\Gamma_e)} \sum_{i \in I_{e,\tau}} \alpha_{i,\tau}(\mathbf{x}_i, \mathbf{w}_i) \, \xi_i.$$
 
 ### Calibrating $\Gamma_e$ to a Uniform Risk Target ($\epsilon = 5\%$)
 
@@ -581,32 +582,98 @@ By Theorem 2 of Bertsimas & Sim (2004), when a constraint involves $n$ independe
 
 $$B(n, \Gamma) \;=\; (1 - \mu) \binom{n}{\lfloor \nu \rfloor} 2^{-n} \;+\; \sum_{l = \lfloor \nu \rfloor + 1}^{n} \binom{n}{l} 2^{-n}, \qquad \nu = \frac{\Gamma + n}{2}, \quad \mu = \nu - \lfloor \nu \rfloor.$$
 
-Applying a single constant $\Gamma$ across a heterogeneous portfolio would over-protect tiny campuses ($n = 2$) while under-protecting mega-campuses ($n = 25$). Instead, we invert $B(n_e^{\text{ref}}, \Gamma_e) \le \epsilon$ with target violation risk $\epsilon = 5\%$ anchored to each campus's active project count $n_e^{\text{ref}}$ from Model 1b—yielding $\Gamma_e = n_e^{\text{ref}}$ (automatic box protection) on small campuses with $n_e^{\text{ref}} \le 4$, and sub-linear square-root scaling up to $\Gamma_e = 9.24$ on Montrose ($n = 25$). Because the optimizer can adjust its active project count $n_{e,\tau}^*$ endogenously under robustness, we audit the true ex-post guarantee $B(n_{e,\tau}^*, \Gamma_{e,\tau}^{\text{eff}})$ across all 120 campus-year checkpoints after solving.
+Applying a single constant $\Gamma$ across a heterogeneous portfolio would over-protect tiny campuses ($n = 2$) while under-protecting mega-campuses ($n = 25$). Instead, we invert $B(n_e^{\text{ref}}, \Gamma_e) \le \epsilon$ with target violation risk $\epsilon = 5\%$ anchored to each campus's active project count $n_e^{\text{ref}}$ from Model 1b—yielding $\Gamma_e = n_e^{\text{ref}}$ (automatic box protection) on small campuses with $n_e^{\text{ref}} \le 4$, and sub-linear scaling up to $\Gamma_e = 9.24$ on Montrose ($n = 25$). Because the optimizer can adjust its active project count $n_{e,\tau}^*$ endogenously under robustness, we audit the true ex-post guarantee $B(n_{e,\tau}^*, \Gamma_{e,\tau}^{\text{eff}})$ across all 120 campus-year checkpoints after solving.
 
-## Model 2b Formulation (Sparse Nominal State + Robust Reserve Floor)
+---
 
-Keeping the nominal discounted lifecycle cost objective $\sum_{e \in \mathcal{E}} J_e^{(1b)}$ unchanged—so the model minimizes expected economic cost while immunizing liquidity against overruns—Model 2b retains Constraints 1, 3, 4, and 6 of Model 1b identically and replaces the nominal reserve floor with the **robust reserve safety requirement**:
+## Model 2a: Siloed Robust Mobilization (Compact Dual MILP)
 
-$$s_{e,\tau} - \Omega_{e,\tau}(\mathbf{x}_e, \mathbf{w}_e; \Gamma_e) \;\ge\; (1 + r_s) S_{e,\min} \qquad \forall e \in \mathcal{E},\; \tau \in \mathcal{T},$$
+Keeping the nominal expected lifecycle cost objective unchanged—so each campus minimizes expected economic cost while guaranteeing reserve solvency against worst-case overruns—Model 2a solves independently for each entity $e \in \mathcal{E}$.
 
-where $s_{e,\tau}$ continues to follow Model 1b's sparse two-term nominal cash recursion, and the No-Harm safeguard updates to each campus's robust standalone benchmark $J_e^{(2b)} \le J_e^{(2a)*}$.
+### Additional Parameters and Dual Variables
 
-### Dualization vs. Exact Adversarial Cutting Planes
+- $\hat{C}_{i,t} = \sigma_{m(i)} C_{i,t} \ge 0$: Maximum one-sided project cost overrun for system $i$ in year $t$.
+- $\Gamma_e \ge 0$: Calibrated campus overrun protection budget.
+- $p_{e,\tau} \ge 0$ and $q_{i,\tau} \ge 0$ ($\forall \tau \in \mathcal{T}$ with $\Gamma_e < |I_{e,\tau}|$, $i \in I_{e,\tau}$): Continuous LP dual multipliers linearizing the inner maximization $\Omega_{e,\tau}^{(2a)}$. Whenever $\Gamma_e \ge |I_{e,\tau}|$, the budget constraint is non-binding and $\Omega_{e,\tau}^{(2a)}$ collapses directly to the linear box sum $\sum_{i \in I_{e,\tau}} \alpha_{i,\tau}^{(2a)}(\mathbf{x}_i)$ with **zero** $(p, q)$ variables.
 
-By LP strong duality (@sec-lp-duality), the inner maximization $\Omega_{e,\tau}$ has an exact linear dual over multipliers $p_{e,\tau} \ge 0$ and per-system variables $q_{i,\tau} \ge 0$:
+### Formulation (Solved Independently for Each $e \in \mathcal{E}$)
 
-$$s_{e,\tau} - \Gamma_e p_{e,\tau} - \sum_{i \in I_e} q_{i,\tau} \;\ge\; (1 + r_s) S_{e,\min}, \qquad p_{e,\tau} + q_{i,\tau} \;\ge\; \alpha_{i,\tau}(\mathbf{x}_i, \mathbf{w}_i) \quad \forall i \in I_e.$$
+0. **Minimize** entity $e$'s expected discounted lifecycle cost—combining net system replacement economics, contractor mobilization fees, and emergency capital-call penalties:
 
-While this compact dual formulation solves all 24 decoupled **Model 2a** campuses to exact optimality in **5.9 s total**, embedding all 2,433 continuous $q_{i,\tau}$ variables directly into monolithic **Model 2b** bloats the presolved constraint matrix from Model 1b's ~37k nonzeros to 58.6k nonzeros and stalls branch-and-cut at a 7.85% gap.
+   $$\min_{\mathbf{x}_e, \mathbf{y}_e, \mathbf{s}_e, \mathbf{b}_e, \mathbf{p}_e, \mathbf{q}_e} \; J_e^{(2a)} \;=\; \sum_{i \in I_e}\sum_{t=1}^{T} \tilde{c}_{i,t} x_{i,t} + \sum_{m \in \mathcal{M}_e}\sum_{t=1}^{T} \gamma_{t-1} F_{e,m,t} y_{e,m,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b b_{e,t}$$
 
-Instead, we solve Model 2b to **certified global optimality** using **exact adversarial cutting planes (row generation)** over $\mathcal{U}_e(\Gamma_e)$ combined with **2-nonzero Wave-Floor cuts**:
+   *(Note: An optional robust-objective variant adds the worst-case discounted CapEx overrun $\max_{\boldsymbol{\xi}_e \in \mathcal{U}_e(\Gamma_e)} \sum_{i \in I_e} \xi_i \sum_{t=1}^T \gamma_{t-1} \hat{C}_{i,t} x_{i,t}$ to $J_e^{(2a)}$; our primary formulation protects cash-flow feasibility while minimizing expected economic cost.)*
 
-1. **Zero $p/q$ Dual Variables:** For any extreme-point scenario $\bar{\boldsymbol{\xi}} \in \mathcal{U}_e(\Gamma_e)$, the single sparse inequality
-   $$s_{e,\tau} - \sum_{i \in I_e} \bar{\xi}_i \, \alpha_{i,\tau}(\mathbf{x}_i, \mathbf{w}_i) \;\ge\; (1 + r_s) S_{e,\min}$$
-   is globally valid for Model 2b. We seed the master with lifted top-$\Gamma_e$ cuts and separate any violated integer incumbent via the exact $O(|I_e| \log |I_e|)$ primal oracle $\Omega_{e,\tau}(\mathbf{x}, \mathbf{w}; \Gamma_e)$—restoring Model 1b's ~41k-nonzero matrix size.
-2. **Exact 2-Nonzero One-Wave-Off Entity-Floor Cuts:** Introducing one auxiliary campus-cost accounting variable $j_e = J_e^{(2b)}$ per campus ($J_e^{\text{all}} \le j_e \le J_e^{(2a)*}$) and solving single-campus Model 2a subproblems with one active trade-year $(m, t)$ disabled at a time yields $J_e^{(-m,t)} \ge J_e^{\text{all}}$ and $\Delta_{e,m,t} = J_e^{(-m,t)} - J_e^{\text{all}} \ge 0$. The resulting 2-nonzero valid inequalities
-   $$j_e + \Delta_{e,m,t}\, z_{m,t} \;\ge\; J_e^{(-m,t)}$$
-   provably fix both `HVAC Yr 1 = 1` and `Envelope Yr 2 = 1` globally before branching starts, while giving HiGHS immediate bound jumps whenever it explores $z_{m,t} = 0$ branches.
+subject to:
+
+1. **Replacement Timing and Mandatory Deadlines:** Each system is replaced at most once, and critical systems meet their required deadlines.
+   $$\sum_{t=1}^{T} x_{i,t} \le 1 \quad \forall i \in I_e, \qquad \sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \quad \forall i \in I^{\text{crit}}_e$$
+
+2. **Exact Mobilization Linking:** Trade $m$ mobilizes to campus $e$ in year $t$ if and only if at least one trade-$m$ system is replaced there in year $t$.
+   $$x_{i,t} \le y_{e,m,t} \quad \forall i \in I_{e,m}, \qquad y_{e,m,t} \le \sum_{i \in I_{e,m}} x_{i,t} \qquad \forall m \in \mathcal{M}_e,\; t \in \mathcal{T}$$
+
+3. **Sparse Nominal Reserve Recursion:** Nominal year-end cash tracks scheduled deposits, replacement CapEx, setup fees, and emergency capital calls compounded at $R = 1 + r_s$.
+   $$s_{e,t} = R\!\left(s_{e,t-1} + B_{e,t} - \sum_{i \in I_e} C_{i,t} x_{i,t} - \sum_{m \in \mathcal{M}_e} F_{e,m,t} y_{e,m,t} + b_{e,t}\right) \qquad \forall t \in \mathcal{T}$$
+
+4. **Dualized Bertsimas–Sim Robust Reserve Floor ($\forall \tau \in \mathcal{T}$):** Nominal ending cash at checkpoint $\tau$ covers both the mandatory floor $R S_{e,\min}$ and the worst-case compounded overrun $\Omega_{e,\tau}^{(2a)}$.
+   - *Dual regime ($\Gamma_e < |I_{e,\tau}|$):* By LP strong duality (@sec-lp-duality),
+     $$s_{e,\tau} - \Gamma_e p_{e,\tau} - \sum_{i \in I_{e,\tau}} q_{i,\tau} \;\ge\; R S_{e,\min}, \qquad p_{e,\tau} + q_{i,\tau} \;\ge\; \sum_{t=1}^{\tau} R^{\tau + 1 - t} \hat{C}_{i,t} x_{i,t} \quad \forall i \in I_{e,\tau}$$
+   - *Automatic box collapse ($\Gamma_e \ge |I_{e,\tau}|$):*
+     $$s_{e,\tau} - \sum_{i \in I_{e,\tau}} \sum_{t=1}^{\tau} R^{\tau + 1 - t} \hat{C}_{i,t} x_{i,t} \;\ge\; R S_{e,\min}$$
+
+5. **Variable Domains:**
+   $$x_{i,t}, y_{e,m,t} \in \{0, 1\}, \qquad s_{e,\tau} \ge R S_{e,\min}, \quad b_{e,\tau} \ge 0, \quad p_{e,\tau} \ge 0, \quad q_{i,\tau} \ge 0$$
+
+Let $J_e^{(2a)*}$ denote entity $e$'s optimal solo robust objective value. Keeping the sparse two-term recursion in Constraint 3 (rather than algebraically unrolling $s_{e,\tau}$ into a dense multi-year sum) preserves sparsity and lets all 24 campuses solve to exact optimality in **5.9 s total**.
+
+---
+
+## Model 2b: Robust Regional Procurement Bundling
+
+Model 2b couples all 24 entities via the regional wave binaries $z_{m,t}$ and RLT variables $(w_{i,t}, u_{e,m,t})$ from Model 1b while enforcing every campus's cumulative robust reserve floor and updating the No-Harm safeguard to $J_e^{(2a)*}$.
+
+### Joint Portfolio Formulation
+
+0. **Minimize** total expected discounted lifecycle cost across all entities in the portfolio, where $J_e^{(2b)}$ has the exact linear form of $J_e^{(1b)}$:
+
+   $$\min_{\mathbf{x}, \mathbf{y}, \mathbf{z}, \mathbf{w}, \mathbf{u}, \mathbf{s}, \mathbf{b}} \; \sum_{e \in \mathcal{E}} J_e^{(2b)} \;=\; \sum_{e \in \mathcal{E}} \left[ \sum_{i \in I_e}\sum_{t=1}^{T} \left(\tilde{c}_{i,t} x_{i,t} - \delta_{i,t} w_{i,t}\right) + \sum_{m \in \mathcal{M}_e}\sum_{t=1}^{T} \gamma_{t-1} F_{e,m,t} y_{e,m,t} + \sum_{t=1}^{T} \gamma_{t-1} c_b b_{e,t} \right]$$
+
+subject to:
+
+1. **Entity-Level Replacement and Mobilization Rules:** Identical to Model 1b Constraint 1 ($\forall e \in \mathcal{E}$).
+   $$\sum_{t=1}^{T} x_{i,t} \le 1 \quad \forall i \in I_e, \qquad \sum_{t=1}^{\bar{t}_i} x_{i,t} = 1 \quad \forall i \in I^{\text{crit}}_e$$
+   $$x_{i,t} \le y_{e,m,t} \quad \forall i \in I_{e,m}, \qquad y_{e,m,t} \le \sum_{i \in I_{e,m}} x_{i,t} \qquad \forall m \in \mathcal{M}_e,\; t \in \mathcal{T}$$
+
+2. **Sparse Nominal Reserve Recursion with Bulk Discounts ($\forall e \in \mathcal{E},\; t \in \mathcal{T}$):**
+   $$s_{e,t} = R\!\left(s_{e,t-1} + B_{e,t} - \sum_{i \in I_e} C_{i,t}\!\left(x_{i,t} - d_{m(i)} w_{i,t}\right) - \sum_{m \in \mathcal{M}_e} F_{e,m,t} y_{e,m,t} + b_{e,t}\right)$$
+
+3. **Robust Reserve Safety Floor ($\forall e \in \mathcal{E},\; \tau \in \mathcal{T}$):** Nominal ending cash exceeds the mandatory cushion by at least the discount-adjusted worst-case compounded overrun:
+   $$s_{e,\tau} - \Omega_{e,\tau}^{(2b)}(\mathbf{x}_e, \mathbf{w}_e; \Gamma_e) \;\ge\; R S_{e,\min},$$
+   equivalently written over all extreme-point adversarial scenarios $\boldsymbol{\xi} \in \operatorname{ext}\!\left(\mathcal{U}_e(\Gamma_e)\right)$ as
+   $$s_{e,\tau} - \sum_{i \in I_{e,\tau}} \xi_i \sum_{t=1}^{\tau} R^{\tau + 1 - t} \hat{C}_{i,t}\!\left(x_{i,t} - d_{m(i)} w_{i,t}\right) \;\ge\; R S_{e,\min} \qquad \forall \boldsymbol{\xi} \in \operatorname{ext}\!\left(\mathcal{U}_e(\Gamma_e)\right).$$
+
+4. **Exact RLT Discount and Participation Linearization:** Identical to Model 1b Constraint 3.
+   $$w_{i,t} \le x_{i,t}, \qquad w_{i,t} \le u_{e(i),m(i),t} \qquad \forall i \in I,\; t \in \mathcal{T}$$
+   $$u_{e,m,t} \le y_{e,m,t}, \qquad u_{e,m,t} \le z_{m,t}, \qquad u_{e,m,t} \le \sum_{i \in I_{e,m}} w_{i,t} \qquad \forall e \in \mathcal{E},\; m \in \mathcal{M}_e,\; t \in \mathcal{T}$$
+
+5. **Regional Volume and Participation Thresholds ($\forall m \in \mathcal{M},\; t \in \mathcal{T}$):**
+   $$\sum_{i \in I_m} C_{i,t} w_{i,t} \ge Q_{m,t} z_{m,t}, \qquad \sum_{e \in \mathcal{E}_m} u_{e,m,t} \ge K_{\min} z_{m,t}$$
+
+6. **Robust No-Harm (Individual Rationality) Safeguard:** No entity incurs higher expected lifecycle cost under robust regional coordination than under its standalone robust Model 2a optimum.
+   $$J_e^{(2b)} \le J_e^{(2a)*} \qquad \forall e \in \mathcal{E}$$
+
+7. **Variable Domains:**
+   $$x_{i,t}, y_{e,m,t}, z_{m,t} \in \{0, 1\}, \qquad w_{i,t}, u_{e,m,t} \in [0, 1], \qquad s_{e,\tau} \ge R S_{e,\min}, \quad b_{e,\tau} \ge 0$$
+
+### Algebraic Sanity Checks & Exact Cutting-Plane Certification
+
+1. **Guaranteed Feasibility, Non-Negative Dividend, and No-Arbitrage:** Collecting the 24 solo Model 2a solutions with $\mathbf{z} = \mathbf{w} = \mathbf{u} = \mathbf{0}$ satisfies Constraints 1–7 identically, guaranteeing feasibility and a non-negative robust coordination dividend $\Delta J^{(2b)} = \sum_{e \in \mathcal{E}} (J_e^{(2a)*} - J_e^{(2b)*}) \ge 0$. As in Model 0, $0 \le r_s < r_d$ guarantees no arbitrage: emergency borrowing $b_{e,\tau}^* > 0$ occurs only when the **robust** reserve floor $s_{e,\tau} - \Omega_{e,\tau}^{(2b)} = R S_{e,\min}$ binds.
+2. **Why Dualization Stalls and Adversarial Cutting Planes Certify Model 2b:** Embedding all 2,433 continuous $(p_{e,\tau}, q_{i,\tau})$ dual variables directly into monolithic Model 2b bloats the presolved matrix from ~37k nonzeros (Model 1b) to 58.6k nonzeros and stalls branch-and-cut at a 7.85% gap. Instead, we exploit the extreme-point representation in Constraint 3 via **exact adversarial cutting planes (row generation)** paired with three domain-tightening upgrades:
+   - **Zero $p/q$ Dual Variables + Root LP Separation:** Seeding lifted top-$\Gamma_e$ scenarios and separating violated LP and integer incumbents via the exact $O(|I_{e,\tau}| \log |I_{e,\tau}|)$ sorting oracle for $\Omega_{e,\tau}^{(2b)}$ restores Model 1b's ~41k-nonzero matrix sparsity (`326` total cuts, `0` dual columns).
+   - **Robust All-Discount Entity Floors & Provable Variable Pruning:** Solving each campus under unconditional regional discounts yields exact lower bounds $J_e^{\text{all}}$ and provably prunes **3,094** dominated non-critical binary variables $x_{i,t}$ before branching starts.
+   - **Exact 2-Nonzero One-Wave-Off Cuts:** Introducing one campus-cost accounting variable $j_e = J_e^{(2b)}$ ($J_e^{\text{all}} \le j_e \le J_e^{(2a)*}$) and solving single-campus Model 2a subproblems with one active wave $(m, t)$ disabled at a time gives $J_e^{(-m,t)} \ge J_e^{\text{all}}$ and $\Delta_{e,m,t} = J_e^{(-m,t)} - J_e^{\text{all}} \ge 0$. The resulting 2-nonzero cuts
+     $$j_e + \Delta_{e,m,t}\, z_{m,t} \;\ge\; J_e^{(-m,t)}$$
+     provably fix both `HVAC Yr 1 = 1` and `Envelope Yr 2 = 1` globally before branching while tightening every $z_{m,t} = 0$ child node.
 
 ### Polyhedral Tightening Progression (Model 2b, $\epsilon = 5\%, \sigma = 20\%$)
 
@@ -619,7 +686,7 @@ Instead, we solve Model 2b to **certified global optimality** using **exact adve
 | **Cuts v2** | Active-cut filtering + 6-wave incumbent discovery | 41,740 | 5.56% | 0.88% | 8,169 nodes |
 | **Cuts v3 (Certified)** | **2-nonzero $j_e$ Wave-Floor cuts + provable $z_{m,t}=1$ fixing** | **41,085** | **3.40%** | **0.0099%** | **Optimal (4,269 nodes, 399 s)** |
 
-Because every adversarial cut and wave-floor cut is globally valid and the final optimal incumbent satisfies $\max_{e,\tau} \text{viol}_{e,\tau} = \$0.00$ with zero new cuts separated, HiGHS certifies global optimality across all 24 campuses and all $2^{20}$ possible regional procurement schedules within a **0.0099% gap** (< \$3.6k across the portfolio).
+Because every adversarial cut and wave-floor cut is globally valid and the final incumbent satisfies $\max_{e,\tau} \text{viol}_{e,\tau} = \$0.00$ with zero new cuts separated, HiGHS certifies global optimality across all 24 campuses and all $2^{20}$ regional procurement schedules within a **0.0099% gap** (< \$3.6k across the portfolio).
 
 ---
 
@@ -627,18 +694,27 @@ Because every adversarial cut and wave-floor cut is globally valid and the final
 
 ```{r}
 #| include: false
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(scales)
+library(patchwork)
+
 res_m1    <- readRDS("../data/processed/model1_va_results.rds")
 cert_m2   <- readRDS("../data/processed/model2_eps05_certified.rds")
 stress_m2 <- readRDS("../data/processed/model2_stress_test.rds")
 
 inst2    <- cert_m2$inst2_05
 m1b      <- res_m1$m1b_fair
-m2b      <- cert_m2$m2b_05_opt m2b_7w   <- cert_m2$m2b_pol_m1b7
+m2b      <- cert_m2$m2b_05_opt 
+m2b_7w   <- cert_m2$m2b_pol_m1b7
 eids2    <- as.character(inst2$entities$entity_id)
-m1a_objs <- vapply(eids2, \(id) res_m1$m1a_sols[[id]]$obj_milp, numeric(1)) solo_05  <- cert_m2$solo_05[eids2]
+m1a_objs <- vapply(eids2, \(id) res_m1$m1a_sols[[id]]$obj_milp, numeric(1)) 
+solo_05  <- cert_m2$solo_05[eids2]
 
-# Anchor to Compliance-Only (1a fees) objective implied by Model 1a's +$55.4M reported lift
-comp1a_obj <- sum(m1a_objs) + 55.4e6
+# Exact Compliance-Only (1a fees) objective for apples-to-apples savings
+comp1a_obj <- sum(vapply(res_m1$comp_m1a_sols, `[[`, numeric(1), "obj"))
 d_of_i2    <- as.numeric(inst2$m1_params$d_vec[as.character(inst2$systems[[inst2$m1_params$trade_col]])])
 C_m2       <- inst2$C_mat[, seq_len(inst2$params$T_years), drop = FALSE]
 
@@ -650,10 +726,31 @@ m2b_capex_M <- sum(C_m2 * m2b$x_mat) / 1e6
 m2b_disc_M  <- sum(sweep(C_m2, 1, d_of_i2, "*") * m2b$w_mat) / 1e6
 m2b_emerg_M <- sum(m2b$b_mat) / 1e6
 
+save_0_M    <- res_m1$m1_scorecard$Savings_vs_Comp_M[which(grepl("^1\\.", res_m1$m1_scorecard$Stage))[1]]
+save_1a_M   <- (comp1a_obj - sum(m1a_objs)) / 1e6
+save_1b_M   <- (comp1a_obj - m1b$obj_milp) / 1e6 
+save_2a_M   <- (comp1a_obj - sum(solo_05)) / 1e6 
+save_2b_M   <- (comp1a_obj - m2b$obj_milp) / 1e6
+
 por_2a_M    <- (sum(solo_05) - sum(m1a_objs)) / 1e6
 por_2b_M    <- (m2b$obj_milp - m1b$obj_milp) / 1e6
-div_1b_M    <- (sum(m1a_objs) - m1b$obj_milp) / 1e6 div_2b_M    <- (sum(solo_05) - m2b$obj_milp) / 1e6
+div_1b_M    <- (sum(m1a_objs) - m1b$obj_milp) / 1e6 
+div_2b_M    <- (sum(solo_05) - m2b$obj_milp) / 1e6
 adapt_k     <- (m2b_7w$obj_milp - m2b$obj_milp) / 1e3
+
+theme_report <- function(base_size = 11) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title          = element_text(face = "bold", color = "#041e49", size = rel(1.10)),
+      plot.subtitle       = element_text(color = "#4b5563", size = rel(0.88), margin = margin(b = 6)),
+      plot.title.position = "plot",
+      axis.title          = element_text(face = "bold", color = "#374151", size = rel(0.92)),
+      axis.text           = element_text(color = "#374151"),
+      panel.grid.minor    = element_blank(),
+      legend.position     = "top",
+      legend.title        = element_blank()
+    )
+}
 ```
 
 ```{r}
@@ -678,9 +775,10 @@ knitr::kable(
       sum(m2b_7w$x_mat),
       sum(m2b$x_mat)
     ),
-    `Obj (\\$M)` = sprintf("%.3f", c(
-      sum(m1a_objs), m1b$obj_milp, sum(solo_05), m2b_7w$obj_milp, m2b$obj_milp
-    ) / 1e6),
+    `Savings vs. Comp. (\\$M)` = sprintf("+%.1f", c(
+      save_1a_M, save_1b_M, save_2a_M,
+      (comp1a_obj - m2b_7w$obj_milp) / 1e6, save_2b_M
+    )),
     `PoR vs. Nom. (\\$M)` = c(
       "—", "—",
       sprintf("+%.2f", por_2a_M),
@@ -706,21 +804,220 @@ knitr::kable(
 )
 ```
 
-Three core economic results emerge from @tbl-m2-scorecard and @fig-m2-waves:
+```{r}
+#| label: fig-m2-bridge
+#| fig-cap: "Portfolio-wide 5-year net lifecycle savings across Models 0–2 (consistent mobilization-fee basis) and the trade-off between overrun protection and regional coordination."
+#| echo: false
+#| warning: false
+#| fig-width: 9.2
+#| fig-height: 4.5
+#| dpi: 180
 
-1. **Regional coordination and robustness reinforce each other:** Immunizing all 24 campuses against 20% project overruns carries a portfolio-wide **Price of Robustness (PoR) of +\$`r sprintf("%.2f", por_2b_M)`M** (`-$53.061M` $\to$ `-$35.626M`), driven largely by pre-funding larger cash cushions and trimming discretionary scope on liquidity-strained sites (`168` $\to$ `r sum(m2b$x_mat)` replaced systems; emergency calls rising from `\$`r sprintf("%.0f", m1b_emerg_M)`M` to `\$`r sprintf("%.0f", m2b_emerg_M)`M`). Even under strict reserve immunization, however, Model 2b captures a **+\$`r sprintf("%.2f", div_2b_M)`M Regional Coordination Dividend** over siloed Model 2a—preserving **`r sprintf("%.1f", 100 * div_2b_M / div_1b_M)`%** of Model 1b's nominal coordination gain while strictly obeying No-Harm on every campus (`no_harm = TRUE`, `no_arb = TRUE`, `max_rob_viol = $0.00`).
-2. **Uncertainty reshapes the optimal procurement calendar (7 waves $\to$ 6 waves):** Freezing Model 1b's 7-wave schedule under robust reserves costs `-$35.446M`. Allowing Model 2b to re-optimize regional timing saves an additional **\$`r sprintf("%.0f", adapt_k)`k** by making two structural adjustments (@fig-m2-waves):
+sc1    <- res_m1$m1_scorecard
+rep_0  <- sc1$Replaced[which(grepl("^1\\.", sc1$Stage))[1]]
+rep_1a <- sc1$Replaced[which(grepl("^2\\.", sc1$Stage))[1]]
+rep_1b <- sc1$Replaced[which(grepl("^3\\.", sc1$Stage))[1]]
+rep_2a <- sum(vapply(eids2, \(id) sum(cert_m2$m2a_05[[id]]$x_mat > 0.5), numeric(1))) 
+rep_2b <- sum(m2b$x_mat > 0.5)
+
+bar_df <- tibble(
+  stage = factor(
+    c(
+      "Model 0\n(Unbatched · Nominal)",
+      "Model 1a\n(Siloed · Nominal)",
+      "Model 2a\n(Siloed · Robust)",
+      "Model 1b\n(7 Waves · Nominal)",
+      "Model 2b\n(6 Waves · Robust)"
+    ),
+    levels = rev(c(
+      "Model 0\n(Unbatched · Nominal)",
+      "Model 1a\n(Siloed · Nominal)",
+      "Model 2a\n(Siloed · Robust)",
+      "Model 1b\n(7 Waves · Nominal)",
+      "Model 2b\n(6 Waves · Robust)"
+    ))
+  ),
+  save_M = c(save_0_M, save_1a_M, save_2a_M, save_1b_M, save_2b_M),
+  fill_c = c("#94a3b8", "#60a5fa", "#f59e0b", "#16a34a", "#0073e6"),
+  lbl    = c(
+    sprintf("+$%.1fM  (%d sys)", save_0_M, rep_0),
+    sprintf("+$%.1fM  (%d sys)", save_1a_M, rep_1a),
+    sprintf("+$%.1fM  (%d sys · PoR -$%.1fM)", save_2a_M, rep_2a, por_2a_M),
+    sprintf("+$%.1fM  (%d sys · +$%.1fM reg. div.)", save_1b_M, rep_1b, div_1b_M),
+    sprintf("+$%.1fM  (%d sys · +$%.1fM reg. div., PoR -$%.1fM)", save_2b_M, rep_2b, div_2b_M, por_2b_M)
+  )
+)
+
+ggplot(bar_df, aes(x = save_M, y = stage, fill = fill_c)) +
+  geom_vline(xintercept = save_1a_M, linetype = "dashed", color = "#475569", linewidth = 0.65) +
+  geom_col(width = 0.60, alpha = 0.94) +
+  geom_text(aes(label = lbl), hjust = -0.04, size = 3.4, fontface = "bold", color = "#041e49") +
+  annotate(
+    "text",
+    x = save_1a_M + 0.9, y = 5.42,
+    label = sprintf("Unprotected siloed Model 1a (+$%.1fM)", save_1a_M),
+    hjust = 0, size = 3.1, fontface = "italic", color = "#475569"
+  ) +
+  scale_fill_identity() +
+  scale_x_continuous(
+    labels = label_dollar(prefix = "+$", suffix = "M"),
+    breaks = seq(0, 80, by = 20),
+    expand = expansion(mult = c(0.01, 0.56))
+  ) +
+  coord_cartesian(clip = "off") +
+  labs(
+    title    = "Portfolio Net Lifecycle Savings vs. Compliance-Only Across Models 0–2",
+    subtitle = "All 24 VA Northeast campuses evaluated on a consistent mobilization-fee basis (sigma = 20%, epsilon = 5% for Models 2a/2b).",
+    x        = "5-Year Net Lifecycle Savings ($M)",
+    y        = NULL
+  ) +
+  theme_report(base_size = 11) +
+  theme(
+    legend.position    = "none",
+    panel.grid.major.y = element_blank(),
+    axis.text.y        = element_text(face = "bold", size = 9.8, color = "#041e49")
+  )
+```
+
+Three core portfolio results emerge from @tbl-m2-scorecard, @fig-m2-bridge, and @fig-m2-waves:
+
+1. **Regional coordination pays for overrun insurance:** Immunizing all 24 campuses against 20% project overruns carries a portfolio-wide **Price of Robustness (PoR) of +\$`r sprintf("%.2f", por_2b_M)`M** (`+$`r sprintf("%.1f", save_1b_M)`M` $\to$ `+$`r sprintf("%.1f", save_2b_M)`M`), driven largely by pre-funding larger cash cushions and trimming discretionary scope on liquidity-strained sites (`168` $\to$ `r sum(m2b$x_mat)` replaced systems; emergency calls rising from \$`r sprintf("%.0f", m1b_emerg_M)`M to \$`r sprintf("%.0f", m2b_emerg_M)`M). Even under strict reserve immunization, however, Model 2b captures a **+\$`r sprintf("%.2f", div_2b_M)`M Regional Coordination Dividend** over siloed Model 2a—preserving **`r sprintf("%.1f", 100 * div_2b_M / div_1b_M)`%** of Model 1b's nominal coordination gain and keeping fully protected Model 2b (**+\$`r sprintf("%.1f", save_2b_M)`M**) slightly ahead of unprotected siloed Model 1a (**+\$`r sprintf("%.1f", save_1a_M)`M**), with `no_harm = TRUE`, `no_arb = TRUE`, and `max_rob_viol = $0.00`.
+2. **Uncertainty reshapes the optimal procurement calendar (7 waves $\to$ 6 waves):** Freezing Model 1b's 7-wave schedule under robust reserves lowers net savings by **\$`r sprintf("%.0f", adapt_k)`k** relative to re-optimized Model 2b. Allowing Model 2b to adapt regional timing makes two structural adjustments (@fig-m2-waves):
    - **Pulling the second HVAC wave forward (Yr 4 $\to$ Yr 3):** Executing earlier avoids a year of $3\%$ construction escalation that compounds both base CapEx and the $20\%$ worst-case overrun buffer.
    - **Dropping the Elevator Yr 5 wave:** Holding late-horizon liquidity against a 20% overrun buffer on Elevator Yr 5 outweighs its bulk discount credit.
 3. **Verified ex-post $\le 5.00\%$ guarantee across all 120 campus-year checkpoints:** Auditing the final schedule against endogenous project-count changes confirms that all 20 non-drifted campuses satisfy $B(n_{e,\tau}^*, \Gamma_e) \le 5.00\%$ directly; three campuses that added systems under Model 2b (Stratton, Edward P. Boland, and Castle Point) carry natural reserve surpluses large enough to absorb a full 100% simultaneous overrun (**0.00%** breach probability); and Bath clears $\Gamma_{\text{eff}} = 7.99$ at its tightest checkpoint (Year 3, 18 active projects), capping its true Bertsimas–Sim breach bound at **4.85%** (and **0.00%** in all other years).
 
-![Comparison of regional procurement waves between nominal Model 1b (7 waves) and certified robust Model 2b (6 waves).](figures/fig_m2_01_waves_shift.png){#fig-m2-waves width="100%"}
+```{r}
+#| label: fig-m2-waves
+#| fig-cap: "Portfolio-wide regional bulk-discount wave calendar comparing Model 2b (6 active waves, $51.3M in discounts) against nominal Model 1b (7 active waves)."
+#| echo: false
+#| warning: false
+#| fig-width: 8.8
+#| fig-height: 4.0
+#| dpi: 180
+
+idx2 <- which(m2b$x_mat > 0.5, arr.ind = TRUE)
+dec2b <- tibble(
+  entity_id = as.character(inst2$systems$entity_id[idx2[, 1]]),
+  trade     = as.character(inst2$systems$trade[idx2[, 1]]),
+  year      = as.integer(idx2[, 2]),
+  capex_M   = inst2$C_mat[cbind(idx2[, 1], idx2[, 2])] / 1e6
+)
+
+trade_levels <- c("Roof", "HVAC", "Elevator", "Envelope")
+state_lvls   <- c("Kept", "Shifted", "Dropped", "Sub", "Empty")
+
+grid_2b <- expand_grid(trade = trade_levels, year = 1:5) |>
+  left_join(
+    dec2b |>
+      group_by(trade, year) |>
+      summarise(spend_M = sum(capex_M), n_camp = n_distinct(entity_id), .groups = "drop"),
+    by = c("trade", "year")
+  ) |>
+  left_join(
+    res_m1$ty_compare |> select(trade, year, z_1b = z_on),
+    by = c("trade", "year")
+  ) |>
+  mutate(
+    spend_M = replace_na(spend_M, 0),
+    n_camp  = replace_na(n_camp, 0L),
+    z_2b    = as.integer(m2b$z_mat[cbind(match(trade, rownames(m2b$z_mat)), year)] > 0.5),
+    disc_M  = ifelse(z_2b == 1L, spend_M * unname(inst2$m1_params$d_vec[trade]), 0),
+    yr_lbl  = factor(paste("Year", year), levels = paste("Year", 1:5)),
+    trade_y = factor(trade, levels = rev(trade_levels)),
+    state   = factor(
+      case_when(
+        z_2b == 1L & z_1b == 1L ~ "Kept",
+        z_2b == 1L & z_1b == 0L ~ "Shifted",
+        z_2b == 0L & z_1b == 1L ~ "Dropped",
+        spend_M > 0.05          ~ "Sub",
+        TRUE                    ~ "Empty"
+      ),
+      levels = state_lvls
+    ),
+    lbl = case_when(
+      state == "Kept"    ~ sprintf("$%.0fM · %d sites\n-$%.1fM disc.", spend_M, n_camp, disc_M),
+      state == "Shifted" ~ sprintf("$%.0fM · %d sites\n-$%.1fM (new)", spend_M, n_camp, disc_M),
+      state == "Dropped" ~ ifelse(
+        spend_M > 0.05,
+        sprintf("1b wave dropped\n($%.0fM · %d %s)", spend_M, n_camp, ifelse(n_camp == 1, "site", "sites")),
+        "1b wave\ndropped"
+      ),
+      state == "Sub"     ~ sprintf("$%.0fM\n%d %s", spend_M, n_camp, ifelse(n_camp == 1, "site", "sites")),
+      TRUE               ~ "—"
+    )
+  )
+
+ggplot(grid_2b, aes(x = yr_lbl, y = trade_y)) +
+  geom_tile(aes(fill = state), color = "#ffffff", linewidth = 1.3, show.legend = TRUE) +
+  geom_tile(data = grid_2b |> filter(state == "Kept"),
+            fill = NA, color = "#15803d", linewidth = 1.1, show.legend = FALSE) +
+  geom_tile(data = grid_2b |> filter(state == "Shifted"),
+            fill = NA, color = "#0073e6", linewidth = 1.15, show.legend = FALSE) +
+  geom_tile(data = grid_2b |> filter(state == "Dropped"),
+            fill = NA, color = "#d97706", linewidth = 1.0, linetype = "dashed", show.legend = FALSE) +
+  geom_text(
+    aes(
+      label    = lbl,
+      fontface = ifelse(state %in% c("Kept", "Shifted"), "bold", "plain"),
+      color    = case_when(
+        state == "Kept"    ~ "#14532d",
+        state == "Shifted" ~ "#041e49",
+        state == "Dropped" ~ "#92400e",
+        state == "Sub"     ~ "#475569",
+        TRUE               ~ "#94a3b8"
+      )
+    ),
+    size = 3.2, lineheight = 1.12, show.legend = FALSE
+  ) +
+  scale_fill_manual(
+    name   = NULL,
+    values = c(
+      "Kept"    = "#bbf7d0",
+      "Shifted" = "#dbeafe",
+      "Dropped" = "#fef3c7",
+      "Sub"     = "#e2e8f0",
+      "Empty"   = "#f8fafc"
+    ),
+    breaks = c("Kept", "Shifted", "Dropped"),
+    labels = c(
+      "Kept"    = "Retained Model 1b wave",
+      "Shifted" = "Shifted earlier (HVAC Yr 4 -> Yr 3)",
+      "Dropped" = "Model 1b wave dropped for cash cushion"
+    ),
+    drop = FALSE
+  ) +
+  guides(
+    fill = guide_legend(
+      nrow = 1,
+      override.aes = list(
+        color     = c("#15803d", "#0073e6", "#d97706"),
+        linetype  = c("solid", "solid", "dashed"),
+        linewidth = 0.85
+      )
+    )
+  ) +
+  scale_color_identity() +
+  labs(
+    title    = sprintf("Model 2b Regional Bulk-Discount Calendar: %d Active Waves ($%.1fM Discounts)",
+                       sum(m2b$z_mat > 0.5), m2b_disc_M),
+    subtitle = "Changes relative to nominal Model 1b's 7-wave schedule across all 24 campuses.",
+    x = NULL, y = NULL
+  ) +
+  theme_report(base_size = 11) +
+  theme(
+    panel.grid  = element_blank(),
+    axis.text.x = element_text(face = "bold", size = 10.2, color = "#041e49"),
+    axis.text.y = element_text(face = "bold", size = 10.2, color = "#041e49"),
+    legend.text = element_text(size = 9.2, face = "bold", color = "#041e49")
+  )
+```
 
 ---
 
 ## Out-of-Sample Monte Carlo Stress Testing
 
-A theoretical bound on independent symmetric shocks is only as reassuring as its behavior when real-world assumptions break. To stress-test both **Model 1b (Nominal, 7 waves)** and **Model 2b (Certified Robust, 6 waves)**, we simulate **10,000 paired Common Random Numbers scenarios** across five progressively harsher fractional CapEx shock regimes ($\eta_i$), tracking year-by-year cash balances under myopic emergency recourse (whenever a campus's reserve drops below $(1+r_s) S_{e,\min}$, it executes the exact unplanned emergency draw $\Delta b_{e,t} > 0$ required to restore the floor):
+A theoretical bound on independent symmetric shocks is only as reassuring as its behavior when real-world assumptions break. To stress-test both **Model 1b (Nominal, 7 waves)** and **Model 2b (Certified Robust, 6 waves)** across all 24 campuses, we simulate **10,000 paired Common Random Numbers scenarios** across five progressively harsher fractional CapEx shock regimes ($\eta_i$), tracking year-by-year cash balances under myopic emergency recourse (whenever a campus's reserve drops below $R S_{e,\min}$, it executes the exact unplanned emergency draw $\Delta b_{e,t} > 0$ required to restore the floor):
 
 1. **BS-Extreme (Rademacher $\pm 20\%$, independent):** Exact worst-case two-point distribution from Bertsimas–Sim Theorem 2.
 2. **BS-Symmetric (Uniform $[-20\%, +20\%]$, independent):** Continuous zero-mean shocks inside the calibrated box.
@@ -733,7 +1030,11 @@ A theoretical bound on independent symmetric shocks is only as reassuring as its
 #| tbl-cap: "Out-of-sample stress test across 10,000 paired scenarios per regime: nominal Model 1b vs. certified robust Model 2b."
 #| echo: false
 
-stress_m2$stress_summary |>
+ss_df <- stress_m2$stress_summary
+cr1b  <- ss_df |> filter(grepl("^5\\.", regime), grepl("1b", model, ignore.case = TRUE)) |> slice(1)
+cr2b  <- ss_df |> filter(grepl("^5\\.", regime), grepl("2b", model, ignore.case = TRUE)) |> slice(1)
+
+ss_df |>
   dplyr::transmute(
     Regime         = regime,
     Model          = model,
@@ -748,22 +1049,121 @@ stress_m2$stress_summary |>
   knitr::kable(align = c("l", "l", rep("r", 7)))
 ```
 
-![Portfolio covenant-breach probability and tail unplanned emergency borrowing (CVaR95) across all five shock regimes.](figures/fig_m2_02_stress_regimes.png){#fig-m2-stress width="100%"}
+```{r}
+#| label: fig-m2-stress
+#| fig-cap: "Portfolio-wide reserve breach rate and tail unplanned emergency borrowing (CVaR95) across all five 10,000-scenario shock regimes."
+#| echo: false
+#| warning: false
+#| fig-width: 9.4
+#| fig-height: 4.8
+#| dpi: 180
+
+ss_plot <- ss_df |>
+  mutate(
+    reg_id = case_when(
+      grepl("^1\\.", regime) ~ 1L,
+      grepl("^2\\.", regime) ~ 2L,
+      grepl("^3\\.", regime) ~ 3L,
+      grepl("^4\\.", regime) ~ 4L,
+      TRUE                   ~ 5L
+    ),
+    reg_short = case_when(
+      reg_id == 1L ~ "1. BS-Extreme\n(Rademacher ±20%)",
+      reg_id == 2L ~ "2. BS-Symmetric\n(Uniform ±20%)",
+      reg_id == 3L ~ "3. Trade-Correlated\n(rho=0.5, ±20%)",
+      reg_id == 4L ~ "4. Right-Skewed Indep.\n([-5%, +35%])",
+      TRUE         ~ "5. Systemic Crisis\n(rho=0.6, Skewed)"
+    ),
+    mod_clean = ifelse(grepl("1b", model, ignore.case = TRUE), "Model 1b (Nominal)", "Model 2b (Robust)")
+  )
+
+reg_lvls <- c(
+  "5. Systemic Crisis\n(rho=0.6, Skewed)",
+  "4. Right-Skewed Indep.\n([-5%, +35%])",
+  "3. Trade-Correlated\n(rho=0.5, ±20%)",
+  "2. BS-Symmetric\n(Uniform ±20%)",
+  "1. BS-Extreme\n(Rademacher ±20%)"
+)
+
+ss_plot <- ss_plot |>
+  mutate(
+    reg_f      = factor(reg_short, levels = reg_lvls),
+    mod_f      = factor(mod_clean, levels = c("Model 2b (Robust)", "Model 1b (Nominal)")),
+    breach_lbl = ifelse(port_breach_pct >= 10, sprintf("%.1f%%", port_breach_pct), sprintf("%.2f%%", port_breach_pct)),
+    cvar_lbl   = ifelse(cvar95_short_M < 0.05, "$0.0M", sprintf("$%.1fM", cvar95_short_M))
+  )
+
+mod_fill <- scale_fill_manual(
+  name   = NULL,
+  values = c("Model 1b (Nominal)" = "#d97706", "Model 2b (Robust)" = "#0073e6"),
+  breaks = c("Model 1b (Nominal)", "Model 2b (Robust)"),
+  labels = c("Model 1b (Nominal — Unprotected)", "Model 2b (Robust — Protected)")
+)
+
+p_br <- ggplot(ss_plot, aes(x = port_breach_pct, y = reg_f, fill = mod_f)) +
+  geom_hline(yintercept = 2.5, linetype = "dashed", color = "#64748b", linewidth = 0.55) +
+  geom_col(position = position_dodge(width = 0.68), width = 0.62, alpha = 0.94) +
+  geom_text(
+    aes(label = breach_lbl),
+    position = position_dodge(width = 0.68),
+    hjust = -0.08, size = 3.1, fontface = "bold", color = "#041e49"
+  ) +
+  annotate("text", x = 102, y = 2.60, label = "Inside ±20% box",
+           hjust = 1, vjust = 0, size = 2.8, fontface = "italic", color = "#475569") +
+  annotate("text", x = 102, y = 2.38, label = "Beyond box (+35% skew)",
+           hjust = 1, vjust = 1, size = 2.8, fontface = "italic", color = "#92400e") +
+  mod_fill +
+  scale_x_continuous(
+    labels = function(x) paste0(x, "%"),
+    breaks = seq(0, 100, by = 25),
+    expand = expansion(mult = c(0.01, 0.25))
+  ) +
+  labs(title = "Portfolio Breach Rate (%)", x = "Scenarios with >=1 Campus Breach", y = NULL) +
+  theme_report(base_size = 10.8) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    axis.text.y        = element_text(face = "bold", size = 9.2, color = "#041e49")
+  )
+
+p_cv <- ggplot(ss_plot, aes(x = cvar95_short_M, y = reg_f, fill = mod_f)) +
+  geom_hline(yintercept = 2.5, linetype = "dashed", color = "#64748b", linewidth = 0.55) +
+  geom_col(position = position_dodge(width = 0.68), width = 0.62, alpha = 0.94) +
+  geom_text(
+    aes(label = cvar_lbl),
+    position = position_dodge(width = 0.68),
+    hjust = -0.08, size = 3.1, fontface = "bold", color = "#041e49"
+  ) +
+  mod_fill +
+  scale_x_continuous(
+    labels = label_dollar(suffix = "M"),
+    breaks = seq(0, 180, by = 40),
+    expand = expansion(mult = c(0.01, 0.28))
+  ) +
+  labs(title = "Tail Unplanned Shortfall (CVaR95)", x = "Mean Shortfall in Worst 5% of Runs ($M)", y = NULL) +
+  theme_report(base_size = 10.8) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    axis.text.y        = element_blank()
+  )
+
+patchwork::wrap_plots(p_br, p_cv, ncol = 2, widths = c(1.12, 1.08)) +
+  patchwork::plot_layout(guides = "collect") +
+  patchwork::plot_annotation(
+    caption = sprintf("Monte Carlo stress test: %s paired scenarios per regime across all 24 campuses.", comma(stress_m2$n_sim)),
+    theme   = theme(plot.caption = element_text(size = 9.0, color = "#64748b", hjust = 0))
+  ) &
+  theme(legend.position = "top", legend.text = element_text(size = 9.5, face = "bold", color = "#041e49"))
+```
 
 @tbl-m2-stress and @fig-m2-stress reveal a stark operational contrast between nominal and robust scheduling:
 
 * **Nominal optimality lives on a razor's edge:** Because Model 1b exhausts reserve slack on tight campuses, it breaches at least one campus covenant in **94.1%–100.0%** of scenarios across all five regimes. Even under mild, zero-mean independent shocks (Regime 2), Model 1b breaches an average of **5.19 campuses per scenario** and incurs **\$23.5M mean / \$61.6M CVaR95** in unplanned emergency borrowing.
 * **Conservative protection inside the calibrated box:** Under the exact worst-case Rademacher shocks (Regime 1), Model 2b's worst campus-year breach rate is **1.00%**—one-fifth of the $5.00\%$ analytical ceiling—because heterogeneous project dollar weights make the binomial bound strict. Under continuous Uniform shocks (Regime 2), Model 2b records **zero breaches across all 10,000 scenarios**.
-* **Resilience under correlation and asymmetric tail shocks:** Breaking independence with $\rho = 0.50$ within-trade correlation (Regime 3) still leaves Model 2b at **1.07%** portfolio breach and **\$0.00M P95 shortfall**. Even in a full systemic inflation crisis breaking every assumption at once (Regime 5), Model 2b cuts affected campuses by **90%** (`9.05` $\to$ `0.89`) and slices CVaR95 unplanned emergency draws by **\$143.7M** (`\$169.0M` $\to$ `\$25.3M`, an **85%** tail-risk reduction) in exchange for a **+\$17.44M** PV Price of Robustness.
+* **Resilience under correlation and asymmetric tail shocks:** Breaking independence with $\rho = 0.50$ within-trade correlation (Regime 3) still leaves Model 2b at **1.07%** portfolio breach and **\$0.00M P95 shortfall**. Even in a full systemic inflation crisis breaking every assumption at once (Regime 5), Model 2b cuts affected campuses by **90%** (`9.05` $\to$ `0.89`) and slices CVaR95 unplanned emergency draws by **\$`r sprintf("%.1f", cr1b$cvar95_short_M - cr2b$cvar95_short_M)`M** (\$`r sprintf("%.1f", cr1b$cvar95_short_M)`M $\to$ \$`r sprintf("%.1f", cr2b$cvar95_short_M)`M, an **`r sprintf("%.0f%%", 100 * (1 - cr2b$cvar95_short_M / cr1b$cvar95_short_M))`** tail-risk reduction) in exchange for a **+\$`r sprintf("%.2f", por_2b_M)`M** PV Price of Robustness.
 
-### Where the Insurance Premium Goes—and Where Independence Bends
+### Portfolio Concentration of Protection Cost and the Independence Boundary
 
-![Campus-level PV Price of Robustness paid vs. Systemic Crisis P95 emergency shortfall eliminated across the 10 most exposed VA campuses.](figures/fig_m2_03_campus_por_risk.png){#fig-m2-campus-risk width="100%"}
-
-@fig-m2-campus-risk highlights two complementary portfolio insights:
-
-* **Concentrated cost, outsized tail leverage:** Just four liquidity-tight campuses account for **88%** (+\$15.27M) of the portfolio's entire Price of Robustness—led by **Manhattan** (+\$9.36M PoR, which eliminates **\$64.7M** of P95 crisis shortfall: `\$68.2M` $\to$ `\$3.54M`), **Boston Jamaica Plain** (+\$2.23M PoR, eliminating \$15.0M), **St. Albans** (+\$1.90M, eliminating \$12.6M), and **Hudson Valley Montrose** (+\$1.78M, eliminating \$17.3M). Eleven well-buffered campuses pay **\$0.00M**, and **Boston Brockton** actually *saves* \$50k because Model 2b's Yr-3 HVAC wave fits its schedule better than Model 1b's Yr-4 wave.
-* **Diagnosing the independence boundary (Manhattan vs. Northport & Bath):** Under Regime 5's $\rho = 0.60$ systemic crisis, Manhattan's breach rate drops to **7.7%** because its small active count ($n = 4, \Gamma = 4.76$) grants near-box immunity—only shocks strictly above $+20\%$ can pierce it. By contrast, high-count campuses like **Northport** ($n = 20$, **15.3%** breach) and **Bath** ($n = 18$, **14.3%** breach) rely on cross-project diversification ($\Gamma_e / n_e \approx 0.42\text{--}0.44$); when systemic correlation removes that diversification, they become the first campuses to breach. This pinpoints both the strength of Bertsimas–Sim protection against idiosyncratic and trade-level risk and the exact boundary where a correlated factor-model extension would add incremental value.
+Across the 24-campus network, the insurance premium is highly concentrated: just four liquidity-tight campuses (Manhattan, Boston Jamaica Plain, St. Albans, and Hudson Valley Montrose) account for **88%** (+\$15.27M) of the portfolio's entire Price of Robustness while eliminating over **\$109M** of combined P95 systemic-crisis shortfall; eleven well-buffered campuses pay **\$0.00M**, and one campus (Boston Brockton) saves \$50k under Model 2b's shifted Yr-3 HVAC wave. Under Regime 5's $\rho = 0.60$ systemic crisis, small-count sites protected near full box immunity (e.g., Manhattan, $n = 4, \Gamma = 4.76$, **7.7%** breach) hold firm unless shocks pierce $+20\%$, whereas high-count sites relying on cross-project diversification (e.g., Northport at **15.3%** and Bath at **14.3%**) are the first to feel correlated shocks—marking the natural boundary of independent project-level uncertainty sets.
 
 ::: {.callout-note collapse="true" title="Full 24-Campus Model 2 Audit & Systemic Crisis Comparison"}
 ```{r}
@@ -799,7 +1199,7 @@ tibble::tibble(
     `Div2b (\\$M)`,
     `Max Buf (\\$M)`,
     `R5 Breach (1b->2b)` = sprintf("%.1f%% -> %.1f%%", m1b_breach, m2b_breach),
-    `R5 P95 Short (1b->2b)` = sprintf("$\%.1fM ->$%.1fM", m1b_p95_M, m2b_p95_M)
+    `R5 P95 Short (1b->2b)` = sprintf("\\$%.1fM -> \\$%.1fM", m1b_p95_M, m2b_p95_M)
   ) |>
   knitr::kable(align = c("l", "c", rep("r", 6)))
 ```
@@ -807,7 +1207,7 @@ tibble::tibble(
 
 # Technical Details {#sec-tech-details}
 
-Solving mixed-integer linear programs (MILPs) at portfolio scale is rarely a black-box exercise: two formulations with the exact same set of feasible integer decisions can differ by orders of magnitude in solver runtime. To understand *why* structural choices—such as RLT linearization, entity-floor cuts, and variable pruning in Model 1b—control branch-and-bound performance, we build up the core geometry and mechanics of MILP from its continuous foundation. *(Notational note: generic mathematical-programming symbols $x \in \mathbb{R}^n$, $A \in \mathbb{R}^{m \times n}$, $b \in \mathbb{R}^m$, $c \in \mathbb{R}^n$, and $s \in \mathbb{R}^m_+$ are used throughout this section in their standard textbook roles, distinct from the portfolio-specific variables $b_{e,t}$, $s_{e,t}$, and trade index $m \in \mathcal{M}$ used in Models 0–1b.)*
+Solving mixed-integer linear programs (MILPs) at portfolio scale is rarely a black-box exercise: two formulations with the exact same set of feasible integer decisions can differ by orders of magnitude in solver runtime. To understand *why* structural choices—such as RLT linearization, entity-floor cuts, and variable pruning in Model 1b—control branch-and-bound performance, we build up the core geometry and mechanics of MILP from its continuous foundation. *(Notational note: generic mathematical-programming symbols $x \in \mathbb{R}^n$, $A \in \mathbb{R}^{m \times n}$, $b \in \mathbb{R}^m$, $c \in \mathbb{R}^n$, and $s \in \mathbb{R}^m_+$ are used throughout this section in their standard textbook roles, distinct from the portfolio-specific variables $b_{e,t}$, $s_{e,t}$, and trade index $m \in \mathcal{M}$ used in Models 0–2.)*
 
 ## The General Linear Program and Its Polyhedron {#sec-lp-polyhedron}
 
@@ -1468,7 +1868,7 @@ $$
 
 Rather than enumerating $\mathcal{P}$ and $\mathcal{Q}$ up front, Benders solves a relaxed master problem containing only a small subset of cuts, evaluates the LP subproblem at the candidate master solution $\hat{z}$, and feeds back either a violated **Farkas feasibility cut** (if the subproblem is infeasible) or a violated **dual optimality cut** (if $\hat{\eta} < \Phi(\hat{z})$)—terminating with global optimality once $\hat{\eta} \ge \Phi(\hat{z})$.
 
-**Scope limitation for Model 1b—and relevance for Models 2–3:** Classical Benders relies on LP duality in the subproblem, which requires $v$ to be continuous. In Model 1b, fixing the 20 regional wave variables $z_{m,t}$ leaves binary campus decisions $(x_e, y_e)$ inside the subproblem; dualizing only the subproblem's LP relaxation produces cuts no stronger than the monolithic LP bound, so exact partitioning over $z$ requires **Logic-Based Benders Decomposition (LBBD)** or combinatorial no-good cuts. By contrast, when extending to two-stage robust or stochastic recourse (Model 2 and stochastic extensions), second-stage reserve adjustments and emergency capital calls $(s_{e,t}, b_{e,t})$ are purely continuous—putting classical Benders cuts directly in play.
+**Scope limitation for Model 1b—and relevance for Model 2 and stochastic extensions:** Classical Benders relies on LP duality in the subproblem, which requires $v$ to be continuous. In Model 1b, fixing the 20 regional wave variables $z_{m,t}$ leaves binary campus decisions $(x_e, y_e)$ inside the subproblem; dualizing only the subproblem's LP relaxation produces cuts no stronger than the monolithic LP bound, so exact partitioning over $z$ requires **Logic-Based Benders Decomposition (LBBD)** or combinatorial no-good cuts. By contrast, when extending to two-stage robust or stochastic recourse (Model 2 and stochastic extensions), second-stage reserve adjustments and emergency capital calls $(s_{e,t}, b_{e,t})$ are purely continuous—putting classical Benders cuts directly in play.
 
 ### Choosing the Right Engine for Model 1b
 
@@ -1477,7 +1877,7 @@ Rather than enumerating $\mathcal{P}$ and $\mathcal{Q}$ up front, Benders solves
 | **Tightened Branch-and-Cut** (RLT + Entity-Floor + Warm Start) | Lifted polyhedron + 24 exact single-campus floors | Tightened LP ($-\$54.88\text{M}$) | Low (standard MILP solver) | **Primary engine for Model 1b:** certifies $0.01\%$ global optimality in $95.6\,\text{s}$ (Fair) and $148.5\,\text{s}$ (Unfair). |
 | **Lagrangian Relaxation** | 24 independent campus blocks $S_e$ | $z_{\mathrm{LD}}^* \ge z_{\mathrm{LP}}^*$ | Medium (subgradient/bundle loop + repair) | Fast dual-bound certification and shadow pricing for regional thresholds at larger $|\mathcal{E}|$. |
 | **Dantzig–Wolfe / Branch-and-Price** | Convex hulls $\operatorname{conv}(S_e)$ via schedule columns | $z_{\mathrm{DW}}^* = z_{\mathrm{LD}}^*$ | High (custom pricing + branching rules) | Natural exact scaling path when portfolio size reaches hundreds of campuses. |
-| **Benders / Logic-Based Benders** | Small complicating master vector $z$ | LP-based (classical) or exact (LBBD) | Medium–High (delayed cut callbacks) | Exact framework for continuous recourse under cost/market shocks (Models 2–3). |
+| **Benders / Logic-Based Benders** | Small complicating master vector $z$ | LP-based (classical) or exact (LBBD) | Medium–High (delayed cut callbacks) | Exact framework for continuous recourse under cost/market shocks (Model 2 and stochastic extensions). |
 
 Notice the direct bridge between the theory above and our empirical implementation of Model 1b: the 24-row **Dominated Entity-Floor** cuts act as a lightweight, zero-iteration outer-approximation surrogate for the campus-level convexification $\operatorname{conv}(S_e)$ achieved by Dantzig–Wolfe. Combined with lifted RLT ($w_{i,t}, u_{e,m,t}$), provable domain pruning, and a polished fixed-$z$ warm start, standard branch-and-cut captures the practical benefits of decomposition on the 24-campus VA portfolio without the implementation complexity of custom branch-and-price—while the three decomposition paradigms above provide the exact mathematical foundation for scaling to larger portfolios and multi-scenario extensions.
 
@@ -1684,3 +2084,17 @@ The raw HiGHS trace reveals why a 25-row campus exhibits a \$5.92M relaxation ga
 | **Root closure (`Nodes = 1`)** | `BestBound`: `-10.807M -> -4.887M` (`Gap = 0.00%`); `28` strong br. iters, `2` cuts, `3` conflicts | Strong branching probes the high-leverage fractional binaries: forcing an oversized CapEx system to $x_{i,t} = 1$ pushes the child LP bound above $U = -\$4.887\text{M}$, immediately fixing $x_{i,t} = 0$ and generating conflict clauses (@sec-branch-and-cut). Propagation collapses the entire \$5.92M dual gap at Node 1. |
 
 Notice the allocation of work in the final `Solving report`: out of `121` total LP iterations, only `8` solved the root LP and `0` went to cutting-plane separation rounds, while `79` went to primal heuristics (`L` sub-MIPs) and `28` to strong branching. Even on a tiny instance, modern MILP solving is less about brute-force tree enumeration and more about the feedback loop between **primal incumbents ($U$)**, **dual reduced-cost fixing**, and **domain propagation**.
+
+# Code Availability and Reproducibility {.unnumbered}
+
+All data-preparation scripts, MILP builders, stress-test simulations, and Quarto sources for this report and the accompanying slide deck are open-source and solved end-to-end with **HiGHS** (`highs` R package). To keep the report focused on formulation and empirical findings, full solver code is maintained in the project repository rather than embedded inline:
+
+| Directory / File | Contents |
+| :--- | :--- |
+| `R/model0_core.R` | Model 0 MILP builder (`build_model0_milp`), single-campus solver, and heuristic benchmarks. |
+| `R/model1_core.R` | Models 1a & 1b (RLT linearization, Dominated Entity-Floor cuts, and No-Harm audits). |
+| `R/model2_core.R` | Models 2a & 2b (Bertsimas–Sim $\Gamma_e$ calibration, exact adversarial cutting planes, and one-wave-off cuts). |
+| `data/processed/` | Cached `.rds` outputs used to render all tables and figures reproducibly (`model0_va_results.rds`, `model1_va_results.rds`, `model2_eps05_certified.rds`, `model2_stress_test.rds`). |
+| `docs/` | Quarto sources for this technical report and the Reveal.js presentation deck. |
+
+Source repository: `<https://github.com/joelrmath/capexmilp>` 

@@ -130,6 +130,15 @@ $link-color: #0073e6 !default;
   margin: 0 auto !important;
 }
 
+.split-fig.wide-chart {
+  grid-template-columns: 1.75fr 1fr;
+  gap: 16px;
+}
+
+.split-fig.wide-chart .split-chart img {
+  max-height: 495px !important;
+}
+
 // Clean container (vertical border lives on each fragment so it grows step-by-step)
 .reveal .callout-side {
   padding: 0;
@@ -315,4 +324,261 @@ $link-color: #0073e6 !default;
 .reveal:has(#title-slide.present) .deck-footer,
 .reveal:has(section.present[data-background-image]) .deck-footer {
   display: none;
+}
+
+// --- 7b. Compact 3x2 Modifier for 6-Card Rule Grid (Slide 3) ---
+.reveal .takeaway-grid.grid-6 {
+  gap: 11px 16px;
+}
+
+.reveal .takeaway-grid.grid-6 .takeaway-card {
+  font-size: 0.60em;
+  line-height: 1.28;
+  padding: 0.42em 0.72em;
+}
+
+// --- 9. Math-Like Plain-English Formulation Block (Slide 4) ---
+.reveal .opt-baseline {
+  background-color: #F8FAFC;
+  border-left: 4px solid #64748B;
+  border-radius: 4px;
+  padding: 0.38em 0.75em;
+  margin-bottom: 0.45em;
+  font-size: 0.74em;
+  line-height: 1.32;
+  color: #475569;
+}
+
+.reveal .opt-baseline p,
+.reveal .opt-obj p,
+.reveal .opt-st-label p,
+.reveal .opt-constraints p {
+  margin: 0 !important;
+  font-size: 1em;
+  line-height: inherit;
+}
+
+.reveal .opt-frame {
+  background-color: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 0.52em 0.85em 0.58em 0.85em;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.reveal .opt-obj {
+  background-color: #EFF6FF;
+  border-left: 4px solid #0073e6;
+  border-radius: 4px;
+  padding: 0.44em 0.78em;
+  margin-bottom: 0.36em;
+  font-size: 0.78em;
+  line-height: 1.32;
+  color: #1E293B;
+}
+
+.reveal .opt-kw {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 0.90em;
+  letter-spacing: 0.04em;
+  color: #0073e6;
+  text-transform: uppercase;
+  margin-right: 0.3em;
+}
+
+.reveal .opt-st-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 0.66em;
+  letter-spacing: 0.05em;
+  color: #B91C1C;
+  text-transform: uppercase;
+  margin: 0.22em 0 0.26em 0.12em;
+}
+
+.reveal .opt-constraints {
+  font-size: 0.75em;
+  line-height: 1.32;
+  color: #334155;
+}
+
+.reveal .opt-constraints ol {
+  margin: 0 !important;
+  padding-left: 1.35em !important;
+}
+
+.reveal .opt-constraints li {
+  margin: 0 0 0.32em 0 !important;
+}
+
+.reveal .opt-constraints li:last-child {
+  margin-bottom: 0 !important;
+}
+
+.reveal .opt-intro {
+  font-size: 0.64em;
+  font-weight: 600;
+  color: #475569;
+  margin: 0 0 0.28em 0.10em;
+  line-height: 1.2;
+}
+
+.reveal .opt-intro p {
+  margin: 0 !important;
+  font-size: 1em;
+  line-height: inherit;
+}
+
+// --- 10. Modeling Progression Cards (Slide 5) ---
+.reveal .prog-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 0.2em;
+}
+
+.reveal .prog-step {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-left: 5px solid #0073e6;
+  border-radius: 6px;
+  padding: 0.42em 0.78em;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  font-size: 0.68em;
+  line-height: 1.30;
+  color: #334155;
+}
+
+.reveal .prog-step.step-1b { border-left-color: #16A34A; }
+.reveal .prog-step.step-2  { border-left-color: #D97706; }
+
+.reveal .prog-step p {
+  margin: 0 !important;
+  font-size: 1em;
+  line-height: inherit;
+}
+
+.reveal .prog-head {
+  font-weight: 700;
+  font-size: 1.06em;
+  color: #041E49;
+  margin-bottom: 0.22em !important;
+}
+
+.reveal .prog-line {
+  margin-top: 0.16em !important;
+}
+
+.reveal .prog-tag {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-size: 0.78em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.06em 0.42em;
+  border-radius: 3px;
+  margin-right: 0.35em;
+  vertical-align: 0.04em;
+}
+
+.reveal .prog-tag.tag-cost {
+  background-color: #EFF6FF;
+  color: #0073e6;
+}
+
+.reveal .prog-tag.tag-rule {
+  background-color: #FEF2F2;
+  color: #B91C1C;
+}
+
+/* Closing & Appendix cards */
+.proto-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.math-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  margin-top: 4px;
+}
+
+.proto-card,
+.math-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #0073e6;
+  border-radius: 6px;
+}
+
+.proto-card {
+  padding: 10px 14px;
+  font-size: 0.64em;
+  line-height: 1.28;
+  .proto-card .math.display,
+  .proto-card mjx-container[display="true"],
+  .math-card .math.display,
+  .math-card mjx-container[display="true"] {
+  margin: 4px 0 !important;
+  }
+}
+
+.math-card {
+  padding: 8px 12px;
+  font-size: 0.54em;
+  line-height: 1.24;
+}
+
+.proto-card.accent-green,
+.math-card.accent-green {
+  border-top-color: #16a34a;
+}
+
+.proto-card.accent-amber,
+.math-card.accent-amber {
+  border-top-color: #d97706;
+}
+
+.card-title {
+  display: block;
+  margin: 0 0 5px 0;
+  font-size: 1.06em;
+  font-weight: 700;
+  color: #041e49;
+}
+
+.proto-card ul,
+.math-card ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.proto-card li {
+  margin-bottom: 5px;
+}
+
+.math-card li {
+  margin-bottom: 3px;
+}
+
+.math-card p {
+  margin: 3px 0;
+}
+
+.math-card .math.display,
+.math-card mjx-container[display="true"] {
+  margin: 4px 0 !important;
+}
+
+.closing-note {
+  margin-top: 10px !important;
+  padding: 8px 12px !important;
+  font-size: 0.64em !important;
+  line-height: 1.28 !important;
 }
