@@ -147,7 +147,7 @@ Subject to the following constraints:
 2. **Ring-Fenced Reserve Balance:** Ending cash each year equals prior cash plus deposits, minus CapEx, plus any emergency call, with interest.
 3. **Mandatory Deadlines:** Critical life-safety and end-of-life systems must be replaced on or before their required year.
 4. **Reserve Safety Floor:** Post-spending cash never drops below the campus cushion; emergency borrowing covers shortfalls only.
-5. 5. **All-or-Nothing Choices and Non-Negative Variables:** Replacements are [yes/no decisions]{.method-tip data-tip="Discrete yes/no choices create many valid combinations across many systems—requiring a dedicated MILP solver rather than standard spreadsheet tools." tabindex="0"}—you cannot replace 27% of an elevator—and cash/borrowing amounts stay non-negative. It is those discrete yes/no choices that make the problem mathematically difficult to solve.
+5. **All-or-Nothing Choices and Non-Negative Variables:** Replacements are [yes/no decisions]{.method-tip data-tip="Discrete yes/no choices create many valid combinations across many systems—requiring a dedicated MILP solver rather than standard spreadsheet tools." tabindex="0"}—you cannot replace 27% of an elevator—and cash/borrowing amounts stay non-negative. It is those discrete yes/no choices that make the problem mathematically difficult to solve.
 :::
 
 ::::
