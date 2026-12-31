@@ -582,3 +582,17 @@ $link-color: #0073e6 !default;
   font-size: 0.64em !important;
   line-height: 1.28 !important;
 }
+
+.prog-stack {
+  gap: 10px;
+}
+
+.prog-step {
+  padding: 9px 14px;
+  font-size: 0.72em;
+  line-height: 1.28;
+}
+
+.prog-step.step-stress {
+  border-left-color: #9333ea; /* match border-top-color if .step-1b/.step-2 use top borders */
+}

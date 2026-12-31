@@ -152,7 +152,7 @@ Subject to the following constraints:
 
 ::::
 
-## Extending Model 0: Models 1a, 1b, and 2a/2b
+## Extending Model 0: Models 1a–2b & Stress Testing
 
 :::: {.prog-stack}
 
@@ -172,6 +172,12 @@ Subject to the following constraints:
 [**Models 2a & 2b — Cost-Overrun Protection** *(solo & regional)*]{.prog-head} <br>
 [[Cost]{.prog-tag .tag-cost} Keeps the same expected lifecycle cost objective (solo per campus in 2a; coordinated across campuses in 2b).]{.prog-line} <br>
 [[Stricter Constraint]{.prog-tag .tag-rule} Hardens the **Reserve Safety Floor** so cash stays above the minimum cushion even if multiple projects hit unexpected **cost overruns** at once *(2b preserves No-Harm vs. 2a)*.]{.prog-line}
+:::
+
+::: {.prog-step .step-stress .fragment}
+[**Stress Testing — Validating Real-World Resilience** *(1b vs. 2b)*]{.prog-head} <br>
+[[Simulation]{.prog-tag .tag-cost} Tests the nominal (1b) and protected (2b) plans across **10,000 random cost-shock scenarios** per regime—from ±20% bid swings to severe market-wide overruns.]{.prog-line} <br>
+[[Check]{.prog-tag .tag-rule} Measures **reserve breach rates** and **unplanned cash shortfalls**, verifying that Model 2b's cushion holds even when modeling assumptions break.]{.prog-line}
 :::
 
 ::::
